@@ -47,6 +47,7 @@ const darkThemeCssContent = `
 	
 	.review-workspace .review-mode-tabs, .review-workspace .review-queue-item,
 	.review-workspace .review-editor md-input-container textarea.md-input, 
+	.presents .table-overlay-wrap .table .comment textarea,
 	.review-workspace .review-card, .review-lessons-table th:first-child,
 	.review-workspace .review-queue-panel, .review-workspace .review-editor,
 	.review-lessons-table th, .review-lessons-table td, .review-lessons-table thead th,
