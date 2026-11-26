@@ -24,6 +24,31 @@ function scheduleNext() {
 
 
 
+function syncCityId(cityId) {
+  if (!cityId || lastCityId === cityId) return;
+  lastCityId = cityId;
+  LoadCustomAvatars();
+  if (typeof iAmLateFeature === "function") {
+    iAmLateFeature();
+  }
+}
+
+async function initStartupData(attempt = 0) {
+  if (location.href.includes('/login/') || lastCityId !== null) return;
+
+  try {
+    const res = await fetcher('https://omni.top-academy.ru/auth/get-start-info', 'POST');
+    const cityId = res?.data?.branch?.id_city;
+    if (!cityId) throw new Error("no city id");
+
+    syncCityId(cityId);
+  } catch (e) {
+    if (attempt < 2 && !location.href.includes('/login/') && lastCityId === null) {
+      setTimeout(() => initStartupData(attempt + 1), 2000);
+    }
+  }
+}
+
 async function sessionUpdate(attempt = 0) {
   if (typeof CurrentSettings === "object" && !CurrentSettings.DoSessionUpdate) {
     scheduleNext();
@@ -40,11 +65,8 @@ async function sessionUpdate(attempt = 0) {
     const res = await fetcher('https://omni.top-academy.ru/auth/get-start-info', 'POST');
     const cityId = res?.data?.branch?.id_city;
     if (!cityId) throw new Error("no city id");
-	
-	if (lastCityId !== cityId) {
-		lastCityId = cityId;
-		LoadCustomAvatars();
-	}
+
+    syncCityId(cityId);
 
     await fetcher(`https://omni.top-academy.ru/auth/change-city?city=${cityId}`, 'GET');
     scheduleNext();

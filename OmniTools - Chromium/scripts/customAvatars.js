@@ -49,6 +49,7 @@ function LoadCustomAvatars() {
 				};
 			}
 			AvatarsData = result;
+			ReplaceAnyAvatars();
 		});
 	});
 }

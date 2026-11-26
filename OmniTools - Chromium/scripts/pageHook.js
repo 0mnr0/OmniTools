@@ -107,3 +107,5 @@ function toNormalDateS(dateString) {
 
 	return `${day}-${month}-${year}`;
 }
+
+initStartupData();
