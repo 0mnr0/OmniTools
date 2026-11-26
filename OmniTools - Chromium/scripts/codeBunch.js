@@ -82,6 +82,8 @@ img, video {
   background: #4f4f4f;
 }
 
+.modal-controls button#btn-copy-text, .modal-controls button#btn-text-download {display: none}
+
 </style>
 `
 

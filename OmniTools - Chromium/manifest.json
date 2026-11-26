@@ -27,6 +27,8 @@
 			"scripts/libs/toaster.js",
 			"scripts/libs/fileQualifier.js",
 			"scripts/libs/DBStore.js",
+			"scripts/libs/DropdownController.js",
+			"scripts/libs/AnchoredDropdown.js",
 			"scripts/libs/hashLib.js",
 			"scripts/darkTheme.js",
 			"scripts/parsers.js",

@@ -1492,6 +1492,48 @@ section.review-card-panel section.review-editor.moveSendButton .review-send-butt
     top: 25px;
 }
 
+img[workoptional]  {
+	cursor: pointer;
+    align-items: end;
+    align-self: center;
+    margin-left: auto;
+    margin-right: 10px;
+    opacity: 0.8;
+}
+
+.dropdown-list {
+    position: absolute;
+    flex-direction: column;
+    padding: 5px;
+    height: fit-content;
+    gap: 5px;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+}
+
+.dropdown-list.down { top: 100%; }
+.dropdown-list.up { bottom: 100%; }
+div.CustomHWDiv div.content div.hwBlock div.dropdown-list.up div[data-type="checkbox"] span {padding: 0px; margin: 0px}
+
+.dropdown-list.up > div:hover { background: #71717136 }
+
+.dropdown-list > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #00000090;
+    border-radius: 10px;
+	cursor: pointer;
+}
+
+.dropdown-list > div input[type="checkbox"] {
+    margin: 0;
+    cursor: pointer;
+    accent-color: #22aa90;
+}
+
+
+
 `; document.body.after(styles);
-
-

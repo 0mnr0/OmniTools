@@ -614,12 +614,15 @@ function CreateHomeworkCard(hw, overwriteCard=null) {
 						${
 							ApplyOrDeny ? `
 								<button class="HWSend homeworkModal customBtn mini deny"> Отклонить </button>
+								
+								<img src="${getIcon('/icons/more.svg')}" workoptional>
 								<button class="HWSend homeworkModal customBtn mini apply"> Принять </button>`
 							
 							:`<div class="denialDivide noselect">
 									<img src="${TrashCan}" class="Delete" alt="Удалить работу">
 									<span class="denialText"> Удалить работу </span>
 								</div>
+								<img src="${getIcon('/icons/more.svg')}" workoptional>
 								<button class="HWSend homeworkModal customBtn mini"> Сохранить </button>`
 		
 						}
@@ -650,7 +653,6 @@ function CreateHomeworkCard(hw, overwriteCard=null) {
 		
 		Homework.onEvent('mouseenter', () => {
 			lastData.LastHovered = Homework;
-			log('new enter');
 		})
 		Homework.onEvent('mouseleave', () => {
 			lastData.LastHovered = null;
@@ -670,7 +672,29 @@ function CreateHomeworkCard(hw, overwriteCard=null) {
 		let RestoredFile = Homework.find('div.HwActions span.FileRestored');
 		let tellMeWhyyy = Homework.find('div.Comment .Supermode#tellMeWhyyy');
 		let commentCharCounter = Homework.find('div.Comment span#commentCharCounter');
+		let optionsDropDown = Homework.find('div.Tools img[workoptional]');
 		
+		
+		
+		const dd = AnchorDropdownController.register(
+		  optionsDropDown,
+		  { setAnchorText: true, CleanDOM: true }
+		);
+		dd.setOptions([
+		  { text: "Скрыть работу", type: "option", callbackName: "hideWork" },
+		  { text: "Метка надежности", type: "checkbox", callbackName: "switchReliabilityFlag" },
+		]);
+		dd.setOnChoice(async (choice) => {
+			const isChecked = choice.checked;
+			switch (choice.callbackName) {
+				case "switchReliabilityFlag":
+					break;
+				case "hideWork":
+					await RemoveCard(Homework);
+					break;
+					
+			}
+		});
 		
 		Homework.find('div.HwActions span.FileTeach').onclick = () => {
 			lastData.M3.setUnreachable(false);
