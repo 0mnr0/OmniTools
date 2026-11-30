@@ -305,7 +305,7 @@ class AnchorDropdownController {
   // ---------- public API ----------
 
   /**
-   * @param {Array<{text: string, type?: "option"|"checkbox", checked?: boolean, callbackName?: string}>} options
+   * @param {Array<{text: string, type?: "option"|"checkbox", checked?: boolean, callbackName?: string, hint?: string}>} options
    */
   setOptions(options) {
     const newOptions = [...options];
@@ -349,6 +349,9 @@ class AnchorDropdownController {
       } else {
         div.textContent = text;
       }
+	  if (opt.hint) {
+		  div.title = opt.hint;
+	  }
 
       this._optionData.set(div, stored);
       this.list.appendChild(div);

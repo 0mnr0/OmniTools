@@ -119,7 +119,7 @@
     );
   }
 
-  function evaluateRules(e) {
+  function evaluateRules(e, isRepeat = false) {
     for (const rule of rules.slice()) {
       let ok;
       try {
@@ -132,8 +132,16 @@
       const wasActive = rule.active;
       rule.active = ok;
 
-      // when: комбинация только что собралась; after: только что распалась
-      let fire = rule.mode === "after" ? wasActive && !ok : ok && !wasActive;
+      // when: комбинация только что собралась (или удерживается при reactWhenHold);
+      // after: комбинация только что распалась.
+      let fire;
+      if (rule.mode === "after") {
+        fire = !isRepeat && wasActive && !ok;
+      } else if (isRepeat) {
+        fire = rule.reactWhenHold && ok;
+      } else {
+        fire = ok && !wasActive;
+      }
 
       // onDownEvent (только when): реагируем только на переходы, вызванные
       // нажатием клавиши (keydown). События keyup и reset() игнорируются.
@@ -185,6 +193,7 @@
       onDownEvent: mode === "when" && !!opts.onDownEvent,
       onReleaseEvent: mode === "after" && !!opts.onReleaseEvent,
       preventDefault: mode === "when" && !!opts.preventDefault,
+      reactWhenHold: mode === "when" && !!opts.reactWhenHold,
       ignoreInInput: !!opts.ignoreInInput,
       active: false,
     };
@@ -210,13 +219,15 @@
    *   Функции, возвращающие boolean, и/или строки с названиями клавиш:
    *   "f", "shift", "ctrl", "leftShift", "space", "enter" ...
    * @param {(e: KeyboardEvent) => void} callback
-   * @param {{ once?: boolean, preventDefault?: boolean, onDownEvent?: boolean, ignoreInInput?: boolean }} [options]
+   * @param {{ once?: boolean, preventDefault?: boolean, onDownEvent?: boolean, reactWhenHold?: boolean, ignoreInInput?: boolean }} [options]
    *   once — сработать один раз и отписаться;
    *   ignoreInInput — (по умолчанию false) не вызывать callback, если фокус
    *   находится в <input> или <textarea>;
    *   preventDefault — отменить действие браузера для keydown, собравшего комбинацию;
    *   onDownEvent — (по умолчанию false) срабатывать только когда переход состояния
-   *   вызван нажатием клавиши (keydown); отпускание клавиши и потеря фокуса игнорируются.
+   *   вызван нажатием клавиши (keydown); отпускание клавиши и потеря фокуса игнорируются;
+   *   reactWhenHold — (по умолчанию false) вызывать callback повторно на автоповторах
+   *   keydown, пока комбинация удерживается.
    * @returns {() => void} функция отписки
    */
   function when(conditions, callback, options) {
@@ -249,13 +260,16 @@
 
   function onKeyDown(e) {
     const code = e.code || e.key;
-    if (activeByCode.has(code)) return; // автоповтор при удержании
+    if (activeByCode.has(code)) {
+      evaluateRules(e, true);
+      return;
+    }
 
     const name = resolveName(e);
     activeByCode.set(code, name);
     if (!KeyboardPressedKeys.includes(name)) KeyboardPressedKeys.push(name);
 
-    evaluateRules(e);
+    evaluateRules(e, false);
   }
 
   function onKeyUp(e) {

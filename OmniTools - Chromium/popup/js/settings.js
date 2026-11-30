@@ -49,6 +49,10 @@ const findInput = (settingName) => {
 						${GetSwitch('HotKey_HoldToSetMark')} 
 						<p data-i18n="HotKey.HoldToSetMark.Desc"></p>
 					</div>
+					<div class="SettingLine">
+						${GetSwitch('HotKey_HW_CardMovement')} 
+						<p data-i18n="HotKey.HWCardMovement.Desc"></p>
+					</div>
 				</div>
 				
 				

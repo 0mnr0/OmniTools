@@ -126,6 +126,7 @@ function OpenCustomHomeworkWindow() {
 	Win.innerHTML = code
 	document.body.appendChild(Win);
 	lastData.Win = Win;
+	lastData.focusedCard = null;
 	
 	let closeBtn = Win.find('div.topPanel div img#close')
 	closeBtn.onclick = () => {
@@ -335,6 +336,7 @@ function ClearHomeworkView() {
 	PreviewFrames = [];
 	HWEntries.forEach(e => e.card?.block.remove());
 	HWEntries = [];
+	lastData.focusedCard = null;
 }
 
 function LoadReviewTypes(res, reviewSelector) {
@@ -472,6 +474,66 @@ function LoadNextCards(count) {
 
 	let PreviewList = batch.map(hw => CreateHomeworkCard(hw));
 	RunHomeworkPreview(PreviewList, lastData.Win);
+}
+
+
+function GetVisibleHwCards() {
+	if (!lastData.Win) return [];
+	return Array.from(lastData.Win.findAll('div.content div.hwBlock'))
+		.filter(card => !card.classList.contains('closed') && card.style.display !== 'none');
+}
+
+function GetHwCardByIndex(index) {
+	const cardList = GetVisibleHwCards();
+	if (index < 0 || index >= cardList.length) return null;
+	return cardList[index];
+}
+
+function ScrollToHwCard(step) {
+	if (!lastData.Win || !step) return;
+	const content = lastData.Win.find('div.content');
+	if (!content) return;
+
+	const cardList = GetVisibleHwCards();
+	if (cardList.length === 0) return;
+
+	const contentRect = content.getBoundingClientRect();
+	const paddingTop = parseFloat(getComputedStyle(content).paddingTop) || 0;
+	const viewportTop = contentRect.top + content.clientTop + paddingTop;
+
+	let targetIndex;
+	if (typeof lastData.focusedCard === 'number' && lastData.focusedCard >= 0 && lastData.focusedCard < cardList.length) {
+		targetIndex = lastData.focusedCard + step;
+	} else if (step > 0) {
+		targetIndex = cardList.findIndex(c => c.getBoundingClientRect().top > viewportTop + 8);
+	} else {
+		targetIndex = cardList.findLastIndex(c => c.getBoundingClientRect().top < viewportTop - 8);
+	}
+
+	const card = cardList[targetIndex];
+	if (!card) return;
+
+	lastData.focusedCard = targetIndex;
+
+	const cardRect = card.getBoundingClientRect();
+	const targetY = Math.max(
+		0,
+		content.scrollTop + (cardRect.top - viewportTop)
+	);
+
+	doScrolling(targetY, 300, content);
+}
+
+function ScrollToNextHwCard() {
+	if (CurrentSettings.HotKey_HW_CardMovement) {
+		ScrollToHwCard(1);
+	}
+}
+
+function ScrollToPreviousHwCard() {
+	if (CurrentSettings.HotKey_HW_CardMovement) {
+		ScrollToHwCard(-1);
+	}
 }
 
 function HwFastMarkStart() {
@@ -653,6 +715,7 @@ function CreateHomeworkCard(hw, overwriteCard=null) {
 		
 		Homework.onEvent('mouseenter', () => {
 			lastData.LastHovered = Homework;
+			lastData.focusedCard = GetVisibleHwCards().indexOf(Homework);
 		})
 		Homework.onEvent('mouseleave', () => {
 			lastData.LastHovered = null;
@@ -682,7 +745,7 @@ function CreateHomeworkCard(hw, overwriteCard=null) {
 		);
 		dd.setOptions([
 		  { text: "Скрыть работу", type: "option", callbackName: "hideWork" },
-		  { text: "Метка надежности", type: "checkbox", callbackName: "switchReliabilityFlag" },
+		  { text: "Метка надежности", type: "checkbox", callbackName: "switchReliabilityFlag", hint: "Ставьте метку надежности тем ученикам которые действительно всё знают и не подводят. Напротив таких ребят будет специальная метка. Rapid Mark будет автоматически ставить таким чувачкам наивысшую оценку" },
 		]);
 		dd.setOnChoice(async (choice) => {
 			const isChecked = choice.checked;
@@ -978,6 +1041,11 @@ async function RemoveCard(Card) {
 			const idx = list.indexOf(entry.hw);
 			if (idx !== -1) list.splice(idx, 1);
 		}
+	}
+
+	const removedIndex = GetVisibleHwCards().indexOf(Card);
+	if (removedIndex !== -1 && typeof lastData.focusedCard === 'number' && removedIndex <= lastData.focusedCard) {
+		lastData.focusedCard--;
 	}
 
 	Card.removeAttribute('havemark');

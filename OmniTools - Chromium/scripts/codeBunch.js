@@ -1,8 +1,7 @@
-// https://omni.top-academy.ru/auth/get-start-info
-
 const DeveloperHash = "82cb119234503";
 let lastCityId = null;
 let CurrentSettings = {};
+let TeacherUID = null;
 
 function downloadFileOld(url, fileName) {
   const a = document.createElement('a');
@@ -180,12 +179,101 @@ const CustomHwWindowHelper = `
 			<span> — Удерживая эти клавишы, наведитесь мышкой на работу чтобы поставить максимальную оценку</span>		
 		</div>
 		
+		<div class="ShortcutInfo">
+			<div class="SCPreview">
+				<span class="SCDemoKey"> SHIFT </span>
+				<span class="SCDemoPlus"> + </span>
+				<span class="SCDemoKey"> X </span>
+			</div>
+			<span> — Переключиться на предыдущую работу </span>		
+		</div>
+		
+		<div class="ShortcutInfo">
+			<div class="SCPreview">
+				<span class="SCDemoKey"> SHIFT </span>
+				<span class="SCDemoPlus"> + </span>
+				<span class="SCDemoKey"> C </span>
+			</div>
+			<span> — Переключиться на следующую работу </span>		
+		</div>
+		
 		
 	</div>
 	
 	<button class="HelperGoBack"> Назад </button>
 			
 `
+
+
+async function UpdateTeacherUID(payload) {
+	if (payload?.branch?.id_city === undefined) {console.error("Couldn't get start part of teacher UID: ", payload); return}
+	
+	fetcher('https://omni.top-academy.ru/profile/get-profile', 'POST', null).then(res => {
+		const ProfileInfo = res.data?.teach_info;
+		if (!res.data || !ProfileInfo) {console.error("Couldn't get full teacher UID!"); return}
+		
+		if (!ProfileInfo.fio_teach || !ProfileInfo.id_teach) {console.error("Couldn't get parts of full teacher UID: ", ProfileInfo); return}
+		
+		TeacherUID = `${payload.branch.id_city}_${ProfileInfo.id_teach}_${ProfileInfo.fio_teach.replaceAll(" ",'')}`
+	})
+}
+
+
+const activeScrollAnimations = new WeakMap();
+
+function doScrolling(elementY, duration = 300, container = window) {
+	const target = container || window;
+	const isWindow = target === window;
+	const maxScrollY = isWindow
+		? Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+		: Math.max(0, target.scrollHeight - target.clientHeight);
+	const targetY = Math.min(Math.max(0, elementY), maxScrollY);
+
+	const prevRafId = activeScrollAnimations.get(target);
+	if (prevRafId) {
+		cancelAnimationFrame(prevRafId);
+		activeScrollAnimations.delete(target);
+	}
+
+	const startingY = isWindow
+		? (window.scrollY ?? window.pageYOffset ?? 0)
+		: target.scrollTop;
+	const diff = targetY - startingY;
+
+	if (diff === 0 || !duration || duration <= 0) {
+		if (isWindow) {
+			window.scrollTo(0, targetY);
+		} else {
+			target.scrollTop = targetY;
+		}
+		return;
+	}
+
+	let start = null;
+	function step(timestamp) {
+		if (start === null) start = timestamp;
+		const time = timestamp - start;
+		const progress = Math.min(time / duration, 1);
+		const eased = 1 - Math.pow(1 - progress, 3);
+		const nextY = startingY + diff * eased;
+
+		if (isWindow) {
+			window.scrollTo(0, nextY);
+		} else {
+			target.scrollTop = nextY;
+		}
+
+		if (progress < 1) {
+			activeScrollAnimations.set(target, window.requestAnimationFrame(step));
+		} else {
+			activeScrollAnimations.delete(target);
+		}
+	}
+
+	activeScrollAnimations.set(target, window.requestAnimationFrame(step));
+}
+
+
 
 // SHIFT + W
 KeyboardController.when(
@@ -218,3 +306,16 @@ KeyboardController.after(
 	{ onReleaseEvent: true }
 )
 
+
+
+
+
+
+// SHIFT + C / SHIFT + X
+const cardNavigationHotkeys = [
+	{ keys: ["shift", "c"], handler: () => ScrollToNextHwCard() },
+	{ keys: ["shift", "x"], handler: () => ScrollToPreviousHwCard() },
+];
+cardNavigationHotkeys.forEach(({ keys, handler }) => {
+	KeyboardController.when(keys, handler, { onDownEvent: true, ignoreInInput: true, reactWhenHold: true });
+});

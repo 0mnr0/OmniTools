@@ -48,9 +48,10 @@
 		
 		'HotKey_OneClickSend': 'SHIFT + W',
 		'HotKey.OneClickSend.Desc': 'Allow sending a mark with a single tap',
-		
 		'HotKey_HoldToSetMark': 'SHIFT + F',
 		'HotKey.HoldToSetMark.Desc': 'Allow automatic selection of the highest mark',
+		'HotKey_HW_CardMovement': 'SHIFT + C, SHIFT + W',
+		'HotKey.HWCardMovement.Desc': 'Vertical movement between homework cards',
 		
 		'SettingsWasReloaded': 'The parameters have been applied!',
 		'AboutProject': 'About project',

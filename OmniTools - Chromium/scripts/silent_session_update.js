@@ -40,7 +40,7 @@ async function initStartupData(attempt = 0) {
     const res = await fetcher('https://omni.top-academy.ru/auth/get-start-info', 'POST');
     const cityId = res?.data?.branch?.id_city;
     if (!cityId) throw new Error("no city id");
-
+	UpdateTeacherUID(res.data);
     syncCityId(cityId);
   } catch (e) {
     if (attempt < 2 && !location.href.includes('/login/') && lastCityId === null) {
@@ -65,7 +65,7 @@ async function sessionUpdate(attempt = 0) {
     const res = await fetcher('https://omni.top-academy.ru/auth/get-start-info', 'POST');
     const cityId = res?.data?.branch?.id_city;
     if (!cityId) throw new Error("no city id");
-
+	UpdateTeacherUID(res.data);
     syncCityId(cityId);
 
     await fetcher(`https://omni.top-academy.ru/auth/change-city?city=${cityId}`, 'GET');
