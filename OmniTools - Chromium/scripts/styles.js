@@ -93,6 +93,8 @@ div.CustomHWDiv {
 	display: flex;
 	flex-direction: column;
 	transition: all .2s;
+	container-type: inline-size;
+	container-name: CustomHWDiv;
 }
 
 div.CustomHWDiv.fullscreen {
@@ -429,6 +431,8 @@ div.CustomHWDiv div.content div.hwBlock div.info div.HwActions {
 div.CustomHWDiv div.content div.hwBlock div.info div.HwActions > div {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 12px;
 }
 
 div.CustomHWDiv div.content div.hwBlock div.info div.HwActions .StudentResponse {
@@ -446,17 +450,18 @@ div.CustomHWDiv div.content div.hwBlock div.info div.HwActions .StudentResponse.
 
 div.CustomHWDiv div.content div.hwBlock div.info span[second] {
     text-align: end;
-	top: 5px;
+    width: auto;
+    flex-shrink: 0;
 }
 
 
 div.CustomHWDiv div.content div.hwBlock div.info div.HwActions span[ico] {
 	cursor: pointer;
 	color: black;
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	gap: 5px;
+	display: inline-block;
+	position: relative;
+	width: auto;
+	padding-left: 23px;
 }
 
 div.CustomHWDiv div.content div.hwBlock div.info div.HwActions span[ico].FileRestored {
@@ -489,13 +494,14 @@ div.CustomHWDiv div.content div.hwBlock div.info span[ico].FileStud::before {
 
 div.CustomHWDiv div.content div.hwBlock div.info span[ico]::before {
     content: "";
-    position: relative;
+    position: absolute;
+    left: 0;
+    top: calc(50% - 1px);
+    transform: translateY(-50%);
     width: 18px;
     height: auto;
     aspect-ratio: 1/1;
-    background: red;
     display: inline-block;
-    top: -1px;
     background: url('/img/home-work/down-arrow.png');
     background-size: contain;
     background-repeat: no-repeat;
@@ -510,8 +516,8 @@ div.CustomHWDiv div.content div.hwBlock div.info span[ico] span#FileExt {
     border-radius: 6px;
 	height: fit-content;
     font-size: 80%;
-    order: 10;
     margin-left: 2px;
+    white-space: nowrap;
 }
 
 div.CustomHWDiv div.content div.hwBlock div.info span[ico] span#FileExt.defined {display: inline}
@@ -1540,6 +1546,33 @@ div.CustomHWDiv div.content div.hwBlock div.dropdown-list.up div[data-type="chec
     accent-color: #22aa90;
 }
 
+
+@container CustomHWDiv (max-width: 470px) {
+	div.CustomHWDiv div.content div.hwBlock[currentlyshown="None"] div.info div.HwActions {gap: 16px;}
+	div.CustomHWDiv div.content div.hwBlock[currentlyshown="None"] div.info div.HwActions > div {
+		flex-direction: column;
+		gap: 4px;
+		align-items: flex-start;
+	}
+}
+
+@container CustomHWDiv (max-width: 650px) {
+	div.CustomHWDiv div.content div.hwBlock[currentlyshown="One"] div.info div.HwActions {gap: 16px;}
+	div.CustomHWDiv div.content div.hwBlock[currentlyshown="One"] div.info div.HwActions > div {
+		flex-direction: column;
+		gap: 4px;
+		align-items: flex-start;
+	}
+}
+
+@container CustomHWDiv (max-width: 860px) {
+	div.CustomHWDiv div.content div.hwBlock[currentlyshown="Two"] div.info div.HwActions {gap: 16px;}
+	div.CustomHWDiv div.content div.hwBlock[currentlyshown="Two"] div.info div.HwActions > div {
+		flex-direction: column;
+		gap: 4px;
+		align-items: flex-start;
+	}
+}
 
 
 `; document.body.after(styles);
