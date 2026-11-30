@@ -398,17 +398,12 @@ function UpdateNameFilter(state, filterName) {
 	})
 }
 
-function GenMarks(AddOutOfBounds = false) {
+function GenMarks() {
 	var data = {code: ""}
 	for (let i = 0; i < Marks.length; i++) {
 		const isHighest = i === Marks.length - 1;
 		data.code += `
 			<span mark=${i+1} style="animation-delay: ${(i+1)/25}s" ${isHighest ? "highest" : ''}> ${i+1} </span>
-		`
-	}
-	if (AddOutOfBounds) {
-		data.code += `
-			<span mark=2147483647 oub> 2147483647 </span>
 		`
 	}
 	
@@ -616,7 +611,7 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 		let AbleToDownloadFirstFile = (hw.st_filename !== null) && (hw.download_url_stud !== hw.st_filename);
 		
 		let isDev = hashAllSync(hw.fio_stud, hw.id_stud) === DeveloperHash;
-		let marksData = GenMarks(isDev);
+		let marksData = GenMarks();
 		let StudentID = GetStudentID(lastCityId, hw.id_stud, hw.fio_stud);
 		let badges = await GenerateBadgeList(hw, StudentID, isDev);
 		
@@ -639,11 +634,11 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 					
 					<div class="HwActions">
 						<div>
-							<span class="FileTeach b500" ico url="${hw.file_teach}"> Задание преподавателя </span>
+							<span class="FileTeach b500" ico url="${hw.file_teach}">Задание <span id="FileExt"></span></span>
 							<span class="Given" second> <b 500> Дата выдачи: </b> ${toNormalDateS(hw.teach_date)} </span>
 						</div>
 						<div ${unableToDownload ? `title="Ученик не приложил файлы"` : ''}>
-							<span class="FileStud b500" ico url="${hw.download_url_stud}" ${unableToDownload ? `disabled` : ""}> <span id="FileExt"></span> Работа студента </span>
+							<span class="FileStud b500" ico url="${hw.download_url_stud}" ${unableToDownload ? `disabled` : ""}>Работа студента <span id="FileExt"></span></span>
 							<span second> <b class="500"> Дата загрузки: </b> ${toNormalDateS(hw.stud_date)} </span>
 						</div>
 						${
@@ -995,8 +990,8 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 						) {
 						SendAction.click()
 						
-					} else if (Number(mark.getAttribute('mark')) > 33000) {
-						Toast.create("Это, по большей части, просто большая шутка. Не рискуйте аккаунтом лишний раз :)", 3800, {}); 
+					} else if (Number(mark.getAttribute('mark')) > 10000) {
+						Toast.create("Если вы вышли за рамки обычнных оценок, пожалуйста не делайте этого. Я это уже тестировал, учебной части могут надавать по голове. Но скажу заранее - графики действительно меняются.", 3800, {}); 
 					}
 				}		
 				UpdateSendAllMarkedButton();

@@ -64,7 +64,7 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 		let IFrame = Preview.find('iframe.HTMLContent');
 		let Loader = Preview.find('span.loaderStatus');
 		let FileDefinition = Preview.find('div.hwPreviewStat span#FileType');
-		let BadgeFileType = Preview.parentElement.find('div.HwActions span.FileStud span#FileExt');
+		let BadgeFileType = Preview.parentElement.find(`div.HwActions span.${studentView ? 'FileStud' : 'FileTeach'} span#FileExt`);
 		
 		if (!CurrentSettings.ShowTeacherPreview && !studentView) {
 			bumpTaskCounter();
@@ -81,7 +81,8 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 		}
 		
 		function setBadge(ext) {
-			if (ext && studentView) {BadgeFileType.textContent = ext; BadgeFileType.classList.add('defined')} 
+			if (!ext.startsWith('.')) {ext = '.'+ext}
+			if (ext && BadgeFileType) {BadgeFileType.textContent = ext; BadgeFileType.classList.add('defined')} 
 		}
 
 		function setLocalContent(LocalContent, isImage, URL) {
@@ -132,6 +133,7 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 				if (readContent.displayAs === "image" || readContent.displayAs === "video") {
 					setLocalContent(readContent.displayAs, readContent.displayAs.startsWith("image"), URLContent);
 					setFileType(readContent.type);
+					setBadge(readContent.type);
 					DestroyLoader();
 					return;
 				}
@@ -139,6 +141,7 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 				if (readContent.displayAs === "html") {					
 					setHtmlContent(readContent.content);
 					setFileType(readContent.type);
+					setBadge(readContent.type);
 					DestroyLoader();
 					return;
 				}
@@ -168,6 +171,7 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 				setLocalContent(isImage ? "image" : "video", isImage, isImage ? info.content : URLContent);
 				await DBStore.setHWID("HWC", URLContent, { displayAs: isImage ? "image" : "video", content: URLContent, type: previewedFileType });
 				setFileType(previewedFileType);
+				setBadge(previewedFileType);
 				return;
 
 			} else {
@@ -200,11 +204,13 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 					if (fileType === "txt") {
 						fetchedHTML = fetchedHTML.replaceAll("\n", "\n<br>");
 					}
+					const resolvedType = fileType || (haveFileExtData ? previewedFileType : null);
 					
 					setHtmlContent(fetchedHTML);
 					DestroyLoader();
-					await DBStore.setHWID("HWC", URLContent, { displayAs: "html", content: fetchedHTML, type: fileType });
-					setFileType(fileType);
+					await DBStore.setHWID("HWC", URLContent, { displayAs: "html", content: fetchedHTML, type: resolvedType });
+					setFileType(resolvedType);
+					setBadge(resolvedType);
 					return;
 				}
 				else if (!fetchRes.success) {
@@ -241,23 +247,40 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 		let TeacherPreview = BlockElement.find('div.hwPreview.teacherPreview');
 		let StudentPreview = BlockElement.find('div.hwPreview.studentPreview');
 
+		BlockElement.setAttribute("CurrentlyShown", CurrentSettings.ShowTeacherPreview ? "Two" : "One");
+		BlockElement.setAttribute("loadingpreview", "");
+
 		Promise.allSettled([
 			processPreview(HW, TeacherPreview, false),
 			processPreview(HW, StudentPreview, true)
-		]).then(() => bumpHwCounter());
+		]).then(() => {
+			BlockElement.removeAttribute("loadingpreview");
+			updateCurrentlyShown(BlockElement);
+			bumpHwCounter();
+		});
 	}
 }
 
+function updateCurrentlyShown(blockElement) {
+	if (!blockElement) return;
+
+	const shownCount = blockElement.findAll('div.hwPreview:not(.hideBlock)').length;
+	const value = shownCount >= 2 ? "Two" : shownCount === 1 ? "One" : "None";
+	blockElement.setAttribute("CurrentlyShown", value);
+}
 
 function FailedToPreview(block, instant=false) {
+	const hwBlock = block.closest('.hwBlock');
 	if (instant) {
 		block.remove();
+		updateCurrentlyShown(hwBlock);
 		return
 	}
 	block.classList.add('notLoaded');
 
 	setTimeout(() => {
 		block.classList.add('hideBlock');
+		updateCurrentlyShown(hwBlock);
 		setTimeout(() => { block.remove(); }, 1000);
 	}, 10000);
 
