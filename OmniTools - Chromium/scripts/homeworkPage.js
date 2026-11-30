@@ -207,48 +207,48 @@ function OpenCustomHomeworkWindow() {
 	}
 	
 	let reviewTypes = Win.find('div.topPanel select#reviewTypes');
-	reviewTypes.onchange = () => {
-		SwitchReviewType(reviewTypes.value, groupList, studentNameFilter);
+	reviewTypes.onchange = async () => {
+		await SwitchReviewType(reviewTypes.value, groupList, studentNameFilter);
 	}
 	
 	let groupList = Win.find('div.topLine.filters select#groupSelector');
 	let studentNameFilter = Win.find('div.topLine.filters input#searchName');
 	
 	let dateSelector = Win.find('div.topLine.filters select#dateSelector');
-	dateSelector.onchange = () => {
+	dateSelector.onchange = async () => {
 		if (HWSort === dateSelector.value) return;
 		HWSort = dateSelector.value;
 
 		if (!ActiveReview.data || !ActiveReview.type) return;
 		ClearHomeworkView();
-		LoadHomeworkList(ActiveReview.data[ActiveReview.type]);
+		await LoadHomeworkList(ActiveReview.data[ActiveReview.type]);
 	};
 	
 	Win.findAll('div.showMore button.showMoreBtn').forEach(btn => {
-		btn.onclick = () => {
+		btn.onclick = async () => {
 			const amount = btn.getAttribute('show');
 			if (amount === 'all') {
 				HWLimit = Infinity;
 			} else {
 				HWLimit += parseInt(amount, 10) || PAGE_SIZE;
 			}
-			RefreshHomeworkView();
+			await RefreshHomeworkView();
 		};
 	});
 	
 	let nameDebounce = null;
-	groupList.onchange = () => {
+	groupList.onchange = async () => {
 		HWFilter.group = groupList.value;
 		HWLimit = PAGE_SIZE;
-		RefreshHomeworkView();
+		await RefreshHomeworkView();
 		CheckFilterStatud();
 	};
 	studentNameFilter.oninput = () => {
 		clearTimeout(nameDebounce);
-		nameDebounce = setTimeout(() => {
+		nameDebounce = setTimeout(async () => {
 			HWFilter.name = studentNameFilter.value;
 			HWLimit = PAGE_SIZE;
-			RefreshHomeworkView();
+			await RefreshHomeworkView();
 			CheckFilterStatud();
 		}, 250);
 	};
@@ -264,7 +264,7 @@ function OpenCustomHomeworkWindow() {
 	HWFilter = { group: "", name: "" };
 	Parse("https://omni.top-academy.ru/auth/get-marks-selects", "POST", null).then(markRes => {
 		Marks = markRes;
-		Parse("https://omni.top-academy.ru/homework/get-new-homeworks", "POST", null).then(res => {
+		Parse("https://omni.top-academy.ru/homework/get-new-homeworks", "POST", null).then(async res => {
 			if (ReviewIsEmpty(res)) {
 				NothingToCheck(Win);
 				return
@@ -274,7 +274,7 @@ function OpenCustomHomeworkWindow() {
 			ActiveReview.type = GetStartReviewType(res);
 			
 			LoadFilterGroups(res, groupList);
-			LoadHomeworkList(res[ActiveReview.type]);
+			await LoadHomeworkList(res[ActiveReview.type]);
 		})
 	})
 }
@@ -319,7 +319,7 @@ function GetStartReviewType(res) {
 	return null;
 }
 
-function SwitchReviewType(type, groupList, nameInput) {
+async function SwitchReviewType(type, groupList, nameInput) {
 	if (!ActiveReview.data || type === ActiveReview.type) return;
 	ActiveReview.type = type;
 
@@ -328,7 +328,7 @@ function SwitchReviewType(type, groupList, nameInput) {
 
 	ClearHomeworkView();
 	LoadFilterGroups(ActiveReview.data, groupList);
-	LoadHomeworkList(ActiveReview.data[type]);
+	await LoadHomeworkList(ActiveReview.data[type]);
 }
 
 function ClearHomeworkView() {
@@ -426,14 +426,14 @@ const TrashCan = 'img/home-work/trash.svg';
 const CloseIco = '/img/home-work/close.png';
 
 
-function LoadHomeworkList(list) {
+async function LoadHomeworkList(list) {
 	const ordered = HWSort === "oldest" ? [...list].reverse() : list;
 	HWEntries = ordered.map(hw => ({ hw, card: null }));
-	RefreshHomeworkView();
+	await RefreshHomeworkView();
 	lastData.M3.setUnreachable(true);
 }
 
-function RefreshHomeworkView() {
+async function RefreshHomeworkView() {
 	if (!lastData.Win) return;
 	const contentList = lastData.Win.find('div.content');
 	const created = [];
@@ -442,22 +442,23 @@ function RefreshHomeworkView() {
 
 
 	lastData.M3.setUnreachable(false);
-	HWEntries.forEach((entry, i) => {
+	for (let i = 0; i < HWEntries.length; i++) {
+		const entry = HWEntries[i];
 		const matches = MatchesFilter(entry.hw);
 		if (matches) matched++;
 		const show = shown < HWLimit && matches;
 		if (show) shown++;
 
 		if (!entry.card) {
-			if (!show) return;
-			entry.card = CreateHomeworkCard(entry.hw);
+			if (!show) continue;
+			entry.card = await CreateHomeworkCard(entry.hw);
 
 			const next = HWEntries.slice(i + 1).find(e => e.card);
 			contentList.insertBefore(entry.card.block, next ? next.card.block : null);
 			created.push(entry.card);
 		}
 		entry.card.block.style.display = show ? '' : 'none';
-	});
+	}
 	lastData.M3.setUnreachable(true);
 
 	const showMore = lastData.Win.find('div.showMore');
@@ -466,13 +467,13 @@ function RefreshHomeworkView() {
 	if (created.length) RunHomeworkPreview(created, lastData.Win);
 }
 
-function LoadNextCards(count) {
+async function LoadNextCards(count) {
 	if (!lastData.Win) return;
 
 	let batch = PendingHW.splice(0, count);
 	if (batch.length === 0) return;
 
-	let PreviewList = batch.map(hw => CreateHomeworkCard(hw));
+	let PreviewList = await Promise.all(batch.map(hw => CreateHomeworkCard(hw)));
 	RunHomeworkPreview(PreviewList, lastData.Win);
 }
 
@@ -570,9 +571,22 @@ function GetHighestMark(SearchDiv) {
 	return SearchDiv.find('div.info div.SetMark div.list span[highest]');
 }
 
-function GenerateBadgeList(hw, isDev=false) {
+
+
+function GetTrustedStudBadge() {
+	return `
+			<span class=badge title="Для этого ученика установлена метка надёжности" trustbadge>
+				<img badgeicon src="${getIcon('/icons/handshake.svg')}">
+				<span>Надёжный ученик</span>
+			</span>
+			`
+}
+async function GenerateBadgeList(hw, StudentID, isDev=false) {
 	let badges = ``;
 	
+	if (StudentID !== null && await TrustedStudentManager.isTrusted(StudentID)) {
+		badges += GetTrustedStudBadge();
+	}
 	if (isDev) {
 		badges += `
 			<span class=badge title="Разработчик расширения" devBadge>
@@ -592,10 +606,10 @@ function GenerateBadgeList(hw, isDev=false) {
 			`
 	}
 	
-	return badges.length > 0 ? "<div class='BadgeList'>"+badges+"</div>" : '';
+	return "<div class='BadgeList'>"+badges+"</div>";
 }
 
-function CreateHomeworkCard(hw, overwriteCard=null) {
+async function CreateHomeworkCard(hw, overwriteCard=null) {
 		let ApplyOrDeny = (ActiveReview.type === "requests") && hw.bad_dz === "0";
 		
 		let unableToDownload = hw.download_url_stud === null;
@@ -603,7 +617,8 @@ function CreateHomeworkCard(hw, overwriteCard=null) {
 		
 		let isDev = hashAllSync(hw.fio_stud, hw.id_stud) === DeveloperHash;
 		let marksData = GenMarks(isDev);
-		let badges = GenerateBadgeList(hw, isDev);
+		let StudentID = GetStudentID(lastCityId, hw.id_stud, hw.fio_stud);
+		let badges = await GenerateBadgeList(hw, StudentID, isDev);
 		
 		let block = `
 				<json technical style="display: none" title="This block was especially created for another enthusiasts">${JSON.stringify(hw)}</json>
@@ -709,6 +724,7 @@ function CreateHomeworkCard(hw, overwriteCard=null) {
 		Homework.setAttribute("id_stud", hw.id_stud);
 		Homework.setAttribute("hw_group", hw.group);
 		Homework.setAttribute("hw_creds", hw.fio_stud);
+		Homework.setAttribute("stud_uid", StudentID);
 		if (ApplyOrDeny) {
 			Homework.classList.add("ApplyOrDeny");
 		}
@@ -744,13 +760,25 @@ function CreateHomeworkCard(hw, overwriteCard=null) {
 		  { setAnchorText: true, CleanDOM: true }
 		);
 		dd.setOptions([
-		  { text: "Скрыть работу", type: "option", callbackName: "hideWork" },
-		  { text: "Метка надежности", type: "checkbox", callbackName: "switchReliabilityFlag", hint: "Ставьте метку надежности тем ученикам которые действительно всё знают и не подводят. Напротив таких ребят будет специальная метка. Rapid Mark будет автоматически ставить таким чувачкам наивысшую оценку" },
+			{ text: "Скрыть работу", type: "option", callbackName: "hideWork" },
+			{ 
+				text: "Метка надежности",
+				type: "checkbox",
+				callbackName: "switchReliabilityFlag",
+				hint: "Ставьте статус надежности тем ученикам которые действительно всё знают и не подводят. Напротив таких ребят будет соответствующий бейджик. Rapid Mark будет автоматически ставить таким чувачкам наивысшую оценку",
+				callBefore: async ({ option }) => {
+					option.setVisible(StudentID !== null);					
+				    option.checked = await TrustedStudentManager.isTrusted(StudentID);
+					UpdateBadgeBlockVisibity(Homework);
+				}
+			},
 		]);
 		dd.setOnChoice(async (choice) => {
 			const isChecked = choice.checked;
 			switch (choice.callbackName) {
 				case "switchReliabilityFlag":
+					await TrustedStudentManager.setTrusted(StudentID, choice.checked)
+					ProcessTrustedBadges(StudentID, choice.checked);
 					break;
 				case "hideWork":
 					await RemoveCard(Homework);
@@ -913,9 +941,9 @@ function CreateHomeworkCard(hw, overwriteCard=null) {
 					type: 1
 				}).then(res => {
 					let appliedWorkPayload = res.data.homework;
-					fetcher('https://omni.top-academy.ru/homework/get-new-homeworks', "POST", null).then(newRes => {
+					fetcher('https://omni.top-academy.ru/homework/get-new-homeworks', "POST", null).then(async newRes => {
 						Toast.create("Успешно!", 3500, {});
-						filterRequestObject(
+						await filterRequestObject(
 							Homework,
 							newRes.data.requests,
 							`${appliedWorkPayload.id_domzadstud}`,
@@ -987,7 +1015,7 @@ function UpdateSendAllMarkedButton() {
 	lastData.SendAllMarked.textContent = ` Отправить все оценки (${markedCounter.length}) `
 }
 
-function filterRequestObject(TargetCard, requestList, dzId, localDzId, idStud) {
+async function filterRequestObject(TargetCard, requestList, dzId, localDzId, idStud) {
 	
 	
 	console.log(requestList)
@@ -1009,7 +1037,7 @@ function filterRequestObject(TargetCard, requestList, dzId, localDzId, idStud) {
 	ReplaceEntryData(entry, foundRequest);
 	entry.card.block.remove();
 	entry.card = null;
-	RefreshHomeworkView();
+	await RefreshHomeworkView();
 }
 
 
@@ -1051,15 +1079,15 @@ async function RemoveCard(Card) {
 	Card.removeAttribute('havemark');
 	Card.classList.add('closed');
 	UpdateSendAllMarkedButton();
-	RefreshReviewCounters();
+	await RefreshReviewCounters();
 	Card.classList.add('closed');
-	setTimeout(() => {
+	setTimeout(async () => {
 		Card.remove();
-		RefreshHomeworkView();
+		await RefreshHomeworkView();
 	}, 1000);
 }
 
-function RefreshReviewCounters() {
+async function RefreshReviewCounters() {
 	const Win = lastData.Win;
 	if (!Win || !ActiveReview.data) return;
 
@@ -1076,7 +1104,7 @@ function RefreshReviewCounters() {
 	LoadReviewTypes(ActiveReview.data, reviewTypes);
 
 	if (!ActiveReview.data[ActiveReview.type]?.length) {
-		SwitchReviewType(GetStartReviewType(ActiveReview.data), groupList, nameInput);
+		await SwitchReviewType(GetStartReviewType(ActiveReview.data), groupList, nameInput);
 	}
 	reviewTypes.value = ActiveReview.type;
 

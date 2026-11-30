@@ -17,7 +17,7 @@ class AnchorDropdownController {
    *       (вместо display: none). Пока меню закрыто, в документе его нет. Пункты, заданные
    *       через setOptions, сохраняются и появляются снова при следующем открытии.
    *
-   * Опции задаются через setOptions([{ text, type: "option"|"checkbox", checked?, callbackName? }, ...]).
+   * Опции задаются через setOptions([{ text, type: "option"|"checkbox", checked?, callbackName?, hint?, visible?, callBefore? }, ...]).
    * Список позиционируется через position: fixed. Реальное начало координат fixed
    * измеряется и вычитается, поэтому transform / filter / backdrop-filter у предков
    * положение не ломают.
@@ -30,6 +30,10 @@ class AnchorDropdownController {
     this.onchoice = null;
     this._value = "";
     this._open = false;
+    this._isOpening = false;
+    this._openSeq = 0;
+    this._openPromise = null;
+    this._destroyed = false;
     this._unbind = [];
     this._optionData = new WeakMap();
 
@@ -138,12 +142,12 @@ class AnchorDropdownController {
 
       // у не-input нет blur с потерей фокуса — закрываем кликом снаружи и по Escape
       this._on(document, "mousedown", (e) => {
-        if (!this._open) return;
+        if (!this._open && !this._isOpening) return;
         if (this.anchor.contains(e.target) || this.list.contains(e.target)) return;
         this.close();
       });
       this._on(document, "keydown", (e) => {
-        if (e.key === "Escape" && this._open) this.close();
+        if (e.key === "Escape" && (this._open || this._isOpening)) this.close();
       });
     }
 
@@ -165,6 +169,11 @@ class AnchorDropdownController {
     let shown = 0;
 
     for (const item of this.list.children) {
+      const opt = this._optionData.get(item);
+      if (opt && opt.visible === false) {
+        item.style.display = "none";
+        continue;
+      }
       const text = item.textContent.toLowerCase();
       const visible =
         this.rules.showAllAnytime ||
@@ -180,21 +189,182 @@ class AnchorDropdownController {
 
   // ---------- open / close ----------
 
-  open() {
+  _syncItemAfterCallBefore(div, stored, snapshot, result) {
+    if (result && typeof result === "object") {
+      if ("checked" in result) stored.checked = Boolean(result.checked);
+      if ("text" in result) stored.text = result.text ?? "";
+      if ("hint" in result) stored.hint = result.hint;
+      if ("callbackName" in result) stored.callbackName = result.callbackName;
+      if ("visible" in result) stored.visible = Boolean(result.visible);
+    }
+
+    const {
+      checkbox,
+      label,
+      prevChecked,
+      prevText,
+      prevHint,
+      prevCallbackName,
+      prevVisible,
+      prevDomChecked,
+      prevDomText,
+      prevDomHint,
+      prevDomDisplay,
+    } = snapshot;
+
+    if (stored.type === "checkbox") {
+      if (stored.checked !== prevChecked) {
+        stored.checked = Boolean(stored.checked);
+        if (checkbox) checkbox.checked = stored.checked;
+      } else if (checkbox && checkbox.checked !== prevDomChecked) {
+        stored.checked = checkbox.checked;
+      }
+    }
+
+    if (stored.text !== prevText) {
+      const nextText = stored.text ?? "";
+      stored.text = nextText;
+      if (stored.type === "checkbox") {
+        if (label) label.textContent = nextText;
+      } else {
+        div.textContent = nextText;
+      }
+    } else {
+      const domText = stored.type === "checkbox" ? (label ? label.textContent : "") : div.textContent;
+      if (domText !== prevDomText) stored.text = domText;
+    }
+
+    if (stored.hint !== prevHint) {
+      div.title = stored.hint ? String(stored.hint) : "";
+    } else if (div.title !== prevDomHint) {
+      stored.hint = div.title;
+    }
+
+    if (stored.callbackName !== prevCallbackName) {
+      if (stored.callbackName !== undefined && stored.callbackName !== null) {
+        div.dataset.callbackName = String(stored.callbackName);
+      } else {
+        delete div.dataset.callbackName;
+      }
+    }
+
+    if (stored.visible !== prevVisible) {
+      stored.visible = Boolean(stored.visible);
+      div.style.display = stored.visible ? "" : "none";
+    } else if (div.style.display !== prevDomDisplay) {
+      stored.visible = div.style.display !== "none";
+    }
+  }
+
+  _runCallBefore() {
+    const promises = [];
+
+    for (const div of [...this.list.children]) {
+      const stored = this._optionData.get(div);
+      if (!stored || typeof stored.callBefore !== "function") continue;
+
+      const isCheckbox = stored.type === "checkbox";
+      const checkbox = isCheckbox ? div.querySelector('input[type="checkbox"]') : null;
+      const label = isCheckbox ? div.querySelector("span") : null;
+
+      const snapshot = {
+        checkbox,
+        label,
+        prevChecked: stored.checked,
+        prevText: stored.text,
+        prevHint: stored.hint,
+        prevCallbackName: stored.callbackName,
+        prevVisible: stored.visible,
+        prevDomChecked: checkbox ? checkbox.checked : undefined,
+        prevDomText: isCheckbox ? (label ? label.textContent : "") : div.textContent,
+        prevDomHint: div.title,
+        prevDomDisplay: div.style.display,
+      };
+
+      const ctx = {
+        option: stored,
+        item: div,
+        checkbox,
+        controller: this,
+        setVisible: stored.setVisible,
+      };
+
+      const res = stored.callBefore(ctx);
+      if (res && typeof res.then === "function") {
+        promises.push(
+          res.then((resolved) => {
+            this._syncItemAfterCallBefore(div, stored, snapshot, resolved);
+          })
+        );
+      } else {
+        this._syncItemAfterCallBefore(div, stored, snapshot, res);
+      }
+    }
+
+    return promises.length > 0 ? Promise.all(promises) : null;
+  }
+
+  _finishOpen(seq) {
+    if (this._destroyed || seq !== this._openSeq) return;
+    this._isOpening = false;
+    this._openPromise = null;
     this._open = true;
     this._attach();
     this.list.style.display = "flex";
     this._position();
   }
 
+  open() {
+    if (this._destroyed || this._open) return Promise.resolve();
+    if (this._isOpening) return this._openPromise || Promise.resolve();
+
+    const seq = ++this._openSeq;
+    this._isOpening = true;
+
+    let pending;
+    try {
+      pending = this._runCallBefore();
+    } catch (err) {
+      if (seq === this._openSeq) {
+        this._isOpening = false;
+        this._openPromise = null;
+      }
+      return Promise.reject(err);
+    }
+
+    if (pending && typeof pending.then === "function") {
+      this._openPromise = pending.then(
+        () => this._finishOpen(seq),
+        (err) => {
+          if (seq === this._openSeq) {
+            this._isOpening = false;
+            this._openPromise = null;
+          }
+          throw err;
+        }
+      );
+      return this._openPromise;
+    }
+
+    this._finishOpen(seq);
+    return Promise.resolve();
+  }
+
   close() {
+    this._openSeq++;
+    this._isOpening = false;
+    this._openPromise = null;
     this._open = false;
     this.list.style.display = "none";
     this._detach();
   }
 
   toggle() {
-    this._open ? this.close() : this.open();
+    if (this._open || this._isOpening) {
+      this.close();
+      return Promise.resolve();
+    }
+    return this.open();
   }
 
   get isOpen() {
@@ -269,7 +439,10 @@ class AnchorDropdownController {
       this.anchor.textContent = value;
     }
 
-    for (const el of this.list.children) el.style.display = "flex";
+    for (const el of this.list.children) {
+      const opt = this._optionData.get(el);
+      el.style.display = opt && opt.visible === false ? "none" : (this.isInput ? "flex" : "");
+    }
     if (this.rules.closeOnSelect !== false) this.close();
 
     // input-событие оставлено для совместимости с исходным контроллером
@@ -305,7 +478,7 @@ class AnchorDropdownController {
   // ---------- public API ----------
 
   /**
-   * @param {Array<{text: string, type?: "option"|"checkbox", checked?: boolean, callbackName?: string, hint?: string}>} options
+   * @param {Array<{text: string, type?: "option"|"checkbox", checked?: boolean, callbackName?: string, hint?: string, visible?: boolean, callBefore?: (ctx: {option: object, item: HTMLDivElement, checkbox: HTMLInputElement|null, controller: AnchorDropdownController, setVisible: (visible: any) => object}) => any}>} options
    */
   setOptions(options) {
     const newOptions = [...options];
@@ -324,6 +497,9 @@ class AnchorDropdownController {
       if (!opt || typeof opt !== "object") {
         throw new TypeError("AnchorDropdownController.setOptions: each option must be an object { text, type }");
       }
+      if (opt.callBefore !== undefined && opt.callBefore !== null && typeof opt.callBefore !== "function") {
+        throw new TypeError("AnchorDropdownController.setOptions: opt.callBefore must be a function");
+      }
 
       const type = opt.type || "option";
       const text = opt.text ?? "";
@@ -333,7 +509,19 @@ class AnchorDropdownController {
         div.dataset.callbackName = String(opt.callbackName);
       }
 
-      const stored = { ...opt, text, type };
+      const stored = {
+        ...opt,
+        text,
+        type,
+        visible: opt.visible === undefined ? true : Boolean(opt.visible),
+      };
+      stored.setVisible = (visible) => {
+        const next = Boolean(visible);
+        stored.visible = next;
+        div.style.display = next ? "" : "none";
+        return stored;
+      };
+      if (!stored.visible) div.style.display = "none";
       if (type === "checkbox") {
         const checked = Boolean(opt.checked);
         stored.checked = checked;
@@ -366,7 +554,14 @@ class AnchorDropdownController {
     this.onchoice = callback;
   }
 
+  setVisible(visible) {
+    const next = Boolean(visible);
+    this.anchor.style.display = next ? "" : "none";
+    if (!next) this.close();
+  }
+
   destroy() {
+    this._destroyed = true;
     for (const off of this._unbind) off();
     this._unbind = [];
     this.close();

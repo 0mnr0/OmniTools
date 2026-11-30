@@ -302,13 +302,39 @@ KeyboardController.when(
 )
 KeyboardController.after(
 	["shift", "F"],
-	() => {log(1); HwFastMarkStop();},
+	() => {HwFastMarkStop();},
 	{ onReleaseEvent: true }
 )
 
+function ProcessTrustedBadges(StudUID, state) {
+	let TargetedPersonBlocks = findAll('div.CustomHWDiv div.content div.hwBlock');
+	TargetedPersonBlocks.forEach(block => {
+		
+		let BadgeListDiv = block.find('div.BadgeList');
+		let TargetBadges = BadgeListDiv.findAll('span[trustbadge]');
+		if (!state) {
+			TargetBadges.forEach(b => b.remove());
+		} else {
+			BadgeListDiv.insertAdjacentHTML('beforeend', GetTrustedStudBadge());
+		}
+		UpdateBadgeBlockVisibity(block);
+	})
+}
+
+function UpdateBadgeBlockVisibity(block) {
+	const badges = block.findAll('div.BadgeList span');
+	log(badges.length === 0)
+	if (badges.length === 0) { block.classList.add('noBadges'); } else {block.classList.remove('noBadges');}
+}
 
 
-
+function GetStudentID(city_id, id_stud, name) {
+	if (!name || id_stud === undefined || id_stud === null || city_id === undefined || city_id === null || name.length === 0) {return null;}
+	return `${city_id}_${id_stud}_${name.replaceAll(' ','')}`
+}
+function isStudentTrusted(studId) {
+	return 
+}
 
 
 // SHIFT + C / SHIFT + X

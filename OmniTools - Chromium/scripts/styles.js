@@ -389,6 +389,10 @@ div.CustomHWDiv div.content div.hwBlock div.info span.badge img[badgeicon] {
 	aspect-ratio: 1/1;
 }
 
+div.CustomHWDiv div.content div.hwBlock div.info span.badge[trustbadge] {
+	background: #73bf6a91;
+}
+
 div.CustomHWDiv div.content div.hwBlock div.info span.badge[devBadge] {
     background: #956815;
 }
@@ -589,6 +593,8 @@ body div.CustomHWDiv div.content div.hwBlock div.info div.SetMark > div.list spa
 	background: conic-gradient(from 0deg, #22aa9094 var(--percentage), transparent var(--percentage));
 	animation: RoundRadialGradient .85s linear;
 }
+
+body div.CustomHWDiv div.content div.hwBlock.noBadges div.info div.BadgeList {display: none}
 
 body.ShiftW div.CustomHWDiv div.content div.hwBlock:not(.DenialActive) div.info div.SetMark > div.list span.AutoSendingRequest {
 	animation: ShakingRoundRadialGradient .85s linear;

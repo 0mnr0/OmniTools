@@ -1,12 +1,14 @@
 import { getMedia } from "./lib/media.js";
 import { toTransferable } from "./lib/transfer.js";
 import IDBSettings from "./DBStore.js";
+import GlobalDatabase from "./GlobalDatabase.js";
 
 const isFirefox = navigator.userAgent.toLowerCase().includes('firefox');
 const BrowserContext = isFirefox ? browser : (typeof chrome !== "undefined" ? chrome : browser);
 const ExtensionVersion = BrowserContext.runtime.getManifest().version;
 const log = console.log;
 IDBSettings.registerBridge();
+GlobalDatabase.registerBridge();
 
 const handlers = {
 	async getMedia({ url, opts }) {
