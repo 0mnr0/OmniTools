@@ -307,7 +307,7 @@ KeyboardController.after(
 )
 
 function ProcessTrustedBadges(StudUID, state) {
-	let TargetedPersonBlocks = findAll('div.CustomHWDiv div.content div.hwBlock');
+	let TargetedPersonBlocks = findAll(`div.CustomHWDiv div.content div.hwBlock[stud_uid="${StudUID}"]`);
 	TargetedPersonBlocks.forEach(block => {
 		
 		let BadgeListDiv = block.find('div.BadgeList');
