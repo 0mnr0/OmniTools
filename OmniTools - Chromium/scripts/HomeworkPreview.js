@@ -56,6 +56,38 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 		
 	}
 
+	const teacherExtPromises = new Map();
+	function resolveTeacherFileExt(url) {
+		if (teacherExtPromises.has(url)) {
+			return teacherExtPromises.get(url);
+		}
+		const promise = (async () => {
+			const readContent = await DBStore.getHWID("HWC", url);
+			if (readContent !== undefined && readContent.type) {
+				return readContent.type;
+			}
+
+			let info;
+			try {
+				info = await withTimeout(getMedia(url, { withContent: false }), 10000, 'getMedia');
+			} catch (err) {
+				if (!(err instanceof TimeoutError)) console.error(err);
+				return null;
+			}
+			if (!info) return null;
+
+			const haveFileExtData = info.fileext !== null && typeof info.fileext === 'string' && info.fileext.startsWith('.');
+			const resolvedExt = haveFileExtData ? info.fileext : (info.isMedia ? "media" : null);
+
+			if (resolvedExt) {
+				await DBStore.setHWID("HWC", url, { displayAs: "ext", content: null, type: resolvedExt });
+			}
+			return resolvedExt;
+		})();
+		teacherExtPromises.set(url, promise);
+		return promise;
+	}
+
 	async function processPreview(HW, Preview, studentView) {
 		
 		let CodeContent = Preview.find('div.CodeContent');
@@ -65,24 +97,33 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 		let Loader = Preview.find('span.loaderStatus');
 		let FileDefinition = Preview.find('div.hwPreviewStat span#FileType');
 		let BadgeFileType = Preview.parentElement.find(`div.HwActions span.${studentView ? 'FileStud' : 'FileTeach'} span#FileExt`);
+		let URLContent = studentView ? HW.url : HW.teach_url;
+		
+		function setBadge(ext) {
+			if (!ext || typeof ext !== 'string') return;
+			if (!ext.startsWith('.')) {ext = '.'+ext}
+			if (BadgeFileType) {BadgeFileType.textContent = ext; BadgeFileType.classList.add('defined')} 
+		}
 		
 		if (!CurrentSettings.ShowTeacherPreview && !studentView) {
-			bumpTaskCounter();
 			FailedToPreview(Preview, true);
-			return
+			try {
+				if (URLContent) {
+					const ext = await resolveTeacherFileExt(URLContent);
+					if (ext) setBadge(ext);
+				}
+			} catch (e) {
+				console.error(e);
+			} finally {
+				bumpTaskCounter();
+			}
+			return;
 		}
 		
 		Loader.find('span[text]').textContent = "Открытие на клиенте...";
-
-		let URLContent = studentView ? HW.url : HW.teach_url;
 		
 		function setFileType(type) {
-			if (type) {FileDefinition.textContent = type; FileDefinition.classList.add('defined')}
-		}
-		
-		function setBadge(ext) {
-			if (!ext.startsWith('.')) {ext = '.'+ext}
-			if (ext && BadgeFileType) {BadgeFileType.textContent = ext; BadgeFileType.classList.add('defined')} 
+			// if (type) {FileDefinition.textContent = type; FileDefinition.classList.add('defined')}
 		}
 
 		function setLocalContent(LocalContent, isImage, URL) {
