@@ -631,9 +631,6 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 				
 				
 				<div class="hwPreview teacherPreview">
-					<div class="hwPreviewStat teacherSide">
-						<span id="FileType"></span>
-					</div>
 					${PreviewContent}
 				</div>
 				
@@ -714,11 +711,7 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 					</div>
 				</div>
 				
-				<div class="hwPreview studentPreview">
-					<div class="hwPreviewStat studentSide">
-						<span id="FileType"></span>
-					</div>
-				
+				<div class="hwPreview studentPreview">				
 					${PreviewContent}
 				</div>
 		`

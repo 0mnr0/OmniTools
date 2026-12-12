@@ -737,8 +737,6 @@ div.CustomHWDiv div.hwPreview {
     width: 100%;
     transition: all .5s ease-out;
     interpolate-size: allow-keywords;
-	border: solid 1px #808080b0;
-	border-radius: 12px;
     overflow: hidden;
     max-width: 33%;
 }
@@ -799,7 +797,6 @@ div.CustomHWDiv div.hwPreview.asClient {
     display: flex;
     justify-content: center;
     align-items: center;
-    border-radius: 12px;
     border: none;
     width: 100%;
     padding: 20px;
