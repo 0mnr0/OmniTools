@@ -1135,16 +1135,37 @@ input[type="range"]::-webkit-slider-thumb {
 	  box-shadow: -407px 0 0 400px #4caf50;
 }
 
+.toast-container {
+    position: fixed;
+    right: 4px;
+    bottom: 4px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    pointer-events: none;
+    max-width: calc(100% - 8px);
+}
+
 .toast {
     background: #333;
-    position: absolute;
+    position: relative;
+    box-sizing: border-box;
     padding: 4px 8px;
+    margin-top: 6px;
     border-radius: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    bottom: -40px;
-    right: 4px;
+    opacity: 0;
+    transform: translateY(16px);
+    overflow: hidden;
+    pointer-events: auto;
+    transition: opacity 0.3s ease, transform 0.3s ease, height 0.3s ease, margin-top 0.3s ease, padding-top 0.3s ease, padding-bottom 0.3s ease;
+}
+
+.toast:first-child {
+    margin-top: 0;
 }
 
 .toast button {
@@ -1157,8 +1178,18 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 html div.toast.visible {
-	bottom: 4px;
 	opacity: 1 !important;
+	transform: translateY(0);
+}
+
+html div.toast.closing {
+	opacity: 0 !important;
+	transform: translateX(20px);
+	height: 0 !important;
+	margin-top: 0 !important;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	pointer-events: none;
 }
 
 div.MemoryUsageControl div.MemoryUsageControlList {
