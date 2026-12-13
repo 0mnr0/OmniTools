@@ -145,7 +145,8 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 		}
 
 		function setHtmlContent(content) {
-			const blob = new Blob([IFrameMetaPatch + IFrameThemeBridgePatch + content + IFrameCSSPatch], {
+			const contrastPatch = CurrentSettings.PreviewContrastFix ? IFrameContrastFixPatch : "";
+			const blob = new Blob([IFrameMetaPatch + IFrameThemeBridgePatch + content + IFrameCSSPatch + contrastPatch], {
 				type: "text/html"
 			});
 			const url = URL.createObjectURL(blob);
@@ -153,6 +154,9 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 			
 			IFrame.addEventListener('load', () => {
 				UpdateIFrameDarkTheme(IFrame, CurrentSettings.DarkTheme);
+				if (CurrentSettings.PreviewContrastFix) {
+					UpdateIFrameContrastFix(IFrame, true, CurrentSettings.DarkTheme);
+				}
 			}, { once: true });
 			
 			PreviewFrames.push(IFrame);
@@ -336,12 +340,29 @@ function UpdateIFrameDarkTheme(frame, state, origin="*") {
 	frame.contentWindow.postMessage({
         type: 'UPDATE_SINGLE_STYLE',
         styleId: "THEME_MANAGE",
-        cssContent: state ? IFrameDarkCssPatch : ""
+        cssContent: state ? IFrameDarkCssPatch : "",
+        isDarkTheme: !!state
     }, origin);
 }
 
 function AutoUpdateIFrameDarkTheme(state) {
 	PreviewFrames.forEach(frame => {
 		UpdateIFrameDarkTheme(frame, state);
+	})
+}
+
+function UpdateIFrameContrastFix(frame, enabled, isDarkTheme, origin="*") {
+	if (frame === null || frame.contentWindow === null) return
+
+	frame.contentWindow.postMessage({
+        type: 'UPDATE_CONTRAST_FIX',
+        enabled: !!enabled,
+        isDarkTheme: !!isDarkTheme
+    }, origin);
+}
+
+function AutoUpdateIFrameContrastFix(enabled, isDarkTheme) {
+	PreviewFrames.forEach(frame => {
+		UpdateIFrameContrastFix(frame, enabled, isDarkTheme);
 	})
 }

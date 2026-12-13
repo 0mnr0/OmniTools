@@ -89,8 +89,9 @@ img, video {
 const IFrameThemeBridgePatch = `
 <script>
   window.addEventListener('message', (event) => {
-    if (event.data && event.data.type === 'UPDATE_SINGLE_STYLE') {
-      const { styleId, cssContent } = event.data;
+    if (!event.data) return;
+    if (event.data.type === 'UPDATE_SINGLE_STYLE') {
+      const { styleId, cssContent, isDarkTheme } = event.data;
       
       let styleTag = document.getElementById(styleId);
       
@@ -101,10 +102,469 @@ const IFrameThemeBridgePatch = `
       }
       
       styleTag.textContent = cssContent;
+
+      if (styleId === 'THEME_MANAGE' && window.__omniContrastFix && typeof isDarkTheme === 'boolean') {
+        window.__omniContrastFix.updateTheme(isDarkTheme);
+      }
+    } else if (event.data.type === 'UPDATE_CONTRAST_FIX') {
+      if (window.__omniContrastFix) {
+        window.__omniContrastFix.setEnabled(!!event.data.enabled, !!event.data.isDarkTheme);
+      }
     }
   });
 </script>
 
+`
+
+const IFrameContrastFixPatch = `
+<script>
+  (function () {
+    const MIN_CONTRAST = 3.0;
+    const SKIP_TAGS = new Set([
+      'SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'MATH',
+      'CANVAS', 'IMG', 'VIDEO', 'AUDIO', 'IFRAME', 'OBJECT', 'EMBED',
+      'HEAD', 'META', 'LINK', 'TITLE'
+    ]);
+
+    let enabled = true;
+    let isDarkTheme = false;
+    let rafId = 0;
+    const imagePixelCache = new WeakMap();
+    const watchedImages = new WeakSet();
+
+    function parseColor(str) {
+      if (!str || str === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
+      let m = str.match(/^rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)(?:\\s*[,\\/]\\s*([\\d.]+)(%?))?\\s*\\)$/i);
+      if (m) {
+        let a = m[4] !== undefined ? parseFloat(m[4]) : 1;
+        if (m[5] === '%') a /= 100;
+        return {
+          r: Math.min(255, Math.max(0, parseFloat(m[1]))),
+          g: Math.min(255, Math.max(0, parseFloat(m[2]))),
+          b: Math.min(255, Math.max(0, parseFloat(m[3]))),
+          a: Math.min(1, Math.max(0, a))
+        };
+      }
+      m = str.match(/^color\\(\\s*srgb\\s+([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)(?:\\s*\\/\\s*([\\d.]+)(%?))?\\s*\\)$/i);
+      if (m) {
+        let a = m[4] !== undefined ? parseFloat(m[4]) : 1;
+        if (m[5] === '%') a /= 100;
+        return {
+          r: Math.min(255, Math.max(0, parseFloat(m[1]) * 255)),
+          g: Math.min(255, Math.max(0, parseFloat(m[2]) * 255)),
+          b: Math.min(255, Math.max(0, parseFloat(m[3]) * 255)),
+          a: Math.min(1, Math.max(0, a))
+        };
+      }
+      return null;
+    }
+
+    function blendOver(fg, bg) {
+      if (!fg || fg.a <= 0) return bg;
+      if (fg.a >= 1) return { r: fg.r, g: fg.g, b: fg.b, a: 1 };
+      const a = fg.a;
+      return {
+        r: fg.r * a + bg.r * (1 - a),
+        g: fg.g * a + bg.g * (1 - a),
+        b: fg.b * a + bg.b * (1 - a),
+        a: 1
+      };
+    }
+
+    function srgbToLinear(c) {
+      c /= 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+
+    function relativeLuminance(rgb) {
+      return 0.2126 * srgbToLinear(rgb.r) + 0.7152 * srgbToLinear(rgb.g) + 0.0722 * srgbToLinear(rgb.b);
+    }
+
+    function contrastRatio(l1, l2) {
+      const hi = Math.max(l1, l2);
+      const lo = Math.min(l1, l2);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    function pickContrastColor(bgLum) {
+      return contrastRatio(1, bgLum) > contrastRatio(0, bgLum) ? '#f5f5f5' : '#111111';
+    }
+
+    function hasDirectText(el) {
+      for (let n = el.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim().length > 0) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function getEffectiveBg(el, baseBg, bgCache) {
+      if (!el || el.nodeType !== 1) return baseBg;
+      if (bgCache.has(el)) return bgCache.get(el);
+
+      const style = getComputedStyle(el);
+      const bg = parseColor(style.backgroundColor);
+      const hasBgImage = style.backgroundImage && style.backgroundImage !== 'none';
+
+      let res;
+      if (bg && bg.a >= 0.95 && !hasBgImage) {
+        res = { r: bg.r, g: bg.g, b: bg.b, a: 1 };
+      } else if (hasBgImage && (!bg || bg.a < 0.95)) {
+        res = null;
+      } else {
+        const parentBg = getEffectiveBg(el.parentElement, baseBg, bgCache);
+        if (parentBg === null) {
+          res = null;
+        } else {
+          res = (bg && bg.a > 0) ? blendOver(bg, parentBg) : parentBg;
+        }
+      }
+
+      bgCache.set(el, res);
+      return res;
+    }
+
+    function getImagePixelData(bgImg, rectW, rectH) {
+      if (imagePixelCache.has(bgImg)) return imagePixelCache.get(bgImg);
+      const scale = Math.min(1, 1024 / Math.max(rectW, rectH, 1));
+      const cw = Math.max(1, Math.round(rectW * scale));
+      const ch = Math.max(1, Math.round(rectH * scale));
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return null;
+        ctx.drawImage(bgImg, 0, 0, cw, ch);
+        const imgData = ctx.getImageData(0, 0, cw, ch);
+        const entry = { data: imgData.data, w: cw, h: ch };
+        imagePixelCache.set(bgImg, entry);
+        return entry;
+      } catch (e) {
+        imagePixelCache.set(bgImg, null);
+        return null;
+      }
+    }
+
+    function getPageBgSampler(el, pageCache) {
+      const page = el.closest ? el.closest('.page') : null;
+      if (!page) return null;
+      if (pageCache.has(page)) return pageCache.get(page);
+
+      let bgImg = null;
+      for (let c = page.firstElementChild; c; c = c.nextElementSibling) {
+        if (c.tagName === 'IMG' && c.classList && c.classList.contains('bg')) {
+          bgImg = c;
+          break;
+        }
+      }
+
+      if (!bgImg) {
+        pageCache.set(page, null);
+        return null;
+      }
+
+      if (!bgImg.complete || bgImg.naturalWidth === 0) {
+        if (!watchedImages.has(bgImg)) {
+          watchedImages.add(bgImg);
+          bgImg.addEventListener('load', schedule, { once: true });
+        }
+        pageCache.set(page, null);
+        return null;
+      }
+
+      const imgRect = bgImg.getBoundingClientRect();
+      if (imgRect.width < 1 || imgRect.height < 1) {
+        pageCache.set(page, null);
+        return null;
+      }
+
+      const pixels = getImagePixelData(bgImg, imgRect.width, imgRect.height);
+      if (!pixels) {
+        pageCache.set(page, null);
+        return null;
+      }
+
+      const { data, w, h } = pixels;
+      const sampler = {
+        samplePoint(clientX, clientY) {
+          const rx = (clientX - imgRect.left) / imgRect.width;
+          const ry = (clientY - imgRect.top) / imgRect.height;
+          if (rx < 0 || rx > 1 || ry < 0 || ry > 1) return null;
+          const px = Math.min(w - 1, Math.max(0, Math.floor(rx * w)));
+          const py = Math.min(h - 1, Math.max(0, Math.floor(ry * h)));
+          const idx = (py * w + px) * 4;
+          return { r: data[idx], g: data[idx + 1], b: data[idx + 2], a: data[idx + 3] / 255 };
+        },
+        sampleBox(rect) {
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.5;
+          if (rect.height < 4) return this.samplePoint(cx, cy);
+          const dy = rect.height * 0.2;
+          const pts = [
+            this.samplePoint(cx, cy - dy),
+            this.samplePoint(cx, cy),
+            this.samplePoint(cx, cy + dy)
+          ].filter(Boolean);
+          if (pts.length === 0) return null;
+          let r = 0, g = 0, b = 0, a = 0;
+          for (let i = 0; i < pts.length; i++) {
+            r += pts[i].r; g += pts[i].g; b += pts[i].b; a += pts[i].a;
+          }
+          const n = pts.length;
+          return { r: r / n, g: g / n, b: b / n, a: a / n };
+        }
+      };
+
+      pageCache.set(page, sampler);
+      return sampler;
+    }
+
+    function setElContrastColor(el, target) {
+      el.setAttribute('data-ot-orig-color', el.style.getPropertyValue('color'));
+      el.setAttribute('data-ot-orig-prio', el.style.getPropertyPriority('color'));
+      el.setAttribute('data-ot-contrast-fixed', '1');
+      el.style.setProperty('color', target, 'important');
+    }
+
+    function fixElementOverBgImage(el, fgRaw, fallbackBg, sampler) {
+      const elRect = el.getBoundingClientRect();
+      if (elRect.width < 1 || elRect.height < 1) return false;
+
+      const step = Math.max(3, Math.min(6, elRect.height * 0.4));
+      const cy = elRect.top + elRect.height * 0.5;
+      let hasBad = false;
+      let hasGood = false;
+      let firstTarget = null;
+      let allSameTarget = true;
+
+      for (let x = elRect.left + 1; x <= elRect.right - 1; x += step) {
+        const rawBg = sampler.samplePoint(x, cy);
+        if (!rawBg) continue;
+        const bg = blendOver(rawBg, fallbackBg);
+        const effFg = blendOver(fgRaw, bg);
+        const bgLum = relativeLuminance(bg);
+        const fgLum = relativeLuminance(effFg);
+        if (contrastRatio(fgLum, bgLum) < MIN_CONTRAST) {
+          hasBad = true;
+          const t = pickContrastColor(bgLum);
+          if (firstTarget === null) firstTarget = t;
+          else if (firstTarget !== t) allSameTarget = false;
+        } else {
+          hasGood = true;
+        }
+      }
+
+      if (!hasBad) return true;
+
+      if (!hasGood && allSameTarget && firstTarget) {
+        setElContrastColor(el, firstTarget);
+        return true;
+      }
+
+      // Mixed background across this element: split text runs per character
+      const textNodes = [];
+      for (let n = el.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim().length > 0) {
+          textNodes.push(n);
+        }
+      }
+
+      const range = document.createRange();
+      for (let tIdx = 0; tIdx < textNodes.length; tIdx++) {
+        const node = textNodes[tIdx];
+        const text = node.nodeValue;
+        const len = text.length;
+        const targets = new Array(len);
+        let anyFix = false;
+
+        for (let i = 0; i < len; i++) {
+          const ch = text[i];
+          if (ch === ' ' || ch === '\\t' || ch === '\\n' || ch === '\\r') {
+            targets[i] = 'WS';
+            continue;
+          }
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          const cr = range.getBoundingClientRect();
+          if (cr.width < 0.5 && cr.height < 0.5) {
+            targets[i] = null;
+            continue;
+          }
+          const rawBg = sampler.sampleBox(cr);
+          if (!rawBg) {
+            targets[i] = null;
+            continue;
+          }
+          const bg = blendOver(rawBg, fallbackBg);
+          const effFg = blendOver(fgRaw, bg);
+          const bgLum = relativeLuminance(bg);
+          const fgLum = relativeLuminance(effFg);
+          if (contrastRatio(fgLum, bgLum) < MIN_CONTRAST) {
+            targets[i] = pickContrastColor(bgLum);
+            anyFix = true;
+          } else {
+            targets[i] = null;
+          }
+        }
+
+        if (!anyFix) continue;
+
+        // Resolve whitespace runs to avoid splitting inside highlighted phrases
+        for (let i = 0; i < len; i++) {
+          if (targets[i] !== 'WS') continue;
+          let prev = null;
+          for (let j = i - 1; j >= 0; j--) {
+            if (targets[j] !== 'WS') { prev = targets[j]; break; }
+          }
+          let next = null;
+          for (let j = i + 1; j < len; j++) {
+            if (targets[j] !== 'WS') { next = targets[j]; break; }
+          }
+          targets[i] = (prev && prev === next) ? prev : null;
+        }
+
+        const frag = document.createDocumentFragment();
+        let runStart = 0;
+        let runTarget = targets[0];
+        for (let i = 1; i <= len; i++) {
+          if (i === len || targets[i] !== runTarget) {
+            const slice = text.slice(runStart, i);
+            if (runTarget) {
+              const span = document.createElement('span');
+              span.setAttribute('data-ot-contrast-run', '1');
+              span.style.setProperty('color', runTarget, 'important');
+              span.textContent = slice;
+              frag.appendChild(span);
+            } else {
+              frag.appendChild(document.createTextNode(slice));
+            }
+            runStart = i;
+            runTarget = targets[i];
+          }
+        }
+
+        if (node.parentNode) {
+          node.parentNode.replaceChild(frag, node);
+        }
+      }
+      return true;
+    }
+
+    function restore() {
+      const runs = document.querySelectorAll('[data-ot-contrast-run]');
+      if (runs.length > 0) {
+        const parentsToNormalize = new Set();
+        for (let i = 0; i < runs.length; i++) {
+          const run = runs[i];
+          const parent = run.parentNode;
+          if (!parent) continue;
+          parentsToNormalize.add(parent);
+          while (run.firstChild) {
+            parent.insertBefore(run.firstChild, run);
+          }
+          parent.removeChild(run);
+        }
+        parentsToNormalize.forEach(p => p.normalize());
+      }
+
+      const fixed = document.querySelectorAll('[data-ot-contrast-fixed]');
+      for (let i = 0; i < fixed.length; i++) {
+        const el = fixed[i];
+        const orig = el.getAttribute('data-ot-orig-color');
+        const prio = el.getAttribute('data-ot-orig-prio') || '';
+        if (orig !== null && orig !== '') {
+          el.style.setProperty('color', orig, prio);
+        } else {
+          el.style.removeProperty('color');
+        }
+        el.removeAttribute('data-ot-contrast-fixed');
+        el.removeAttribute('data-ot-orig-color');
+        el.removeAttribute('data-ot-orig-prio');
+      }
+    }
+
+    function apply() {
+      restore();
+      if (!enabled || !document.body) return;
+
+      const baseBg = isDarkTheme
+        ? { r: 37, g: 37, b: 37, a: 1 }
+        : { r: 255, g: 255, b: 255, a: 1 };
+      const bgCache = new WeakMap();
+      const pageCache = new WeakMap();
+
+      function walk(el) {
+        if (!el || el.nodeType !== 1 || SKIP_TAGS.has(el.tagName)) return;
+
+        const style = getComputedStyle(el);
+        if (style.display === 'none' || parseFloat(style.opacity) < 0.05) return;
+
+        if (style.visibility !== 'hidden' && hasDirectText(el)) {
+          const fgRaw = parseColor(style.color);
+          if (fgRaw && fgRaw.a >= 0.05) {
+            const ownBg = parseColor(style.backgroundColor);
+            const hasOpaqueOwnBg = ownBg && ownBg.a >= 0.95;
+            const effBg = getEffectiveBg(el, baseBg, bgCache);
+
+            let handledByBgImg = false;
+            if (!hasOpaqueOwnBg && effBg) {
+              const sampler = getPageBgSampler(el, pageCache);
+              if (sampler) {
+                handledByBgImg = fixElementOverBgImage(el, fgRaw, effBg, sampler);
+              }
+            }
+
+            if (!handledByBgImg && effBg) {
+              const effFg = blendOver(fgRaw, effBg);
+              const bgLum = relativeLuminance(effBg);
+              const fgLum = relativeLuminance(effFg);
+              if (contrastRatio(fgLum, bgLum) < MIN_CONTRAST) {
+                setElContrastColor(el, pickContrastColor(bgLum));
+              }
+            }
+          }
+        }
+
+        for (let child = el.firstElementChild; child; child = child.nextElementSibling) {
+          if (child.getAttribute && child.getAttribute('data-ot-contrast-run')) continue;
+          walk(child);
+        }
+      }
+
+      walk(document.body);
+    }
+
+    function schedule() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        apply();
+      });
+    }
+
+    window.__omniContrastFix = {
+      updateTheme(dark) {
+        isDarkTheme = !!dark;
+        schedule();
+      },
+      setEnabled(state, dark) {
+        enabled = !!state;
+        if (typeof dark === 'boolean') isDarkTheme = dark;
+        schedule();
+      },
+      run: schedule
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', schedule, { once: true });
+    } else {
+      schedule();
+    }
+    window.addEventListener('load', schedule, { once: true });
+  })();
+</script>
 `
 
 

@@ -63,6 +63,10 @@ const findInput = (settingName) => {
 						<p data-i18n="DarkTheme.Desc"></p>
 					</div>
 					<div class="SettingLine">
+						${GetSwitch('PreviewContrastFix')} 
+						<p data-i18n="PreviewContrastFix.Desc"></p>
+					</div>
+					<div class="SettingLine">
 						${GetSwitch('FullScreenHomeworkCard')} 
 						<p data-i18n="FullScreenHomeworkCard.Desc"></p>
 					</div>

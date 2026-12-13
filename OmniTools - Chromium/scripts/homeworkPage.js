@@ -84,6 +84,7 @@ function OpenCustomHomeworkWindow() {
 				
 				<div class="backGuestures">		
 					<img id="helpMe" src="${getIcon('/icons/help.svg')}" title="Рекомандации по работе">
+					<img id="function" src="${getIcon('/icons/function.svg')}">
 					<img id="filter" src="${getIcon('/icons/filter.svg')}">
 					<img id="fullscreen" src="${getIcon('/icons/fullscreen.svg')}">
 					<img id="close" src="${getIcon('/icons/cancel.svg')}">

@@ -68,9 +68,15 @@ async function UpdateSettings() {
 	
 	if (newSettings.DarkTheme) {
 		cssContent += darkThemeCssContent;
+	} else {
+		cssContent += whiteThemeCssContent;
 	}
 	if (newSettings.DarkTheme !== CurrentSettings.DarkTheme) {
 		AutoUpdateIFrameDarkTheme(newSettings.DarkTheme);
+	}
+
+	if (newSettings.PreviewContrastFix !== CurrentSettings.PreviewContrastFix) {
+		AutoUpdateIFrameContrastFix(newSettings.PreviewContrastFix, newSettings.DarkTheme);
 	}
 	
 	if (newSettings.ShowTeacherPreview !== CurrentSettings.ShowTeacherPreview) {

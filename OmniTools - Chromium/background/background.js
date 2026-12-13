@@ -93,7 +93,8 @@ const DefaultValues = {
 	ImproveSiteStyle: true,
 	HotKey_OneClickSend: true,
 	LoadingIndicatorFix: true,
-	AiLearning: true
+	AiLearning: true,
+	PreviewContrastFix: true
 };
 
 
