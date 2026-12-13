@@ -1758,5 +1758,28 @@ div.CustomHWDiv.RapidShown {
 
 div.CustomHWDiv.RapidShown div.topLine img { opacity: 0; }
 
+div.backgroundOverlay {
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    width: 100%;
+    height: 100%;
+    background: #00000078;
+    z-index: 110;
+}
+
+div.CustomHWDiv.NoBackButton img#back {
+	display: none !important;
+}
+
+
+/* THIS FEATURES WILL BE AVAILABLE SOON, I NEED TO POLISH & TEST IT */
+div.CustomHWDiv div.topPanel div.backGuestures img#function {
+	display: none
+}
+div.CustomHWDiv div[data-callback-name="switchReliabilityFlag"] {
+	display: none
+}
+ 
  
 `; document.body.after(styles);

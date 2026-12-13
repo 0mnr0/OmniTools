@@ -35,6 +35,13 @@ function MatchesFilter(hw, excludeKey = null) {
 	return true;
 }
 
+function CreateBackgroundOverlay() {
+	let divOverlay = document.createElement('div');
+	divOverlay.className = 'backgroundOverlay';
+	document.body.prepend(divOverlay);
+	return divOverlay;
+}
+
 function ResetCustomHomeworkWindow() {
 	PreviewFrames = [];
 
@@ -50,6 +57,10 @@ function ResetCustomHomeworkWindow() {
 	lastData = {};
 	if (fastEnterBtn) {lastData.FastEnter = fastEnterBtn;}
 	ActiveReview = {};
+	if (lastData.overlay) {
+		lastData.overlay.destroy();
+		lastData.overlay = undefined;
+	}
 }
 
 function Homework_DOMChange() {
@@ -60,6 +71,7 @@ function Homework_DOMChange() {
 			HomeworkDialog = null;
 			ResetCustomHomeworkWindow();
 		}
+		
 		return;
 	}
 	if (HomeworkDialog != null) return
@@ -84,7 +96,16 @@ function SpawnFastEnterButton() {
 	
 	btn.onclick = () => {
 		if (lastData.Win) return;
+		if (!lastData.overlay) {
+			lastData.overlay = CreateBackgroundOverlay();
+			lastData.overlay.onclick = (e) => {
+				e.srcElement.remove();
+				lastData.overlay = undefined;
+				ResetCustomHomeworkWindow();
+			}
+		}
 		OpenCustomHomeworkWindow();
+		lastData.Win.classList.add('NoBackButton');
 	}
 }
 
@@ -191,6 +212,7 @@ function OpenCustomHomeworkWindow() {
 			lastData.Win = null;
 			if (targetCloseBtn) targetCloseBtn.click();
 		} else {
+			if (lastData.overlay) { lastData.overlay.remove(); }
 			ResetCustomHomeworkWindow();
 		}
 	}
