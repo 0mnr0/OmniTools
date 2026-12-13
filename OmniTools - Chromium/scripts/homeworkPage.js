@@ -26,28 +26,57 @@ function MatchesFilter(hw) {
 	return true;
 }
 
+function ResetCustomHomeworkWindow() {
+	PreviewFrames = [];
+
+	if (typeof lastData.Win === "object" && lastData.Win !== null) {
+		lastData.Win.destroy();
+		lastData.Win = null;
+	}
+	document.head.parentElement.classList.remove("no-scrollbar");
+
+	HWEntries = [];
+	HWFilter = { group: "", name: "" };
+	let fastEnterBtn = lastData.FastEnter;
+	lastData = {};
+	if (fastEnterBtn) {lastData.FastEnter = fastEnterBtn;}
+	ActiveReview = {};
+}
+
 function Homework_DOMChange() {
+	SpawnFastEnterButton();
 	let newDialog = find('.md-dialog-container.ng-scope > div.home_work_modal');
-	if (newDialog === null) { // Здесь будет уничтожено кастомное окно
-		HomeworkDialog = null;
-		PreviewFrames = [];
-		
-		if (typeof lastData.Win === "object" && lastData.Win !== null) {
-			lastData.Win.destroy();
-			lastData.Win = undefined;
+	if (newDialog === null) {
+		if (HomeworkDialog !== null) {
+			HomeworkDialog = null;
+			ResetCustomHomeworkWindow();
 		}
-		
-		HWEntries = [];
-		HWFilter = { group: "", name: "" };
-		lastData = {}
-		ActiveReview = {};
-		return
+		return;
 	}
 	if (HomeworkDialog != null) return
 	
 	PreviewFrames = [];
 	HomeworkDialog = newDialog;
 	InjectIntoHomeworkDialog();
+}
+
+function SpawnFastEnterButton() {
+	if (lastData.FastEnter && lastData.FastEnter.isConnected) return;
+	
+	let placement = find('.internal-wrap-global button.md-button');
+	if (!placement) return;
+	let btn = document.createElement('button');
+	btn.className = "waves-effect waves-light btn md-button md-ink-ripple customFastEnterButton";
+	btn.innerHTML = `
+		<span class="ng-binding ng-scope">Перейти к проверке ДЗ</span>
+	`
+	placement.after(btn);
+	lastData.FastEnter = btn;
+	
+	btn.onclick = () => {
+		if (lastData.Win) return;
+		OpenCustomHomeworkWindow();
+	}
 }
 
 
@@ -63,6 +92,10 @@ function InjectIntoHomeworkDialog() {
 	transitionToNewHomework.onclick = () => {
 		HomeworkDialog.style='display: none';
 		OpenCustomHomeworkWindow();
+	}
+	
+	if (CurrentSettings.dbgAutoOpenCustomHW) {
+		transitionToNewHomework.click();
 	}
 }
 
@@ -84,10 +117,10 @@ function OpenCustomHomeworkWindow() {
 				
 				<div class="backGuestures">		
 					<img id="helpMe" src="${getIcon('/icons/help.svg')}" title="Рекомандации по работе">
-					<img id="function" src="${getIcon('/icons/function.svg')}">
-					<img id="filter" src="${getIcon('/icons/filter.svg')}">
-					<img id="fullscreen" src="${getIcon('/icons/fullscreen.svg')}">
-					<img id="close" src="${getIcon('/icons/cancel.svg')}">
+					<img id="function" src="${getIcon('/icons/function.svg')}" title="Rapid Mark">
+					<img id="filter" src="${getIcon('/icons/filter.svg')}" title="Фильтр">
+					<img id="fullscreen" src="${getIcon('/icons/fullscreen.svg')}" title="Переключить полноэкранный режим">
+					<img id="close" src="${getIcon('/icons/cancel.svg')}" title="Закрыть">
 				</div>
 			</div>
 			
@@ -131,11 +164,14 @@ function OpenCustomHomeworkWindow() {
 	
 	let closeBtn = Win.find('div.topPanel div img#close')
 	closeBtn.onclick = () => {
-		lastData.InjectedPanel.style.display='';
-		Win.destroy();
 		if (lastData.InjectedPanel) {
+			lastData.InjectedPanel.style.display='';
 			let targetCloseBtn = lastData.InjectedPanel.find('.hw-md__close');
+			Win.destroy();
+			lastData.Win = null;
 			if (targetCloseBtn) targetCloseBtn.click();
+		} else {
+			ResetCustomHomeworkWindow();
 		}
 	}
 	
@@ -160,6 +196,11 @@ function OpenCustomHomeworkWindow() {
 			Win.classList.add("tellMeAboutThis");
 		}
 	}
+	let rapidMark = Win.find('div.topPanel div img#function')
+	rapidMark.onclick = () => {
+		OpenRapidMark(Win);
+	}
+	
 	let helpMeReturnButton = Win.find('div.WindowHelper button.HelperGoBack')
 	helpMeReturnButton.onclick = () => {
 		Win.classList.remove("tellMeAboutThis");
@@ -202,9 +243,14 @@ function OpenCustomHomeworkWindow() {
 	
 	let backBtn = Win.find('div.topPanel img#back')
 	backBtn.onclick = () => {
-		lastData.InjectedPanel.style.display='';
-		Win.destroy();
-		lastData.Win = null
+		if (lastData.InjectedPanel) {
+			lastData.InjectedPanel.style.display='';
+			Win.destroy();
+			lastData.Win = null;
+			document.head.parentElement.classList.remove("no-scrollbar");
+		} else {
+			ResetCustomHomeworkWindow();
+		}
 	}
 	
 	let reviewTypes = Win.find('div.topPanel select#reviewTypes');
@@ -264,8 +310,10 @@ function OpenCustomHomeworkWindow() {
 	HWLimit = PAGE_SIZE;
 	HWFilter = { group: "", name: "" };
 	Parse("https://omni.top-academy.ru/auth/get-marks-selects", "POST", null).then(markRes => {
+		if (lastData.Win !== Win) return;
 		Marks = markRes;
 		Parse("https://omni.top-academy.ru/homework/get-new-homeworks", "POST", null).then(async res => {
+			if (lastData.Win !== Win) return;
 			if (ReviewIsEmpty(res)) {
 				NothingToCheck(Win);
 				return
@@ -279,6 +327,8 @@ function OpenCustomHomeworkWindow() {
 		})
 	})
 }
+
+
 
 function NothingToCheck(Win) {
 	Win.find("div.content").innerHTML = `
@@ -423,10 +473,11 @@ const CloseIco = '/img/home-work/close.png';
 
 
 async function LoadHomeworkList(list) {
+	if (!lastData.Win) return;
 	const ordered = HWSort === "oldest" ? [...list].reverse() : list;
 	HWEntries = ordered.map(hw => ({ hw, card: null }));
 	await RefreshHomeworkView();
-	lastData.M3.setUnreachable(true);
+	lastData.M3?.setUnreachable(true);
 }
 
 async function RefreshHomeworkView() {
@@ -437,7 +488,7 @@ async function RefreshHomeworkView() {
 	let matched = 0;
 
 
-	lastData.M3.setUnreachable(false);
+	lastData.M3?.setUnreachable(false);
 	for (let i = 0; i < HWEntries.length; i++) {
 		const entry = HWEntries[i];
 		const matches = MatchesFilter(entry.hw);
@@ -448,6 +499,7 @@ async function RefreshHomeworkView() {
 		if (!entry.card) {
 			if (!show) continue;
 			entry.card = await CreateHomeworkCard(entry.hw);
+			if (!lastData.Win) return;
 
 			const next = HWEntries.slice(i + 1).find(e => e.card);
 			contentList.insertBefore(entry.card.block, next ? next.card.block : null);
@@ -455,7 +507,7 @@ async function RefreshHomeworkView() {
 		}
 		entry.card.block.style.display = show ? '' : 'none';
 	}
-	lastData.M3.setUnreachable(true);
+	lastData.M3?.setUnreachable(true);
 
 	const showMore = lastData.Win.find('div.showMore');
 	if (showMore) showMore.style.display = matched > shown ? '' : 'none';

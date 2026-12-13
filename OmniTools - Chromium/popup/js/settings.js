@@ -97,6 +97,9 @@ const findInput = (settingName) => {
 				<div class="SettingLine">
 					${GetSwitch('dbgInjectParserFunction')} 
 				</div>
+				<div class="SettingLine">
+					${GetSwitch('dbgAutoOpenCustomHW')} 
+				</div>
 			</div>
 			
 			

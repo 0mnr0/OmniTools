@@ -7,7 +7,6 @@
 	}
 	
 	
-	log(BrowserContext)
 	function doFetchDbgBridge() {
 		createScript(BrowserContext.runtime.getURL("scripts/fetcher/fetcher.js"));
 	}

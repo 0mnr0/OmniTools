@@ -1715,4 +1715,16 @@ div.DossierUploader div.FinalScreen {
 	gap: 10px;
 }
 
+.internal-wrap-global button.md-button.customFastEnterButton.btn {
+	margin-left: 10px;
+}
+
+
+div.CustomHWDiv.RapidShown {
+	div.topLine, div.content, div.moreActions { opacity: 0.4; pointer-events: none; }
+}
+
+div.CustomHWDiv.RapidShown div.topLine img { opacity: 0; }
+
+ 
 `; document.body.after(styles);
