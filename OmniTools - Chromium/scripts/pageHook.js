@@ -1,5 +1,11 @@
 const Listeners = {
-	Homework: Homework_DOMChange
+	Enter: {
+		Homework: Homework_DOMChange,
+		Dossier: Dossier_DOMChange
+	},
+	Leave: {
+		Dossier: Dossier_DOMLeave
+	}
 }
 
 function onDomChange() {
@@ -14,8 +20,12 @@ function onDomChange() {
 		
 	
 	if (loc.endsWith("/homeWork")) {
-		Listeners.Homework();
+		Listeners.Enter.Homework();
 	}
+	
+	if (loc.endsWith("/dossier")) {
+		Listeners.Enter.Dossier();
+	} else {Listeners.Leave.Dossier();}
 	
 	iAmLateFeature();
 	if (loc.includes("students/comment")) {

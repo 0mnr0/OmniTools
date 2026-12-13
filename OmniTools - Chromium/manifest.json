@@ -31,12 +31,14 @@
 			"scripts/libs/DropdownController.js",
 			"scripts/libs/AnchoredDropdown.js",
 			"scripts/libs/hashLib.js",
+			"scripts/fetcher/fetcher.js",
 			"scripts/darkTheme.js",
 			"scripts/parsers.js",
 			"scripts/codeBunch.js",
 			"scripts/hookLeftBar.js",
 			"scripts/HomeworkPreview.js",
 			"scripts/trustStudent.js",
+			"scripts/dossier.js",
 			"scripts/styles.js",
 			"scripts/reviewAi.js",
 			"scripts/homeworkPage.js",
@@ -44,7 +46,8 @@
 			"scripts/silent_session_update.js",
 			"scripts/customAvatars.js",
 			"scripts/iamlate.js",
-			"scripts/pageHook.js"
+			"scripts/pageHook.js",
+			"scripts/ctxBridge.js"
 		],
 		"css": ["etc/static.css"],
         "matches": ["https://omni.top-academy.ru/*"]
@@ -62,14 +65,15 @@
 			"icons/code.svg",
 			"icons/filter.svg",
 			"icons/handshake.svg",
+			"icons/function.svg",
 			"icons/help.svg",
 			"icons/more.svg",
 			"icons/fullscreen.svg",
 			"icons/attach_file.svg",
 			"icons/fullscreen_close.svg",
 			"icons/close.svg",
-			
-			"icons/birthday.png"
+			"icons/birthday.png",
+			"scripts/fetcher/fetcher.js"
 		],
 		"matches": ["https://omni.top-academy.ru/*"]
 	  }

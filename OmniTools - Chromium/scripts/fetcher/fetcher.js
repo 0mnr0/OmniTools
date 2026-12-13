@@ -1,0 +1,30 @@
+const fetcher = async (url, method = 'GET', data = null, asText = false, headers = {}) => {
+  const options = { method: method.toUpperCase(), headers: { ...headers } };
+
+  if (data !== null && data !== undefined) {
+    if (data instanceof FormData) {
+      options.body = data;
+    } else {
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(data);
+    }
+  }
+
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch (error) {
+    return { ok: false, status: 0, data: null, error };
+  }
+
+  let body = null;
+  if (response.status !== 204) {
+    body = await (asText ? response.text() : response.json()).catch(() => null);
+  }
+
+  return { 
+	ok: response.ok,
+	status: response.status,
+	data: body, error: null
+  };
+};

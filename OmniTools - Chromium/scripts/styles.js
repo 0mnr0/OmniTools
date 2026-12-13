@@ -1571,5 +1571,148 @@ div.CustomHWDiv div.content div.hwBlock div.dropdown-list.up div[data-type="chec
 	}
 }
 
+.dossier__teacher.teacher.header {position: relative;} 
+.dossier__teacher.teacher.header button.dossierSetCustomAvatar {
+    position: absolute;
+    padding: 8px 12px;
+	bottom: 32px;
+	right: 32px;
+}
+
+div.DossierUploader {
+    position: absolute;
+    background: darkgray;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+}
+
+div.DossierUploader h3 {
+	font-size: 270%;
+	margin-bottom: 32px;
+}
+
+div.DossierUploader div.DSSR {
+    display: flex;
+    flex-direction: column;
+}
+
+div.DossierUploader div[content] {
+    display: flex;
+    flex-direction: column;
+	gap: 4px
+}
+
+div.DossierUploader div[content] span[confirm] {
+    font-weight: 700
+}
+div.DossierUploader div[content] span[confirm] > span {
+    font-weight: 400
+}
+
+div.DossierUploader span[warning] {
+	display: block;
+    margin: 20px 0px;
+    padding: 8px;
+    background: #b77b0d;
+    border-radius: 10px;
+}
+
+
+div.DossierUploader div.LoadingScreen m3loader {
+    margin-bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+div.DossierUploader div[content] span[confirm_avtr] {display: flex; align-items: center; gap: 6px;}
+
+div.DossierUploader div[content] span[confirm] img[dssr_avtr] {
+    max-width: 35px;
+}
+div.DossierUploader div.confirmation {
+    display: flex;
+	width: 100%;
+	gap: 5px;
+}
+div.DossierUploader div.confirmation > button {
+	width: 100%;
+    padding: 10px 12px;
+	border-radius: 7px;
+	border: none;
+}
+div.DossierUploader div.confirmation > button[ok] {
+	background: #00ff0085;
+}
+div.DossierUploader button[deny], div.DossierUploader button[cancel] {
+	background: #ff000087;
+	border-radius: 7px;
+	border: none;
+	padding: 6px 12px;
+}
+
+div.DossierUploader .SetAvatar span[warning] {display: block; margin-bottom: 5px; margin-top: 20px;}
+div.DossierUploader .SetAvatar div[setcontent] {
+    display: flex;
+	gap: 5px;
+	margin-bottom: 5px;
+	
+	input#avatarurl {
+		border-radius: 8px;
+		height: 35px;
+	}
+	
+	img.preview {
+		width: 35px;
+		aspect-ratio: 1/1;
+		border-radius: 10px;
+		transition: all .25s;
+		&:hover {
+			scale: 2.5;
+		}
+	}
+}
+div.DossierUploader .SetAvatar {
+	button.SetDefault {
+		width: 100%;
+		padding: 6px;
+		border: none;
+		border-radius: 8px;
+	}
+}
+
+div.DossierUploader .DSSR.Hidden {
+	display: none;
+}
+
+div.DossierUploader .DSSR.FinalConfirmation {
+	display: none;
+	
+	div.PreviewBox {
+		display: flex;
+		justify-content: space-evenly;
+		margin-bottom: 32px;
+		
+		img {
+			width: 125px;
+			aspect-ratio: 1/1;
+			border-radius: 100%;
+		}
+		
+		img[arrow] {
+			rotate: 180deg;
+		}
+	}
+}
+
+div.DossierUploader .DSSR.FinalConfirmation.shown {
+	display: flex;
+}
+div.DossierUploader div.FinalScreen {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
 
 `; document.body.after(styles);

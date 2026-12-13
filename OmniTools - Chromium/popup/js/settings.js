@@ -87,8 +87,11 @@ const findInput = (settingName) => {
 			
 			
 			<div class="SettingSection ServerChoose">
-				<div class="UploadPack DataPack SettingLine">
-				
+			</div>
+			
+			<div class="SettingSection DebugSection">
+				<div class="SettingLine">
+					${GetSwitch('dbgInjectParserFunction')} 
 				</div>
 			</div>
 			

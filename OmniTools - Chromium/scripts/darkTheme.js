@@ -435,6 +435,22 @@ const darkThemeCssContent = `
 	}
 	
 	section.review-card-panel section.review-editor button#AIGenButton span {color: var(--accent-text) !important;}
+	
+	body div.DossierUploader {
+		background: #4d4d4d;
+	}
+	
+	body div.DossierUploader input#avatarurl {
+		background: var(--accent-2);
+		color: var(--accent-text);
+	}
+	
+	body div.DossierUploader .SetAvatar button.SetDefault {
+		background: var(--accent-1);
+		color: var(--accent-text);
+	}
+	
+	
 `
 
 const IFrameDarkCssPatch = `
