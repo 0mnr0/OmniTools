@@ -219,6 +219,10 @@ div.leftPane > div > div {
     border-radius: 10px;
 }
 
+div.leftPane > div > div.DebugSection {
+    display: none;
+}
+
 div.leftPane > div > div:hover {
 	font-weight: 600
 }
