@@ -25,6 +25,7 @@
 			</div>
 		`
 	}
+	window.OpenRapidMark = OpenRapidMark;
 
 
-}){}
+})()

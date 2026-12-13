@@ -149,6 +149,7 @@ div.CustomHWDiv div.topPanel {
 	transition: all .2s;
 	interpolate-size: allow-keywords;
 	margin-bottom: 6px;
+	z-index: 20;
 }
 
 div.CustomHWDiv div.topPanel h4 {
@@ -890,7 +891,7 @@ div.CustomHWDiv.tellMeAboutThis {
 		opacity: 1;
 		color: black;
 		background: var(--accent-2);
-		z-index: 16;
+		z-index: 160;
 		margin: 5px;
 		top: 0px;
 		background: #f5f5f5;
@@ -1054,10 +1055,41 @@ div.CustomHWDiv .topLine select {
 	cursor: pointer;
 }
 
-div.CustomHWDiv .topLine.filters select, div.CustomHWDiv .topLine.filters input#searchName {
+div.CustomHWDiv .topLine.filters select, div.CustomHWDiv .topLine.filters input {
     border-radius: 12px;
     padding: 8px 12px;
     height: 100%;
+}
+
+div.CustomHWDiv .topLine.filters .dropdown-wrap {
+    position: relative;
+    height: 100%;
+}
+
+div.CustomHWDiv .topLine.filters .dropdown-list {
+    left: 0;
+    min-width: 100%;
+    width: max-content;
+    max-width: 320px;
+    max-height: 260px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
+    margin-top: 4px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+div.CustomHWDiv .topLine.filters .dropdown-list > div {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.3;
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+div.CustomHWDiv .topLine.filters .dropdown-list > div:hover {
+    background: #22aa90;
 }
 
 div.CustomHWDiv .topLine.filters select#dateSelector {
@@ -1084,17 +1116,15 @@ div.CustomHWDiv .topLine.filters.visible {
     opacity: 1;
     border-top: dashed 1px #80808078;
     margin-top: 7px;
+    overflow: visible;
 }
 
 div.CustomHWDiv .topLine.filters div.line {
 	width: 100%;
 	display: flex;
 	gap: 10px;
-}
-
-div.CustomHWDiv .topLine.filters div.line {
-	width: 100%;
-	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
 }
 
 div.CustomHWDiv div.moreActions button {
@@ -1510,7 +1540,8 @@ img[workoptional]  {
     opacity: 0.8;
 }
 
-.dropdown-list {
+.dropdown-list,
+div.CustomHWDiv .dropdown-list {
     position: absolute;
     flex-direction: column;
     padding: 5px;
@@ -1525,7 +1556,7 @@ img[workoptional]  {
 .dropdown-list.up { bottom: 100%; }
 div.CustomHWDiv div.content div.hwBlock div.dropdown-list.up div[data-type="checkbox"] span {padding: 0px; margin: 0px}
 
-.dropdown-list.up > div:hover { background: #71717136 }
+.dropdown-list > div:hover { background: #71717136 }
 
 .dropdown-list > div {
     display: flex;
@@ -1533,6 +1564,7 @@ div.CustomHWDiv div.content div.hwBlock div.dropdown-list.up div[data-type="chec
     gap: 8px;
     padding: 10px 12px;
     background: #00000090;
+    color: #fff;
     border-radius: 10px;
 	cursor: pointer;
 }

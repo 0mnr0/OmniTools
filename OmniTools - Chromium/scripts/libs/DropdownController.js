@@ -13,8 +13,9 @@ class DropDownController {
 		
 	
 	
-	if (typeof rules !== "object") {this.rules = {}}
+	if (typeof rules !== "object" || rules === null) {this.rules = {}}
 
+    this.list.style.display = "none";
     this._bindEvents();
   }
 
@@ -54,8 +55,11 @@ class DropDownController {
 	}
 
   _showList() {
+	  if (this.list.children.length === 0) return;
 	  this.list.style.display = "flex";
 	  this.list.classList.remove("up", "down");
+	  this.list.style.left = "";
+	  this.list.style.right = "";
 
 	  const rect = this.list.getBoundingClientRect();
 	  const inputRect = this.input.getBoundingClientRect();

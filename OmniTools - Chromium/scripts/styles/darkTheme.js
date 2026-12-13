@@ -38,7 +38,7 @@ const darkThemeCssContent = `
 	.lead-form-card, #myDialog.home_work_modal md-dialog,
 	.hw-md_delete .md-dialog-content, body div.CustomHWDiv,
 	div.CustomHWDiv .topLine.filters select,
-	div.CustomHWDiv .topLine.filters input#searchName,
+	div.CustomHWDiv .topLine.filters input,
 	.lead-form-card__title, .lead-form-field select, .lead-form-field input,
 	div.CustomHWDiv .topLine select#reviewTypes,
 	md-dialog#signal-layout, .review-card-panel,
