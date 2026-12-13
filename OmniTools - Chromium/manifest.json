@@ -31,15 +31,19 @@
 			"scripts/libs/DropdownController.js",
 			"scripts/libs/AnchoredDropdown.js",
 			"scripts/libs/hashLib.js",
+			
+			"scripts/styles/darkTheme.js",
+			"scripts/styles/whiteTheme.js",
+			"scripts/styles/styles.js",
+			
 			"scripts/fetcher/fetcher.js",
-			"scripts/darkTheme.js",
+			
 			"scripts/parsers.js",
 			"scripts/codeBunch.js",
 			"scripts/hookLeftBar.js",
 			"scripts/HomeworkPreview.js",
 			"scripts/trustStudent.js",
 			"scripts/dossier.js",
-			"scripts/styles.js",
 			"scripts/reviewAi.js",
 			"scripts/homeworkPage.js",
 			"scripts/Settings.js",
