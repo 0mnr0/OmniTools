@@ -1785,7 +1785,7 @@ div.CustomHWDiv div.topPanel div.backGuestures img#function {
 	display: none
 }
 div.CustomHWDiv div[data-callback-name="switchReliabilityFlag"] {
-	/* display: none */
+	display: none
 }
  
  
