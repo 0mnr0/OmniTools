@@ -302,6 +302,10 @@ div.CustomHWDiv div.content div.hwBlock div.info {
     flex-direction: column;
 }
 
+md-dialog-content.hw-md_single__content p.hw-md_single_stud-work__answer-text {
+    margin-top: 8px;
+    margin-bottom: 16px;
+}
 
 div.CustomHWDiv div.content div.hwBlock div.info div.BadgeList {display: none}
 

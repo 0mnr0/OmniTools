@@ -154,6 +154,8 @@ const darkThemeCssContent = `
 		display: none		
 	}
 	
+	md-dialog-content.hw-md_single__content p.hw-md_single_stud-work__answer-text {color: white; opacity: 0.8}
+	
 	md-dialog#signal-layout input::placeholder,
 	.sertificates.profile_page > div input::placeholder {
 		color: gray;
