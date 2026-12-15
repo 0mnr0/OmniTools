@@ -787,8 +787,8 @@ async function GenerateBadgeList(hw, StudentID, isDev=false) {
 			</span>
 			`
 	}
-	
-	return "<div class='BadgeList'>"+badges+"</div>";
+
+	return {code: `<div class='BadgeList'>`+badges+"</div>", count: badges.length};
 }
 
 function escapeHtml(str) {
@@ -824,7 +824,7 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 				<div class="info">
 					<span class="fioStud"> ${hw.fio_stud}</span>
 					<span class="group"> (${hw.group}) </span>
-					${badges} 
+					${badges.code} 
 					<span class="theme"> <b 500>Тема:</b> ${hw.theme} </span>
 					
 					<div class="HwActions">
@@ -904,7 +904,8 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 		`
 		
 		let Homework = overwriteCard === null ? document.createElement('div') : overwriteCard;
-		Homework.className = "hwBlock"
+		let bonusClassName = badges.count === 0 ? "noBadges" : "";
+		Homework.className = `hwBlock ${bonusClassName}`;
 		Homework.setAttribute("id", hw.id);
 		Homework.setAttribute("id_domzad", hw.id_domzad);
 		Homework.setAttribute("id_stud", hw.id_stud);
@@ -943,7 +944,7 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 		
 		const dd = AnchorDropdownController.register(
 		  optionsDropDown,
-		  { setAnchorText: true, CleanDOM: true }
+		  { setAnchorText: true, CleanDOM: true, closeOnCheckbox: true }
 		);
 		dd.setOptions([
 			{ text: "Скрыть работу", type: "option", callbackName: "hideWork" },

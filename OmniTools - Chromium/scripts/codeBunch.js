@@ -783,7 +783,6 @@ function ProcessTrustedBadges(StudUID, state) {
 
 function UpdateBadgeBlockVisibity(block) {
 	const badges = block.findAll('div.BadgeList span');
-	log(badges.length === 0)
 	if (badges.length === 0) { block.classList.add('noBadges'); } else {block.classList.remove('noBadges');}
 }
 

@@ -302,6 +302,9 @@ div.CustomHWDiv div.content div.hwBlock div.info {
     flex-direction: column;
 }
 
+
+div.CustomHWDiv div.content div.hwBlock div.info div.BadgeList {display: none}
+
 div.CustomHWDiv div.content div.hwBlock div.info > block1, div.CustomHWDiv div.content div.hwBlock div.info > block2 {
 	width: 50%;
 }
@@ -1778,7 +1781,7 @@ div.CustomHWDiv div.topPanel div.backGuestures img#function {
 	display: none
 }
 div.CustomHWDiv div[data-callback-name="switchReliabilityFlag"] {
-	display: none
+	/* display: none */
 }
  
  
