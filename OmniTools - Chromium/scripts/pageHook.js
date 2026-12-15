@@ -100,7 +100,10 @@ function Parse(url, method, data = null) {
             }
 
             return res.json();
-        });
+        }).catch((e) => {
+			// log(e);
+			return {ok: false, success: false}
+		})
 }
 
 function toNormalDate(dateString) {
