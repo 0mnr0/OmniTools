@@ -44,7 +44,6 @@
 			"scripts/hookLeftBar.js",
 			"scripts/HomeworkPreview.js",
 			"scripts/trustStudent.js",
-			"scripts/dossier.js",
 			"scripts/reviewAi.js",
 			"scripts/homeworkPage.js",
 			"scripts/Settings.js",
