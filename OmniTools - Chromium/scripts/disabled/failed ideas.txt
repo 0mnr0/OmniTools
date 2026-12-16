@@ -1,0 +1,7 @@
+Ideas that could work, but doesnt because of any server limitations:
+
+	- Avatar changing
+		- Seems that server is just ignoring new avatar url field
+	
+	- City Selection
+		- i've tried to implement this feature but server just doesnt care about "id_city" field in auth fetch
