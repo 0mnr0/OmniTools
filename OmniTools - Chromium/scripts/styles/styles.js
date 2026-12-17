@@ -1779,6 +1779,22 @@ div.CustomHWDiv.NoBackButton img#back {
 	display: none !important;
 }
 
+div.FAQ div.Question {
+    margin: 16px 0px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+div.FAQ div.Question h5 {
+    font-style: italic;
+    text-shadow: 0 0 3px white;
+}
+
+div.FAQ div.Question span {
+	opacity: 0.86;
+}
+
 
 /* THIS FEATURES WILL BE AVAILABLE SOON, I NEED TO POLISH & TEST IT */
 div.CustomHWDiv div.topPanel div.backGuestures img#function {
@@ -1788,5 +1804,6 @@ div.CustomHWDiv div[data-callback-name="switchReliabilityFlag"] {
 	display: none
 }
  
+
  
 `; document.body.after(styles);

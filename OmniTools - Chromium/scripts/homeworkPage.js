@@ -14,26 +14,9 @@ let PAGE_SIZE = 30;
 let HWLimit = PAGE_SIZE; // сколько карточек сейчас разрешено показывать
 let HWEntries = [];
 let HWSort = "oldest";
-let HWFilter = { group: "", nameSpec: "", name: "", teachDate: "" };
 let ActiveReview = {}
 
 const maxCommentLen = 1000; // максимальный рамзер комментария
-
-function FormatTeachDate(dateString) {
-	if (!dateString) return "";
-	const date = new Date(dateString);
-	if (Number.isNaN(date.getTime())) return String(dateString);
-	return toNormalDateS(dateString);
-}
-
-function MatchesFilter(hw, excludeKey = null) {
-	if (excludeKey !== "group" && HWFilter.group && hw.group !== HWFilter.group) return false;
-	if (excludeKey !== "nameSpec" && HWFilter.nameSpec && hw.name_spec !== HWFilter.nameSpec) return false;
-	if (excludeKey !== "teachDate" && HWFilter.teachDate && FormatTeachDate(hw.teach_date) !== HWFilter.teachDate) return false;
-	if (excludeKey !== "name" && HWFilter.name &&
-		!String(hw.fio_stud).toLowerCase().includes(HWFilter.name.toLowerCase())) return false;
-	return true;
-}
 
 function CreateBackgroundOverlay() {
 	let divOverlay = document.createElement('div');
@@ -42,8 +25,170 @@ function CreateBackgroundOverlay() {
 	return divOverlay;
 }
 
+function FormatHomeworkFilterDate(rawDate) {
+	if (!rawDate) return null;
+	const date = new Date(rawDate);
+	if (Number.isNaN(date.getTime())) {
+		return String(rawDate).trim() || null;
+	}
+	return toNormalDateS(rawDate);
+}
+
+function ClearHomeworkFilterDebounce() {
+	if (lastData.studentNameFilterTimer) {
+		clearTimeout(lastData.studentNameFilterTimer);
+		lastData.studentNameFilterTimer = null;
+	}
+}
+
+function SyncHomeworkFilterInputs(force = false) {
+	const syncInput = (input, filterKey) => {
+		if (!input) return;
+		if (!force && document.activeElement === input) return;
+		const nextValue = CurrentFilters.HWWin[filterKey]?.value ?? "";
+		if (input.value !== nextValue) {
+			input.value = nextValue;
+		}
+	};
+
+	syncInput(lastData.groupController?.anchor, HomeworkFilterTypes.Group.key);
+	syncInput(lastData.specController?.anchor, HomeworkFilterTypes.NameSpec.key);
+	syncInput(lastData.teachDateController?.anchor, HomeworkFilterTypes.GivenDate.key);
+	syncInput(lastData.studentNameFilter, HomeworkFilterTypes.StudentCreds.key);
+}
+
+function UpdateHomeworkFilterButtonState() {
+	if (!lastData.filterBtn) return;
+	const hasActiveFilters = HomeworkFiltering.HasActiveFilters(CurrentFilters.HWWin);
+	lastData.filterBtn.classList.toggle('active', hasActiveFilters);
+}
+
+function ResetHomeworkFilters() {
+	ClearHomeworkFilterDebounce();
+	HomeworkFiltering.ClearFilter(CurrentFilters.HWWin);
+	lastData.groupController?.close();
+	lastData.specController?.close();
+	lastData.teachDateController?.close();
+	SyncHomeworkFilterInputs(true);
+	UpdateHomeworkFilterButtonState();
+}
+
+function DestroyHomeworkFilterControllers() {
+	ClearHomeworkFilterDebounce();
+	lastData.groupController?.destroy();
+	lastData.specController?.destroy();
+	lastData.teachDateController?.destroy();
+	lastData.groupController = null;
+	lastData.specController = null;
+	lastData.teachDateController = null;
+	lastData.studentNameFilter = null;
+}
+
+function UpdateHomeworkFilterOptions(list) {
+	if (!lastData.Win) return;
+	const sourceList = Array.isArray(list) ? list : [];
+
+	const getListWithoutFilter = (excludedKey) => {
+		const partialFilters = {};
+		for (const [key, filter] of Object.entries(CurrentFilters.HWWin)) {
+			if (key !== excludedKey) {
+				partialFilters[key] = filter;
+			}
+		}
+		return HomeworkFiltering.ProcessThroughFilters(sourceList, partialFilters);
+	};
+
+	const collectUniqueSorted = (items, field) => {
+		const values = new Set();
+		for (const hw of items) {
+			const raw = hw?.[field];
+			if (raw === null || raw === undefined) continue;
+			const str = String(raw);
+			if (str.trim() === "") continue;
+			values.add(str);
+		}
+		return Array.from(values).sort((a, b) => a.localeCompare(b, 'ru'));
+	};
+
+	const groups = collectUniqueSorted(
+		getListWithoutFilter(HomeworkFilterTypes.Group.key),
+		HomeworkFilterTypes.Group.field
+	);
+	lastData.groupController?.setOptions(groups.map(text => ({ text, type: "option" })));
+
+	const specs = collectUniqueSorted(
+		getListWithoutFilter(HomeworkFilterTypes.NameSpec.key),
+		HomeworkFilterTypes.NameSpec.field
+	);
+	lastData.specController?.setOptions(specs.map(text => ({ text, type: "option" })));
+
+	const teachDates = [];
+	const seenDates = new Set();
+	for (const hw of getListWithoutFilter(HomeworkFilterTypes.GivenDate.key)) {
+		const formatted = FormatHomeworkFilterDate(hw?.[HomeworkFilterTypes.GivenDate.field]);
+		if (!formatted || seenDates.has(formatted)) continue;
+		seenDates.add(formatted);
+		teachDates.push(formatted);
+	}
+	lastData.teachDateController?.setOptions(teachDates.map(text => ({ text, type: "option" })));
+
+	SyncHomeworkFilterInputs();
+}
+
+async function ApplyHomeworkFilters() {
+	if (!lastData.Win) return;
+	HWLimit = PAGE_SIZE;
+	lastData.focusedCard = null;
+	UpdateHomeworkFilterOptions(HWEntries.map(e => e.hw));
+	UpdateHomeworkFilterButtonState();
+	await RefreshHomeworkView();
+}
+
+function BindHomeworkDropdownFilter(controller, filterType) {
+	if (!controller || !filterType) return;
+
+	const foreverText = String(controller.rules?.TextForeverDisplay ?? "").trim();
+
+	controller.setOnChoice(async (choice) => {
+		const rawValue = choice?.value ?? choice?.text ?? "";
+		const trimmedValue = String(rawValue).trim();
+		const hasActive = Object.prototype.hasOwnProperty.call(CurrentFilters.HWWin, filterType.key);
+
+		if (!trimmedValue || (foreverText && trimmedValue === foreverText)) {
+			controller.anchor.value = "";
+			if (!hasActive) return;
+			HomeworkFiltering.RemoveFilter(CurrentFilters.HWWin, filterType);
+		} else {
+			const nextValue = String(rawValue);
+			if (hasActive && CurrentFilters.HWWin[filterType.key]?.value === nextValue) return;
+			HomeworkFiltering.SetFilter(CurrentFilters.HWWin, filterType, nextValue);
+		}
+
+		await ApplyHomeworkFilters();
+	});
+
+	controller.anchor.onEvent('input', async (e) => {
+		if (!e.isTrusted) return;
+		if (controller.anchor.value.trim() !== "") return;
+		if (!Object.prototype.hasOwnProperty.call(CurrentFilters.HWWin, filterType.key)) return;
+
+		HomeworkFiltering.RemoveFilter(CurrentFilters.HWWin, filterType);
+		await ApplyHomeworkFilters();
+	});
+
+	controller.anchor.onEvent('blur', () => {
+		const storedValue = CurrentFilters.HWWin[filterType.key]?.value ?? "";
+		if (controller.anchor.value !== storedValue) {
+			controller.anchor.value = storedValue;
+		}
+	});
+}
+
 function ResetCustomHomeworkWindow() {
 	PreviewFrames = [];
+
+	ResetHomeworkFilters();
+	DestroyHomeworkFilterControllers();
 
 	if (typeof lastData.Win === "object" && lastData.Win !== null) {
 		lastData.Win.destroy();
@@ -52,7 +197,6 @@ function ResetCustomHomeworkWindow() {
 	document.head.parentElement.classList.remove("no-scrollbar");
 
 	HWEntries = [];
-	HWFilter = { group: "", nameSpec: "", name: "", teachDate: "" };
 	let fastEnterBtn = lastData.FastEnter;
 	lastData = {};
 	if (fastEnterBtn) {lastData.FastEnter = fastEnterBtn;}
@@ -158,17 +302,14 @@ function OpenCustomHomeworkWindow() {
 				<div class="line">
 					<div class="dropdown-wrap" id="groupSelector">
 						<input placeholder="Все группы" autocomplete="off">
-						<div class="dropdown-list"></div>
 					</div>
 					
 					<div class="dropdown-wrap" id="specSelector">
 						<input placeholder="Все предметы" autocomplete="off">
-						<div class="dropdown-list"></div>
 					</div>
 					
 					<div class="dropdown-wrap" id="teachDateSelector">
 						<input placeholder="Дата выдачи" autocomplete="off">
-						<div class="dropdown-list"></div>
 					</div>
 					
 					<input id="searchName" placeholder="ФИО Ученика" autocomplete="off">
@@ -208,6 +349,8 @@ function OpenCustomHomeworkWindow() {
 		if (lastData.InjectedPanel) {
 			lastData.InjectedPanel.style.display='';
 			let targetCloseBtn = lastData.InjectedPanel.find('.hw-md__close');
+			ResetHomeworkFilters();
+			DestroyHomeworkFilterControllers();
 			Win.destroy();
 			lastData.Win = null;
 			if (targetCloseBtn) targetCloseBtn.click();
@@ -287,6 +430,8 @@ function OpenCustomHomeworkWindow() {
 	backBtn.onclick = () => {
 		if (lastData.InjectedPanel) {
 			lastData.InjectedPanel.style.display='';
+			ResetHomeworkFilters();
+			DestroyHomeworkFilterControllers();
 			Win.destroy();
 			lastData.Win = null;
 			document.head.parentElement.classList.remove("no-scrollbar");
@@ -297,29 +442,65 @@ function OpenCustomHomeworkWindow() {
 	
 	let reviewTypes = Win.find('div.topPanel select#reviewTypes');
 	reviewTypes.onchange = async () => {
-		await SwitchReviewType(reviewTypes.value, groupController, teachDateController, studentNameFilter, specController);
+		await SwitchReviewType(reviewTypes.value);
 	}
 	
-	let groupRoot = Win.find('div.topLine.filters #groupSelector');
-	let specRoot = Win.find('div.topLine.filters #specSelector');
-	let teachDateRoot = Win.find('div.topLine.filters #teachDateSelector');
+	let groupRoot = Win.find('div.topLine.filters #groupSelector input');
+	let specRoot = Win.find('div.topLine.filters #specSelector input');
+	let teachDateRoot = Win.find('div.topLine.filters #teachDateSelector input');
 	let studentNameFilter = Win.find('div.topLine.filters input#searchName');
 
-	let groupController = DropDownController.register(groupRoot, {
+	let groupController = AnchorDropdownController.register(groupRoot, {
 		YDirectionDownOnly: true,
-		TextForeverDisplay: "Все группы"
+		TextForeverDisplay: "Все группы",
+		CleanDOM: true
 	});
-	let specController = DropDownController.register(specRoot, {
+	let specController = AnchorDropdownController.register(specRoot, {
 		YDirectionDownOnly: true,
-		TextForeverDisplay: "Все предметы"
+		TextForeverDisplay: "Все предметы",
+		CleanDOM: true
 	});
-	let teachDateController = DropDownController.register(teachDateRoot, {
+	let teachDateController = AnchorDropdownController.register(teachDateRoot, {
 		YDirectionDownOnly: true,
-		TextForeverDisplay: "Все даты выдачи"
+		TextForeverDisplay: "Все даты выдачи",
+		CleanDOM: true
 	});
 	lastData.groupController = groupController;
 	lastData.specController = specController;
 	lastData.teachDateController = teachDateController;
+	lastData.studentNameFilter = studentNameFilter;
+
+	BindHomeworkDropdownFilter(groupController, HomeworkFilterTypes.Group);
+	BindHomeworkDropdownFilter(specController, HomeworkFilterTypes.NameSpec);
+	BindHomeworkDropdownFilter(teachDateController, HomeworkFilterTypes.GivenDate);
+
+	studentNameFilter.onEvent('input', () => {
+		ClearHomeworkFilterDebounce();
+		lastData.studentNameFilterTimer = setTimeout(async () => {
+			lastData.studentNameFilterTimer = null;
+			if (!lastData.Win || lastData.studentNameFilter !== studentNameFilter) return;
+
+			const trimmedValue = studentNameFilter.value.trim();
+			const hasActive = Object.prototype.hasOwnProperty.call(
+				CurrentFilters.HWWin,
+				HomeworkFilterTypes.StudentCreds.key
+			);
+			const prevValue = hasActive ? CurrentFilters.HWWin[HomeworkFilterTypes.StudentCreds.key]?.value : "";
+
+			if (!trimmedValue) {
+				if (!hasActive) return;
+				HomeworkFiltering.RemoveFilter(CurrentFilters.HWWin, HomeworkFilterTypes.StudentCreds);
+			} else {
+				if (prevValue === trimmedValue) return;
+				HomeworkFiltering.SetFilter(CurrentFilters.HWWin, HomeworkFilterTypes.StudentCreds, trimmedValue);
+			}
+
+			await ApplyHomeworkFilters();
+		}, 200);
+	});
+
+	ResetHomeworkFilters();
+	UpdateHomeworkFilterOptions([]);
 	
 	let dateSelector = Win.find('div.topLine.filters select#dateSelector');
 	dateSelector.onchange = async () => {
@@ -343,89 +524,6 @@ function OpenCustomHomeworkWindow() {
 		};
 	});
 	
-	let nameDebounce = null;
-	groupController.setOnChoice(async (label) => {
-		const selectedGroup = lastData.groupOptionMap?.get(label) ?? "";
-		HWFilter.group = selectedGroup;
-		if (!selectedGroup) groupController.input.value = "";
-		HWLimit = PAGE_SIZE;
-		SyncFilterDropdowns();
-		await RefreshHomeworkView();
-	});
-	groupController.input.addEventListener("input", async (e) => {
-		if (!e.isTrusted) return;
-		if (groupController.input.value.trim() === "" && HWFilter.group !== "") {
-			HWFilter.group = "";
-			HWLimit = PAGE_SIZE;
-			SyncFilterDropdowns();
-			await RefreshHomeworkView();
-		}
-	});
-	groupController.input.addEventListener("blur", () => {
-		groupController.input.value = HWFilter.group
-			? (lastData.groupLabelMap?.get(HWFilter.group) || `${HWFilter.group} (0)`)
-			: "";
-		for (const item of groupController.list.children) item.style.display = "flex";
-	});
-
-	specController.setOnChoice(async (label) => {
-		const selectedSpec = lastData.specOptionMap?.get(label) ?? "";
-		HWFilter.nameSpec = selectedSpec;
-		if (!selectedSpec) specController.input.value = "";
-		HWLimit = PAGE_SIZE;
-		SyncFilterDropdowns();
-		await RefreshHomeworkView();
-	});
-	specController.input.addEventListener("input", async (e) => {
-		if (!e.isTrusted) return;
-		if (specController.input.value.trim() === "" && HWFilter.nameSpec !== "") {
-			HWFilter.nameSpec = "";
-			HWLimit = PAGE_SIZE;
-			SyncFilterDropdowns();
-			await RefreshHomeworkView();
-		}
-	});
-	specController.input.addEventListener("blur", () => {
-		specController.input.value = HWFilter.nameSpec
-			? (lastData.specLabelMap?.get(HWFilter.nameSpec) || `${HWFilter.nameSpec} (0)`)
-			: "";
-		for (const item of specController.list.children) item.style.display = "flex";
-	});
-
-	teachDateController.setOnChoice(async (label) => {
-		const selectedDate = lastData.teachDateOptionMap?.get(label) ?? "";
-		HWFilter.teachDate = selectedDate;
-		if (!selectedDate) teachDateController.input.value = "";
-		HWLimit = PAGE_SIZE;
-		SyncFilterDropdowns();
-		await RefreshHomeworkView();
-	});
-	teachDateController.input.addEventListener("input", async (e) => {
-		if (!e.isTrusted) return;
-		if (teachDateController.input.value.trim() === "" && HWFilter.teachDate !== "") {
-			HWFilter.teachDate = "";
-			HWLimit = PAGE_SIZE;
-			SyncFilterDropdowns();
-			await RefreshHomeworkView();
-		}
-	});
-	teachDateController.input.addEventListener("blur", () => {
-		teachDateController.input.value = HWFilter.teachDate
-			? (lastData.teachDateLabelMap?.get(HWFilter.teachDate) || `${HWFilter.teachDate} (0)`)
-			: "";
-		for (const item of teachDateController.list.children) item.style.display = "flex";
-	});
-
-	studentNameFilter.oninput = () => {
-		clearTimeout(nameDebounce);
-		nameDebounce = setTimeout(async () => {
-			HWFilter.name = studentNameFilter.value;
-			HWLimit = PAGE_SIZE;
-			SyncFilterDropdowns();
-			await RefreshHomeworkView();
-		}, 250);
-	};
-	
 	let m3 = new MaterialLoader(Win.find('m3loader'), {doSetSize: false, fill: "#22aa90"});
 	lastData.M3 = m3;
 	
@@ -434,7 +532,6 @@ function OpenCustomHomeworkWindow() {
 	Marks = [];
 	HWEntries = [];
 	HWLimit = PAGE_SIZE;
-	HWFilter = { group: "", nameSpec: "", name: "", teachDate: "" };
 	Parse("https://omni.top-academy.ru/auth/get-marks-selects", "POST", null).then(markRes => {
 		if (lastData.Win !== Win) return;
 		Marks = markRes;
@@ -448,9 +545,6 @@ function OpenCustomHomeworkWindow() {
 			LoadReviewTypes(res, reviewTypes);
 			ActiveReview.type = GetStartReviewType(res);
 			
-			LoadFilterGroups(res, groupController);
-			LoadFilterSpecs(res, specController);
-			LoadFilterTeachDates(res, teachDateController);
 			await LoadHomeworkList(res[ActiveReview.type]);
 		})
 	})
@@ -464,15 +558,6 @@ function NothingToCheck(Win) {
 	`
 	const showMore = Win.find('div.showMore');
 	if (showMore) showMore.style.display = 'none';
-}
-
-
-function CheckFilterStatud() {
-	if (HWFilter.group === "" && HWFilter.nameSpec === "" && HWFilter.name === "" && HWFilter.teachDate === "" && lastData.filterBtn) {
-		lastData.filterBtn.classList.remove('active');
-	} else if (lastData.filterBtn) {
-		lastData.filterBtn.classList.add('active');
-	}
 }
 
 function ReviewIsEmpty(res) {
@@ -498,21 +583,12 @@ function GetStartReviewType(res) {
 	return null;
 }
 
-async function SwitchReviewType(type, groupController, teachDateController, nameInput, specController) {
+async function SwitchReviewType(type) {
 	if (!ActiveReview.data || type === ActiveReview.type) return;
 	ActiveReview.type = type;
 
-	HWFilter = { group: "", nameSpec: "", name: "", teachDate: "" };
-	if (nameInput) nameInput.value = "";
-	if (groupController) groupController.input.value = "";
-	if (specController) specController.input.value = "";
-	if (teachDateController) teachDateController.input.value = "";
-	CheckFilterStatud();
-
+	ResetHomeworkFilters();
 	ClearHomeworkView();
-	if (groupController) LoadFilterGroups(ActiveReview.data, groupController);
-	if (specController) LoadFilterSpecs(ActiveReview.data, specController);
-	if (teachDateController) LoadFilterTeachDates(ActiveReview.data, teachDateController);
 	await LoadHomeworkList(ActiveReview.data[type]);
 }
 
@@ -547,42 +623,6 @@ function LoadReviewTypes(res, reviewSelector) {
 	reviewSelector.innerHTML = reviews
 }
 
-let groupDisplayFilter = null;
-function UpdateGroupFilter(groupValue, nameValue) {
-	if (groupDisplayFilter === null) {
-		groupDisplayFilter = document.createElement('style');
-		groupDisplayFilter.textContent = ``
-		document.body.appendChild(groupDisplayFilter);
-	}
-	
-	
-	let groupFilter = groupValue !== null && groupValue !== undefined && groupValue.length !== 0;
-	let nameFilter = nameValue !== null && nameValue !== undefined && nameValue.length !== 0;
-	UpdateNameFilter(nameFilter, nameValue);
-	
-	let filter = "";
-	
-	if (groupFilter) {
-		filter += `:not([hw_group="${groupValue}"])`
-	}
-	
-	// this additional check bumps priority of CSS rule
-	groupDisplayFilter.textContent = `${filter.length === 0 ? "" : "div.CustomHWDiv"} div.content div.hwBlock${filter} {display: none}`; // technically have lower priority
-}
-
-function UpdateNameFilter(state, filterName) {
-	findAll('div.CustomHWDiv div.content div.hwBlock').forEach(block => {
-		let shouldShowUser = block.getAttribute("hw_creds").toLowerCase().includes(filterName.toLowerCase());
-		if (filterName.length === 0) {shouldShowUser = true}
-		
-		if (!state || shouldShowUser) {
-			block.style.display = '';
-		} else {
-			block.style.display = 'none';
-		}
-	})
-}
-
 function GenMarks() {
 	var data = {code: ""}
 	for (let i = 0; i < Marks.length; i++) {
@@ -610,24 +650,38 @@ async function LoadHomeworkList(list) {
 	if (!lastData.Win) return;
 	const ordered = HWSort === "oldest" ? [...list].reverse() : list;
 	HWEntries = ordered.map(hw => ({ hw, card: null }));
+	UpdateHomeworkFilterOptions(ordered);
+	
+	
 	await RefreshHomeworkView();
 	lastData.M3?.setUnreachable(true);
 }
 
 async function RefreshHomeworkView() {
 	if (!lastData.Win) return;
+	UpdateHomeworkFilterButtonState();
 	const contentList = lastData.Win.find('div.content');
 	const created = [];
 	let shown = 0;
-	let matched = 0;
 
 
 	lastData.M3?.setUnreachable(false);
 	for (let i = 0; i < HWEntries.length; i++) {
 		const entry = HWEntries[i];
-		const matches = MatchesFilter(entry.hw);
-		if (matches) matched++;
-		const show = shown < HWLimit && matches;
+		let filterBypassed = HomeworkFiltering.Matches(entry.hw, CurrentFilters.HWWin);
+		if (!filterBypassed) {
+			if (entry.card?.block) {
+				entry.card.block.style.display = 'none';
+			}
+			continue;
+		} else {
+			if (entry.card?.block) {
+				entry.card.block.style.display = '';
+			}
+		}
+
+		
+		const show = shown < HWLimit;
 		if (show) shown++;
 
 		if (!entry.card) {
@@ -644,7 +698,7 @@ async function RefreshHomeworkView() {
 	lastData.M3?.setUnreachable(true);
 
 	const showMore = lastData.Win.find('div.showMore');
-	if (showMore) showMore.style.display = matched > shown ? '' : 'none';
+	if (showMore) showMore.style.display = HWEntries.length > shown ? '' : 'none';
 
 	if (created.length) RunHomeworkPreview(created, lastData.Win);
 }
@@ -1255,6 +1309,7 @@ async function RemoveCard(Card) {
 		if (list) {
 			const idx = list.indexOf(entry.hw);
 			if (idx !== -1) list.splice(idx, 1);
+			UpdateHomeworkFilterOptions(HWSort === "oldest" ? [...list].reverse() : list);
 		}
 	}
 
@@ -1278,11 +1333,7 @@ async function RefreshReviewCounters() {
 	const Win = lastData.Win;
 	if (!Win || !ActiveReview.data) return;
 
-	const reviewTypes         = Win.find('div.topPanel select#reviewTypes');
-	const groupController     = lastData.groupController;
-	const specController     = lastData.specController;
-	const teachDateController = lastData.teachDateController;
-	const nameInput           = Win.find('div.topLine.filters input#searchName');
+	const reviewTypes = Win.find('div.topPanel select#reviewTypes');
 
 	if (ReviewIsEmpty(ActiveReview.data)) {
 		NothingToCheck(Win);
@@ -1293,72 +1344,9 @@ async function RefreshReviewCounters() {
 	LoadReviewTypes(ActiveReview.data, reviewTypes);
 
 	if (!ActiveReview.data[ActiveReview.type]?.length) {
-		await SwitchReviewType(GetStartReviewType(ActiveReview.data), groupController, teachDateController, nameInput, specController);
+		await SwitchReviewType(GetStartReviewType(ActiveReview.data));
 	}
 	reviewTypes.value = ActiveReview.type;
-
-	SyncFilterDropdowns();
-}
-
-function SyncFilterDropdowns() {
-	if (!ActiveReview.data || !ActiveReview.type) return;
-	const WorkSection = ActiveReview.data[ActiveReview.type] || [];
-	const groupController = lastData.groupController;
-	const specController = lastData.specController;
-	const teachDateController = lastData.teachDateController;
-
-	if (groupController) {
-		LoadFilterGroups(ActiveReview.data, groupController);
-		const isFocused = document.activeElement === groupController.input;
-		if (HWFilter.group) {
-			if (lastData.groupLabelMap?.has(HWFilter.group)) {
-				if (!isFocused) groupController.input.value = lastData.groupLabelMap.get(HWFilter.group);
-			} else if (!WorkSection.some(hw => hw.group === HWFilter.group)) {
-				HWFilter.group = "";
-				if (!isFocused) groupController.input.value = "";
-			} else if (!isFocused) {
-				groupController.input.value = `${HWFilter.group} (0)`;
-			}
-		} else if (!isFocused) {
-			groupController.input.value = "";
-		}
-	}
-
-	if (specController) {
-		LoadFilterSpecs(ActiveReview.data, specController);
-		const isFocused = document.activeElement === specController.input;
-		if (HWFilter.nameSpec) {
-			if (lastData.specLabelMap?.has(HWFilter.nameSpec)) {
-				if (!isFocused) specController.input.value = lastData.specLabelMap.get(HWFilter.nameSpec);
-			} else if (!WorkSection.some(hw => hw.name_spec === HWFilter.nameSpec)) {
-				HWFilter.nameSpec = "";
-				if (!isFocused) specController.input.value = "";
-			} else if (!isFocused) {
-				specController.input.value = `${HWFilter.nameSpec} (0)`;
-			}
-		} else if (!isFocused) {
-			specController.input.value = "";
-		}
-	}
-
-	if (teachDateController) {
-		LoadFilterTeachDates(ActiveReview.data, teachDateController);
-		const isFocused = document.activeElement === teachDateController.input;
-		if (HWFilter.teachDate) {
-			if (lastData.teachDateLabelMap?.has(HWFilter.teachDate)) {
-				if (!isFocused) teachDateController.input.value = lastData.teachDateLabelMap.get(HWFilter.teachDate);
-			} else if (!WorkSection.some(hw => FormatTeachDate(hw.teach_date) === HWFilter.teachDate)) {
-				HWFilter.teachDate = "";
-				if (!isFocused) teachDateController.input.value = "";
-			} else if (!isFocused) {
-				teachDateController.input.value = `${HWFilter.teachDate} (0)`;
-			}
-		} else if (!isFocused) {
-			teachDateController.input.value = "";
-		}
-	}
-
-	CheckFilterStatud();
 }
 
 function GetMark(card) {
@@ -1377,121 +1365,6 @@ function SetCardStatus(Card, Status) {
 	} else {
 		Card.classList.remove('busy');
 	}
-}
-
-function LoadFilterGroups(res, groupController) {
-	let groupData = {};
-	let groups = [];
-	
-	let WorkSection = (res[ActiveReview.type] || []).filter(hw => MatchesFilter(hw, "group"));
-	for (let i = 0; i < WorkSection.length; i++) {
-		let hwObject = WorkSection[i];
-		let group = hwObject.group;
-		if (group === null || group === undefined) continue;
-		
-		if (!Object.prototype.hasOwnProperty.call(groupData, group)) {
-			groupData[group] = 0;
-			groups.push(group);
-		}
-		groupData[group] += 1;
-	}
-
-	const allLabel = `Все группы (${WorkSection.length})`;
-	const optionMap = new Map([[allLabel, ""]]);
-	const labelMap = new Map();
-	const options = [];
-
-	for (let i = 0; i < groups.length; i++) {
-		let group = groups[i];
-		let label = `${group} (${groupData[group]})`;
-		optionMap.set(label, group);
-		labelMap.set(group, label);
-		options.push(label);
-	}
-
-	lastData.groupOptionMap = optionMap;
-	lastData.groupLabelMap = labelMap;
-
-	groupController.rules.TextForeverDisplay = allLabel;
-	groupController.input.placeholder = allLabel;
-	groupController.setOptions(options);
-}
-
-function LoadFilterSpecs(res, specController) {
-	let specData = {};
-	let specs = [];
-
-	let WorkSection = (res[ActiveReview.type] || []).filter(hw => MatchesFilter(hw, "nameSpec"));
-	for (let i = 0; i < WorkSection.length; i++) {
-		let hwObject = WorkSection[i];
-		let spec = hwObject.name_spec;
-		if (spec === null || spec === undefined || spec === "") continue;
-
-		if (!Object.prototype.hasOwnProperty.call(specData, spec)) {
-			specData[spec] = 0;
-			specs.push(spec);
-		}
-		specData[spec] += 1;
-	}
-
-	const allLabel = `Все предметы (${WorkSection.length})`;
-	const optionMap = new Map([[allLabel, ""]]);
-	const labelMap = new Map();
-	const options = [];
-
-	for (let i = 0; i < specs.length; i++) {
-		let spec = specs[i];
-		let label = `${spec} (${specData[spec]})`;
-		optionMap.set(label, spec);
-		labelMap.set(spec, label);
-		options.push(label);
-	}
-
-	lastData.specOptionMap = optionMap;
-	lastData.specLabelMap = labelMap;
-
-	specController.rules.TextForeverDisplay = allLabel;
-	specController.input.placeholder = allLabel;
-	specController.setOptions(options);
-}
-
-function LoadFilterTeachDates(res, dateController) {
-	let dateData = new Map();
-	let WorkSection = (res[ActiveReview.type] || []).filter(hw => MatchesFilter(hw, "teachDate"));
-
-	for (let i = 0; i < WorkSection.length; i++) {
-		let hwObject = WorkSection[i];
-		let formatted = FormatTeachDate(hwObject.teach_date);
-		if (!formatted) continue;
-
-		if (!dateData.has(formatted)) {
-			let ts = new Date(hwObject.teach_date).getTime();
-			dateData.set(formatted, { count: 0, ts: Number.isNaN(ts) ? 0 : ts });
-		}
-		dateData.get(formatted).count += 1;
-	}
-
-	const sortedDates = Array.from(dateData.entries())
-		.sort((a, b) => b[1].ts - a[1].ts);
-
-	const allLabel = `Все даты выдачи (${WorkSection.length})`;
-	const optionMap = new Map([[allLabel, ""]]);
-	const labelMap = new Map();
-	const options = [];
-
-	for (const [formatted, info] of sortedDates) {
-		const label = `${formatted} (${info.count})`;
-		optionMap.set(label, formatted);
-		labelMap.set(formatted, label);
-		options.push(label);
-	}
-
-	lastData.teachDateOptionMap = optionMap;
-	lastData.teachDateLabelMap = labelMap;
-
-	dateController.rules.TextForeverDisplay = allLabel;
-	dateController.input.placeholder = allLabel;
-	dateController.setOptions(options);
 }
 
 function UploadFile(hw, fileInput) {

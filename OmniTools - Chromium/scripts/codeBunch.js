@@ -617,6 +617,17 @@ const CustomHwWindowHelper = `
 	
 	<span type=divider></span>
 	
+	<div class="FAQ">
+		<h4 title> Быстрые ответы на вопросы </h4>
+		
+		<div class="Question">
+			<h5> А где Send&Mark? </h5>
+			<span> Он переехал. Справа снизу есть иконка трёх точек, как только вы поставите (но не отправите) оценки там будет кнопка "Отправить всё" </span>
+		</div>
+	</div>
+	
+	<span type=divider></span>
+	
 	
 	<div class="Shortcuts">
 		<h4 title> Горячие клавишы </h4>
