@@ -28,6 +28,7 @@
 		'AiSettings': 'AI Behavior',
 		'LoyalAI': 'Increased loyalty',
 		'LoyalAI.Desc': 'Ask the AI to be gentle and respond in a more relaxed manner. This applies to both feedback and auto‑checking of homework.',
+		'HWPage.Section': 'HW Section',
 		
 		'CacheControl': 'Cache control',
 		'MemoryControl': 'Cache',
@@ -102,6 +103,7 @@
 		'AiSettings': 'Поведение ИИ',
 		'LoyalAI': 'Повышенная лояльность',
 		'LoyalAI.Desc': 'Просить ИИ быть мягким и отвечать в более легкой форме. Применяется и к отзывам и к автопроверке дз',
+		'HWPage.Section': 'Раздел ДЗ',
 		
 		'CacheControl': 'Контроль кэша',
 		'MemoryControl': 'Кэш',

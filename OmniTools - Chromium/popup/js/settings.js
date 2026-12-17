@@ -18,29 +18,71 @@ const findInput = (settingName) => {
 		}
 		return `
 			<div class="SettingSection General Chosen">
-				<div class="TypeRoulette">
-					<option type=functions data-i18n="roulette.type.functions"></option> 
-					<option type=theme data-i18n="roulette.type.theme"></option> 
-					<option type=hotkeys data-i18n="roulette.type.hotkeys"></option> 
-					<option type=other data-i18n="roulette.type.other"></option> 
+				<div class="TypeRoulette" rouletteid=1>
+					<option type=functions data-i18n="roulette.type.functions" rouletteid=1></option> 
+					<option type=theme data-i18n="roulette.type.theme" rouletteid=1></option> 
 				</div>
 						
 				
 				
 				
-				<div type=functions class="TypeSelector">
-					<div class="SettingLine">
-						${GetSwitch('ShowTeacherPreview')} 
-						<p data-i18n="ShowTeacherPreview.Desc"></p>
-					</div>
+				<div type=functions class="TypeSelector" rouletteid=1>
 					<div class="SettingLine">
 						${GetSwitch('DoSessionUpdate')} 
 						<p data-i18n="DoSessionUpdate.Desc"></p>
 						<p style="font-weight: 800" data-i18n="DoSessionUpdate.Desc2"></h>
 					</div>
+				</div>				
+				
+				<div type=theme class="TypeSelector" rouletteid=1>
+					<div class="SettingLine">
+						${GetSwitch('DarkTheme')} 
+						<p data-i18n="DarkTheme.Desc"></p>
+					</div>
+					<div class="SettingLine">
+						${GetSwitch('ImproveSiteStyle')} 
+						<p data-i18n="ImproveSiteStyle.Desc"></p>
+					</div>
+					<div class="SettingLine">
+						${GetSwitch('LoadingIndicatorFix')} 
+						<p data-i18n="LoadingIndicatorFix.Desc"></p>
+					</div>
 				</div>
 				
-				<div type=hotkeys class="TypeSelector">
+			</div>
+			
+			
+			
+			
+			<!---  ///////////////////////////////////////////////////////////////////// ---!>
+			
+			
+			<div class="SettingSection HWPage">
+				<div class="TypeRoulette" rouletteid=2>
+					<option type=functions data-i18n="roulette.type.functions" rouletteid=2></option> 
+					<option type=theme data-i18n="roulette.type.theme" rouletteid=2></option> 
+					<option type=hotkeys data-i18n="roulette.type.hotkeys" rouletteid=2></option> 
+				</div>
+				
+				<div type=functions class="TypeSelector" rouletteid=2>
+					<div class="SettingLine">
+						${GetSwitch('ShowTeacherPreview')} 
+						<p data-i18n="ShowTeacherPreview.Desc"></p>
+					</div>
+				</div>
+				
+				<div type=theme class="TypeSelector" rouletteid=2>
+					<div class="SettingLine">
+						${GetSwitch('PreviewContrastFix')} 
+						<p data-i18n="PreviewContrastFix.Desc"></p>
+					</div>
+					<div class="SettingLine">
+						${GetSwitch('FullScreenHomeworkCard')} 
+						<p data-i18n="FullScreenHomeworkCard.Desc"></p>
+					</div>
+				</div>
+				
+				<div type=hotkeys class="TypeSelector" rouletteid=2>
 					<div class="SettingLine">
 						${GetSwitch('HotKey_OneClickSend')} 
 						<p data-i18n="HotKey.OneClickSend.Desc"></p>
@@ -56,38 +98,7 @@ const findInput = (settingName) => {
 				</div>
 				
 				
-				
-				<div type=theme class="TypeSelector">
-					<div class="SettingLine">
-						${GetSwitch('DarkTheme')} 
-						<p data-i18n="DarkTheme.Desc"></p>
-					</div>
-					<div class="SettingLine">
-						${GetSwitch('PreviewContrastFix')} 
-						<p data-i18n="PreviewContrastFix.Desc"></p>
-					</div>
-					<div class="SettingLine">
-						${GetSwitch('FullScreenHomeworkCard')} 
-						<p data-i18n="FullScreenHomeworkCard.Desc"></p>
-					</div>
-					<div class="SettingLine">
-						${GetSwitch('ImproveSiteStyle')} 
-						<p data-i18n="ImproveSiteStyle.Desc"></p>
-					</div>
-					<div class="SettingLine">
-						${GetSwitch('LoadingIndicatorFix')} 
-						<p data-i18n="LoadingIndicatorFix.Desc"></p>
-					</div>
-				</div>
-				
-				
-				
-				<div type=other class="TypeSelector">
-					
-				</div>
 			</div>
-			
-			
 			
 			
 			<div class="SettingSection ServerChoose">
@@ -222,7 +233,6 @@ const UpdateSizeCounters = (kb) => {
 		tookEl.classList.remove('mini')
 	}
 	
-	log(barWidth > 2.9 ? (barWidth.toFixed(1)+'%') : '')
 	tookEl.textContent = barWidth > 2.9 ? (barWidth.toFixed(1)+'%') : '';
 	UsageBar.classList.add("hidden");
 	
@@ -233,30 +243,32 @@ const UpdateSizeCounters = (kb) => {
 }
 
 
-const UpdateTypes = (newType) => {
-	findAll('div.SettingSection.General > div.TypeSelector').forEach(SettingLine => {
+const UpdateTypes = (newType, rouletteId) => {
+	findAll(`div.SettingSection > div.TypeSelector[rouletteid="${rouletteId}"]`).forEach(SettingLine => {
 		if (newType && SettingLine.getAttribute('type') !== newType) {
 			SettingLine.classList.add('typeIncompatible')
 		} else {
 			SettingLine.classList.remove('typeIncompatible')
 		}
 	})
-	findAll('div.SettingSection.General > div.TypeRoulette option').forEach(opt => {
+	findAll(`div.SettingSection > div.TypeRoulette[rouletteid="${rouletteId}"] option`).forEach(opt => {
 		opt.classList.remove('active')
 	})
 	
 	
 	if (newType) {
-		find(`div.SettingSection.General > div.TypeRoulette option[type="${newType}"]`).classList.add('active')
+		find(`div.SettingSection > div.TypeRoulette[rouletteid="${rouletteId}"] option[type="${newType}"]`).classList.add('active')
 	}
 }
 
 const TypesRegister = () => {
+	
 	findAll('div.TypeRoulette option').forEach(option => {
 		option.addEventListener('click', () => {
-			UpdateTypes(option.getAttribute('type'));
+			UpdateTypes(option.getAttribute('type'), option.getAttribute('rouletteid'));
 		})
 	})
+
 }
 
 const onSettingsChanged = async () => {

@@ -117,8 +117,11 @@ async function UpdateSize() {
 		UpdateActiveCacheChoice();
 		setOnFirefoxListener();
 		regPingStatus();
-		UpdateTypes('functions')
-		CreateStyle('EnableTransitions', '* { transition: all .3s, scrollbar-color 0s, scrollbar-width 0s; }');
+		UpdateTypes('functions', 1) // Global Settings Roulette
+		UpdateTypes('functions', 2) // Homework Settings Roulette
+		setTimeout(() => {
+			CreateStyle('EnableTransitions', '* { transition: all .32s, scrollbar-color 0s, scrollbar-width 0s; }');
+		}, 100);
 		setInterval(UpdateSize, 2000);
 	}
 })();
