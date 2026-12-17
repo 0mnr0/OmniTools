@@ -6,8 +6,7 @@
   "manifest_version": 3,
   "permissions": [
 		"storage",
-		"downloads",
-		"webRequest"
+		"downloads"
   ],
   "background": {
 	  "service_worker": "background/background.js",
