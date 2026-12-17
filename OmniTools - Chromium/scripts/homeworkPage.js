@@ -902,7 +902,7 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 						}
 						
 						<div class="StudentResponse ${hw.answer_text ? "visible" : ""}">
-							${hw.answer_text}
+							${hw.answer_text ? escapeHtml(hw.answer_text) : ""}
 						</div>
 					</div>
 					

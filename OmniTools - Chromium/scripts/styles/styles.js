@@ -1132,6 +1132,8 @@ div.CustomHWDiv .topLine.filters div.line {
 	gap: 10px;
 	flex-wrap: wrap;
 	align-items: center;
+	border-radius: 10px;
+	overflow: hidden;
 }
 
 div.CustomHWDiv div.moreActions button {

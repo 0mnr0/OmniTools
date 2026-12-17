@@ -63,7 +63,6 @@ export async function getMedia(url, opts = {}) {
 		credentials = "omit"
 	} = opts;
 	
-	console.log("Parsing:" +url);
 	const ctrl = new AbortController();
 	let res;
 	try {
