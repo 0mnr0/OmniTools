@@ -624,6 +624,16 @@ const CustomHwWindowHelper = `
 			<h5> А где Send&Mark? </h5>
 			<span> Он переехал. Справа снизу есть иконка трёх точек, как только вы поставите (но не отправите) оценки там будет кнопка "Отправить всё" </span>
 		</div>
+		
+		<div class="Question">
+			<h5> Почему определённые типы файлов иногда можно предпросмотреть а иногда нет? </h5>
+			<span> На сервере стоит ограничение по размеру файла. Для конвертации файлов и экономии оперативной памяти я храню и работаю с исходнымии файлами скачивая их в кэш-папку. Она так-же держит сконвертированный результат какое-то время для эконономии процессорных ресурсов. </span>
+		</div>
+		
+		<div class="Question">
+			<h5> Почему я стараюсь экономить серверные ресурсы? </h5>
+			<span> О своих ресурсах я пока что пока не беспокоюсь, сервер достаточно неплохой но я не смогу держать его вечно. Как только я приведу серверный исходный код в порядок, я  выложу его на свой GitHub. Последнее время я стараюсь как можно сильнее его оптимизировать чтобы вы могли запустить сервер почти на любых печках и продолжать пользоваться расширением если поддержка моего сервера закончится </span>
+		</div>
 	</div>
 	
 	<span type=divider></span>
@@ -692,6 +702,20 @@ async function UpdateTeacherUID(payload) {
 
 const activeScrollAnimations = new WeakMap();
 
+function isScrolling(container = window) {
+	const target = container || window;
+	return activeScrollAnimations.has(target);
+}
+
+function cancelScrolling(container = window) {
+	const target = container || window;
+	const prevRafId = activeScrollAnimations.get(target);
+	if (prevRafId) {
+		cancelAnimationFrame(prevRafId);
+		activeScrollAnimations.delete(target);
+	}
+}
+
 function doScrolling(elementY, duration = 300, container = window) {
 	const target = container || window;
 	const isWindow = target === window;
@@ -700,18 +724,14 @@ function doScrolling(elementY, duration = 300, container = window) {
 		: Math.max(0, target.scrollHeight - target.clientHeight);
 	const targetY = Math.min(Math.max(0, elementY), maxScrollY);
 
-	const prevRafId = activeScrollAnimations.get(target);
-	if (prevRafId) {
-		cancelAnimationFrame(prevRafId);
-		activeScrollAnimations.delete(target);
-	}
+	cancelScrolling(target);
 
 	const startingY = isWindow
 		? (window.scrollY ?? window.pageYOffset ?? 0)
 		: target.scrollTop;
 	const diff = targetY - startingY;
 
-	if (diff === 0 || !duration || duration <= 0) {
+	if (Math.abs(diff) < 0.5 || !duration || duration <= 0) {
 		if (isWindow) {
 			window.scrollTo(0, targetY);
 		} else {

@@ -138,7 +138,7 @@ function UpdateHomeworkFilterOptions(list) {
 async function ApplyHomeworkFilters() {
 	if (!lastData.Win) return;
 	HWLimit = PAGE_SIZE;
-	lastData.focusedCard = null;
+	lastData.scrollTargetCard = null;
 	UpdateHomeworkFilterOptions(HWEntries.map(e => e.hw));
 	UpdateHomeworkFilterButtonState();
 	await RefreshHomeworkView();
@@ -342,7 +342,18 @@ function OpenCustomHomeworkWindow() {
 	Win.innerHTML = code
 	document.body.appendChild(Win);
 	lastData.Win = Win;
-	lastData.focusedCard = null;
+	lastData.scrollTargetCard = null;
+
+	const content = Win.find('div.content');
+	const stopCardScroll = () => {
+		cancelScrolling(content);
+		lastData.scrollTargetCard = null;
+	};
+	content.addEventListener('wheel', stopCardScroll, { passive: true });
+	content.addEventListener('touchstart', stopCardScroll, { passive: true });
+	content.addEventListener('mousedown', (e) => {
+		if (e.target === content) stopCardScroll();
+	});
 	
 	let closeBtn = Win.find('div.topPanel div img#close')
 	closeBtn.onclick = () => {
@@ -597,7 +608,7 @@ function ClearHomeworkView() {
 	PreviewFrames = [];
 	HWEntries.forEach(e => e.card?.block.remove());
 	HWEntries = [];
-	lastData.focusedCard = null;
+	lastData.scrollTargetCard = null;
 }
 
 function LoadReviewTypes(res, reviewSelector) {
@@ -720,6 +731,26 @@ function GetVisibleHwCards() {
 		.filter(card => !card.classList.contains('closed') && card.style.display !== 'none');
 }
 
+function GetVisibleHwCardsWithOffset(content) {
+	const result = [];
+	let collapsingOffset = 0;
+
+	for (const card of content.findAll('div.hwBlock')) {
+		if (card.style.display === 'none') continue;
+		if (card.classList.contains('closed')) {
+			const rect = card.getBoundingClientRect();
+			const cs = getComputedStyle(card);
+			const marginTop = parseFloat(cs.marginTop) || 0;
+			const marginBottom = parseFloat(cs.marginBottom) || 0;
+			collapsingOffset += Math.max(0, rect.height + marginTop + marginBottom);
+			continue;
+		}
+		result.push({ card, collapsingOffset });
+	}
+
+	return result;
+}
+
 function GetHwCardByIndex(index) {
 	const cardList = GetVisibleHwCards();
 	if (index < 0 || index >= cardList.length) return null;
@@ -731,34 +762,42 @@ function ScrollToHwCard(step) {
 	const content = lastData.Win.find('div.content');
 	if (!content) return;
 
-	const cardList = GetVisibleHwCards();
-	if (cardList.length === 0) return;
+	const entries = GetVisibleHwCardsWithOffset(content);
+	if (entries.length === 0) return;
 
 	const contentRect = content.getBoundingClientRect();
 	const paddingTop = parseFloat(getComputedStyle(content).paddingTop) || 0;
 	const viewportTop = contentRect.top + content.clientTop + paddingTop;
 
 	let targetIndex;
-	if (typeof lastData.focusedCard === 'number' && lastData.focusedCard >= 0 && lastData.focusedCard < cardList.length) {
-		targetIndex = lastData.focusedCard + step;
-	} else if (step > 0) {
-		targetIndex = cardList.findIndex(c => c.getBoundingClientRect().top > viewportTop + 8);
-	} else {
-		targetIndex = cardList.findLastIndex(c => c.getBoundingClientRect().top < viewportTop - 8);
+	if (isScrolling(content) && lastData.scrollTargetCard) {
+		const activeIndex = entries.findIndex(e => e.card === lastData.scrollTargetCard);
+		if (activeIndex !== -1) {
+			targetIndex = activeIndex + step;
+		}
 	}
 
-	const card = cardList[targetIndex];
-	if (!card) return;
+	if (targetIndex === undefined) {
+		lastData.scrollTargetCard = null;
+		const settledTop = (e) => e.card.getBoundingClientRect().top - e.collapsingOffset;
+		if (step > 0) {
+			targetIndex = entries.findIndex(e => settledTop(e) > viewportTop + 8);
+		} else {
+			targetIndex = entries.findLastIndex(e => settledTop(e) < viewportTop - 8);
+		}
+	}
 
-	lastData.focusedCard = targetIndex;
+	const targetEntry = entries[targetIndex];
+	if (!targetEntry) return;
 
-	const cardRect = card.getBoundingClientRect();
+	const targetTop = targetEntry.card.getBoundingClientRect().top - targetEntry.collapsingOffset;
 	const targetY = Math.max(
 		0,
-		content.scrollTop + (cardRect.top - viewportTop)
+		content.scrollTop + (targetTop - viewportTop)
 	);
 
 	doScrolling(targetY, 300, content);
+	lastData.scrollTargetCard = isScrolling(content) ? targetEntry.card : null;
 }
 
 function ScrollToNextHwCard() {
@@ -972,7 +1011,6 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 		
 		Homework.onEvent('mouseenter', () => {
 			lastData.LastHovered = Homework;
-			lastData.focusedCard = GetVisibleHwCards().indexOf(Homework);
 		})
 		Homework.onEvent('mouseleave', () => {
 			lastData.LastHovered = null;
@@ -1313,9 +1351,8 @@ async function RemoveCard(Card) {
 		}
 	}
 
-	const removedIndex = GetVisibleHwCards().indexOf(Card);
-	if (removedIndex !== -1 && typeof lastData.focusedCard === 'number' && removedIndex <= lastData.focusedCard) {
-		lastData.focusedCard--;
+	if (lastData.scrollTargetCard === Card) {
+		lastData.scrollTargetCard = null;
 	}
 
 	Card.removeAttribute('havemark');
