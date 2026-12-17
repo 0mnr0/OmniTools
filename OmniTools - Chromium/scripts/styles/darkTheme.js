@@ -452,6 +452,16 @@ const darkThemeCssContent = `
 		color: var(--accent-text);
 	}
 	
+	body .hw-md_delete_teacher__comment#custom-style {
+		color: var(--accent-text);
+	}
+	
+	body md-input-container.hw-md_delete_teacher__comment-wrap.md-icon-float.md-default-theme.md-input-has-value label {
+		font-weight: 300px;
+		color: var(--accent-text);
+		opacity: 0.6;
+	}
+	
 	
 `
 
