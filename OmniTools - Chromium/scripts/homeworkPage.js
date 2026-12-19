@@ -232,7 +232,7 @@ function Homework_DOMChange() {
 function SpawnFastEnterButton() {
 	if (lastData.FastEnter && lastData.FastEnter.isConnected) return;
 	
-	let placement = find('.internal-wrap-global button.md-button');
+	let placement = find('div.groups.homeWorks .internal-wrap-global button.md-button');
 	if (!placement) return;
 	let btn = document.createElement('button');
 	btn.className = "waves-effect waves-light btn md-button md-ink-ripple customFastEnterButton";
