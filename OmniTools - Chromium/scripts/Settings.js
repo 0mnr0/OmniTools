@@ -98,6 +98,10 @@ async function UpdateSettings() {
 			}
 		}
 	}
+
+	if (!newSettings.HotKey_ExpandPreview) {
+		document.body.classList.remove("ShiftV");
+	}
 	
 	if (!newSettings.ShowTeacherPreview) {
 		cssContent += `div.CustomHWDiv div.hwPreview.teacherPreview {display: none !important}`

@@ -54,6 +54,8 @@
 		'HotKey.HoldToSetMark.Desc': 'Allow automatic selection of the highest mark',
 		'HotKey_HW_CardMovement': 'SHIFT + C, SHIFT + W',
 		'HotKey.HWCardMovement.Desc': 'Vertical movement between homework cards',
+		'HotKey_ExpandPreview': 'SHIFT + V',
+		'HotKey.ExpandPreview.Desc': 'Hold and hover over a preview to expand it to 50% of the card width',
 		'HotKey_IFrameBridge': 'Improved hotkey functionality',
 		'HotKey.IFrameBridge.Desc': 'Passes through hotkey presses from within the preview',
 		
@@ -128,6 +130,8 @@
 		
 		'HotKey_HoldToSetMark': 'SHIFT + F',
 		'HotKey.HoldToSetMark.Desc': 'Разрешить автоматический выбор наивысшей оценки',
+		'HotKey_ExpandPreview': 'SHIFT + V',
+		'HotKey.ExpandPreview.Desc': 'Удерживайте и наведите на предпросмотр, чтобы расширить его до 50% ширины карточки',
 		'HotKey_IFrameBridge': 'Улучшенная работа горячих клавиш',
 		'HotKey.IFrameBridge.Desc': 'Передаёт нажатия горячих клавиш изнутри предпросмотра',
 		

@@ -843,6 +843,15 @@ const CustomHwWindowHelper = `
 			<span> — Переключиться на следующую работу </span>		
 		</div>
 		
+		<div class="ShortcutInfo">
+			<div class="SCPreview">
+				<span class="SCDemoKey"> SHIFT </span>
+				<span class="SCDemoPlus"> + </span>
+				<span class="SCDemoKey"> V </span>
+			</div>
+			<span> — Удерживая эти клавиши, наведите мышкой на предпросмотр, чтобы расширить его до 50% ширины карточки </span>		
+		</div>
+		
 		
 	</div>
 	
@@ -1007,3 +1016,20 @@ const cardNavigationHotkeys = [
 cardNavigationHotkeys.forEach(({ keys, handler }) => {
 	KeyboardController.when(keys, handler, { onDownEvent: true, ignoreInInput: true, reactWhenHold: true });
 });
+
+// SHIFT + V
+KeyboardController.when(
+	["shift", "v"],
+	() => {
+		if (CurrentSettings.HotKey_ExpandPreview && !IsRapidMarkActive()) {
+			document.body.classList.add("ShiftV");
+		}
+	},
+	{ ignoreInInput: true }
+);
+KeyboardController.after(
+	["shift", "v"],
+	() => {
+		document.body.classList.remove("ShiftV");
+	}
+);

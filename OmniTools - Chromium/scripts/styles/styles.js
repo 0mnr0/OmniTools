@@ -242,6 +242,7 @@ div.CustomHWDiv div.content div.hwBlock {
     gap: 10px;
     height: auto;
     min-height: 500px;
+    overflow-x: clip;
     interpolate-size: allow-keywords;
     transition: all .5s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -734,10 +735,32 @@ div.CustomHWDiv div.hwPreview.hideBlock {
 div.CustomHWDiv div.hwPreview {
     padding: 0px 10px;
     width: 100%;
-    transition: all .5s ease-out;
+    margin-left: 0%;
+    margin-right: 0%;
+    transition: all .3s;
     interpolate-size: allow-keywords;
     overflow: hidden;
     max-width: 33%;
+}
+
+body.ShiftV div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed) div.hwPreview:not(.hideBlock):hover {
+    max-width: 40%;
+    flex-shrink: 0;
+}
+
+body.ShiftV div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed):has(> div.hwPreview:not(.hideBlock):hover) div.info {
+    min-width: 0;
+    overflow: hidden;
+}
+
+body.ShiftV div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed):has(> div.hwPreview.studentPreview:not(.hideBlock):hover) > div.hwPreview.teacherPreview:not(.hideBlock) {
+    margin-left: -16.5%;
+    flex-shrink: 0;
+}
+
+body.ShiftV div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed):has(> div.hwPreview.teacherPreview:not(.hideBlock):hover) > div.hwPreview.studentPreview:not(.hideBlock) {
+    margin-right: -16.5%;
+    flex-shrink: 0;
 }
 
 div.CustomHWDiv div.hwPreview.teacherPreview {

@@ -96,6 +96,10 @@ const findInput = (settingName) => {
 						<p data-i18n="HotKey.HWCardMovement.Desc"></p>
 					</div>
 					<div class="SettingLine">
+						${GetSwitch('HotKey_ExpandPreview')} 
+						<p data-i18n="HotKey.ExpandPreview.Desc"></p>
+					</div>
+					<div class="SettingLine">
 						${GetSwitch('HotKey_IFrameBridge')} 
 						<p data-i18n="HotKey.IFrameBridge.Desc"></p>
 					</div>

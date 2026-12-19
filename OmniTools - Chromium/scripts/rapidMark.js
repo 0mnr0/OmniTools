@@ -1153,6 +1153,7 @@
 
 	function clearCustomHWHotkeyState() {
 		document.body.classList.remove("ShiftW");
+		document.body.classList.remove("ShiftV");
 		if (typeof HwFastMarkStop === "function") {
 			HwFastMarkStop();
 		}
