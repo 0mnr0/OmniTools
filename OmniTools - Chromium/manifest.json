@@ -62,25 +62,7 @@
   "web_accessible_resources": [
 	  {
 		"resources": [
-			"icons/cancel.svg",
-			"icons/general.svg",
-			"icons/arrow_left.svg",
-			"icons/settings.svg",
-			"icons/search.svg",
-			"icons/wand.svg",
-			"icons/code.svg",
-			"icons/filter.svg",
-			"icons/handshake.svg",
-			"icons/function.svg",
-			"icons/help.svg",
-			"icons/more.svg",
-			"icons/fullscreen.svg",
-			"icons/attach_file.svg",
-			"icons/fullscreen_close.svg",
-			"icons/close.svg",
-			"icons/pause.svg",
-			"icons/play.svg",
-			"icons/birthday.png",
+			"icons/*",
 			"scripts/fetcher/fetcher.js"
 		],
 		"matches": ["https://omni.top-academy.ru/*"]

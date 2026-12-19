@@ -108,6 +108,17 @@ def applyPatch(targetName, patchFolder, cacheFolder, isStreaming=False):
             else:
                 manifest[k] = v
 
+    if manifest.get("manifest_version") == 2 and "web_accessible_resources" in manifest:
+        war = manifest["web_accessible_resources"]
+        if isinstance(war, list) and any(isinstance(item, dict) for item in war):
+            flattened = []
+            for item in war:
+                resources = item.get("resources", []) if isinstance(item, dict) else [item]
+                for res in resources:
+                    if res not in flattened:
+                        flattened.append(res)
+            manifest["web_accessible_resources"] = flattened
+
     with open(manifest_path, "w", encoding="UTF-8") as f:
         versionBuilding = manifest.get("version", "Unknown")
         json.dump(manifest, f, ensure_ascii=False, indent=2)

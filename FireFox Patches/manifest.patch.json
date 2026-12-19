@@ -29,23 +29,6 @@
 	    }
     }
   },
-  "web_accessible_resources": [
-        "icons/cancel.svg",
-        "icons/general.svg",
-        "icons/arrow_left.svg",
-        "icons/settings.svg",
-        "icons/search.svg",
-        "icons/wand.svg",
-        "icons/code.svg",
-        "icons/more.svg",
-        "icons/help.svg",
-        "icons/filter.svg",
-        "icons/fullscreen.svg",
-        "icons/attach_file.svg",
-        "icons/fullscreen_close.svg",
-        "icons/close.svg",
-        "icons/birthday.png"
-  ],
   "action": null,
   "host_permissions": null,
   "browser_action": {
