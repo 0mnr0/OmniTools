@@ -26,13 +26,30 @@ const whiteThemeCssContent = `
 		font-weight: 700;
 	}
 	
-	div.CustomHWDiv div.content div.hwBlock div.denialDivide img.Delete {
-		filter: brightness(0.5) inver(1);
+	body div.CustomHWDiv div.content div.hwBlock div.info span[ico] span#FileExt {
+		color: #333;
+	}
+	
+	div.CustomHWDiv div.content div.hwBlock div.denialDivide img.Delete,
+	div.CustomHWDiv div.content div.hwBlock div.info span.badge img[badgeicon],
+	div.CustomHWDiv div.content div.Comment div.fileInput .input-file span::before {
+		filter: brightness(0.5) invert(1);
+	}
+	
+	body div.CustomHWDiv div.content div.hwBlock div.info span.badge[devBadge] {
+		background: #cfa559;
+		color: #616161;
+	}
+	
+	body div.CustomHWDiv div.content div.hwBlock div.info span.badge[trustbadge] {
+		background: #3a992f91;
+		color: #616161;
 	}
 	
 	body div.CustomHWDiv div.WindowHelper div.SCPreview span {color: white}
 	
 	body div.CustomHWDiv .topLine.filters select, body div.CustomHWDiv .topLine.filters input,
+	div.CustomHWDiv .topLine select#reviewTypes,
 	body div.CustomHWDiv div.topPanel h4 {
 		color: black;
 	}
