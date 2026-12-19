@@ -3,6 +3,7 @@ const darkThemeCssContent = `
 		--accent-0: #1c1c1c;
 		--accent-1: #181818;
 		--accent-2: #252525;
+		--accent-3: #313131;
 		--accent-5: #4f4f4f;
 		--accent-text: #fff5ec;
 		--accent-red: #ff8080;
@@ -45,6 +46,7 @@ const darkThemeCssContent = `
 	.sertificates.profile_page > div,
 	md-select-header input[type=search],
 	
+	.teacher-availability,
 	.review-workspace .review-mode-tabs, .review-workspace .review-queue-item,
 	.review-workspace .review-editor md-input-container textarea.md-input, 
 	.presents .table-overlay-wrap .table .comment textarea,
@@ -53,12 +55,23 @@ const darkThemeCssContent = `
 	.review-lessons-table th, .review-lessons-table td, .review-lessons-table thead th,
 	.md-select-menu-container.md-active md-select-menu,
 	.presents #presentsModal,
-	.table .table,
+	.table .table, .teacher-availability__modal-dialog,
 	div.CustomHWDiv div.content div.Comment textarea
 	{
 		background: var(--accent-2);
 		color: var(--accent-text);
 	}
+	
+	.teacher-availability__corner, .teacher-availability__scope-actions, .teacher-availability__day, .teacher-availability__hour,
+	.teacher-availability__scope-editor>.mini_label, .teacher-availability__scope-editor>.teacher-availability__scope-option,
+	.teacher-availability__apply-option {
+		background: var(--accent-3);
+	}
+	
+	.teacher-availability__slots.is-day-off, .teacher-availability__slots {
+		background: repeating-linear-gradient(135deg, var(--accent-3), var(--accent-3) 5px, var(--accent-5) 5px, var(--accent-5) 10px)
+	}
+	
 	
 	md-dialog#signal-layout *,
 	.sertificates.profile_page > div md-input-container input, 
@@ -103,6 +116,17 @@ const darkThemeCssContent = `
 		background: var(--accent-0);
 	}
 	
+	
+	body .teacher-availability__apply-option label {
+		color: var(--accent-text);
+	}
+	body .teacher-availability__apply-option.is-selected {
+		background: var(--accent-3);
+	}
+	body .teacher-availability__apply-option.is-selected label {
+		color: var(--accent-toolbar-1);
+	}
+	
 	.review-workspace .review-queue-item.is-selected {
 		filter: brightness(1.15);
 	}
@@ -143,6 +167,10 @@ const darkThemeCssContent = `
 	
 	body md-select .md-select-value.md-select-placeholder {
 		color: #ffffff90;
+	}
+	
+	.teacher-availability__slot:not(:disabled):hover {
+		background: var(--accent-2)
 	}
 	
 	

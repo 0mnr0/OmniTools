@@ -603,6 +603,23 @@ const CSSImprove = `
 	
 	.hw-md_single_stud-work__answer-text { max-width: 100%; line-break: anywhere }
 	.internal-wrap-global md-input-container .md-placeholder, .internal-wrap-global md-input-container label {transition: all .2s}
+	
+	.teacher-availability__apply-option input[type=radio]:checked+label:after {
+		top: 5px; left: 4px; scale: 1.1;
+	}
+	
+	body md-datepicker .md-datepicker-triangle-button.md-button.md-icon-button:after,
+	body .teacher-availability__rule-period md-datepicker .md-datepicker-triangle-button.md-button.md-icon-button:after {
+		top: 10px;
+		left: -10px;
+	}
+	
+	.md-datepicker-input-mask {display: none}
+	.md-datepicker-calendar md-calendar>div {margin-top: 0px}
+	.md-datepicker-calendar-pane.md-pane-open {
+		transform: translateY(25px);
+		border: none;
+	}
 `
 
 const CustomHwWindowHelper = `
