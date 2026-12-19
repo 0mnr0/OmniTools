@@ -188,6 +188,9 @@ function ResetCustomHomeworkWindow() {
 	if (typeof window.RapidMarkRunner?.cancelAndClose === "function") {
 		window.RapidMarkRunner.cancelAndClose();
 	}
+	if (typeof window.CleanupRapidMark === "function") {
+		window.CleanupRapidMark();
+	}
 
 	PreviewFrames = [];
 

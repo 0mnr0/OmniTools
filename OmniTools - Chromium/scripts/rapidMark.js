@@ -249,9 +249,11 @@
 
 		dd = AnchorDropdownController.register(input, {
 			CleanDOM: true,
+			mountToBody: true,
 			YDirectionDownOnly: false,
 			closeOnCheckbox: false
 		});
+		dd.list.classList.add("RapidDropdownList");
 		syncOptions();
 
 		dd.setOnChoice((choice) => {
@@ -412,8 +414,10 @@
 
 			const dd = AnchorDropdownController.register(input, {
 				CleanDOM: true,
+				mountToBody: true,
 				YDirectionDownOnly: false
 			});
+			dd.list.classList.add("RapidDropdownList");
 			syncOptions();
 
 			dd.setOnChoice((choice) => {
@@ -576,8 +580,10 @@
 
 			const subDD = AnchorDropdownController.register(addSubBtn, {
 				CleanDOM: true,
+				mountToBody: true,
 				closeOnSelect: true
 			});
+			subDD.list.classList.add("RapidDropdownList");
 
 			subDD.setOptions(availableDefs.map(d => ({
 				text: d.previewText,
@@ -991,8 +997,10 @@
 
 			const dd = AnchorDropdownController.register(addBtn, {
 				CleanDOM: true,
+				mountToBody: true,
 				closeOnSelect: true
 			});
+			dd.list.classList.add("RapidDropdownList");
 
 			dd.setOptions(catInfo.rules.map(def => ({
 				text: def.previewText,
@@ -1158,6 +1166,7 @@
 
 	window.OpenRapidMark = OpenRapidMark;
 	window.CloseRapidMark = CloseRapidMark;
+	window.CleanupRapidMark = cleanupRapidWindow;
 	window.RefreshRapidMarkPreview = () => {
 		if (lastRapidWin && lastRapidWin.isConnected) {
 			renderFooterPreview();

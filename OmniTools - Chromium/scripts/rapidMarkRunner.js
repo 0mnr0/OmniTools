@@ -819,6 +819,7 @@
 			markDropdown = AnchorDropdownController.register(markPill, {
 				trigger: "click",
 				CleanDOM: true,
+				mountToBody: true,
 				YDirectionDownOnly: false
 			});
 			markDropdown.list.classList.add("RapidMarkPickerList");

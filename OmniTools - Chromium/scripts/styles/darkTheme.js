@@ -842,22 +842,26 @@ const darkThemeCssContent = `
 		color: #7ee3c3;
 	}
 
-	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList {
+	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList,
+	body > div.dropdown-list.RapidMarkPickerList {
 		background: rgba(32, 32, 32, 0.96);
 		border-color: rgba(255, 255, 255, 0.14);
 		box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 	}
 
-	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div {
+	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div,
+	body > div.dropdown-list.RapidMarkPickerList > div {
 		color: var(--accent-text);
 	}
 
-	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div:hover {
+	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div:hover,
+	body > div.dropdown-list.RapidMarkPickerList > div:hover {
 		background: rgba(34, 170, 144, 0.22);
 		color: #6ee7ce;
 	}
 
-	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div.is-selected {
+	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div.is-selected,
+	body > div.dropdown-list.RapidMarkPickerList > div.is-selected {
 		background: #22aa90;
 		color: #ffffff;
 	}
@@ -900,7 +904,8 @@ const darkThemeCssContent = `
 	}
 	
 	body div.RapidSubConditions div.dropdown-list.up,
-	body div.CustomHWDiv div.RapidWindow .dropdown-list {
+	body div.CustomHWDiv div.RapidWindow .dropdown-list,
+	body > div.dropdown-list.RapidDropdownList {
 		background: var(--accent-3);
 	}
 	

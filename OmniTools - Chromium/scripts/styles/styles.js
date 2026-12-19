@@ -2326,18 +2326,21 @@ div.CustomHWDiv div.RapidWindow button.RapidAddRuleBtn:disabled {
     cursor: not-allowed;
 }
 
-div.CustomHWDiv div.RapidWindow .dropdown-list {
-    z-index: 200;
+div.CustomHWDiv div.RapidWindow .dropdown-list,
+div.dropdown-list.RapidDropdownList {
+    z-index: 1100;
     max-width: 340px;
     max-height: 240px;
     overflow-y: auto;
 }
 
-div.CustomHWDiv div.RapidWindow .dropdown-list:empty {
+div.CustomHWDiv div.RapidWindow .dropdown-list:empty,
+div.dropdown-list.RapidDropdownList:empty {
     display: none !important;
 }
 
-div.CustomHWDiv div.RapidWindow .dropdown-list > div {
+div.CustomHWDiv div.RapidWindow .dropdown-list > div,
+div.dropdown-list.RapidDropdownList > div {
     white-space: normal;
     line-height: 1.3;
     font-size: 13px;
@@ -3009,8 +3012,9 @@ div.CustomHWDiv div.RapidProgressModal button.RapidWorkMarkPill:disabled span.Ra
     display: none;
 }
 
-div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList {
-    z-index: 250;
+div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList,
+div.dropdown-list.RapidMarkPickerList {
+    z-index: 1150;
     max-height: 220px;
     overflow-y: auto;
     padding: 4px;
@@ -3022,7 +3026,8 @@ div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList {
     border-radius: 10px;
 }
 
-div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div {
+div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div,
+div.dropdown-list.RapidMarkPickerList > div {
     justify-content: center;
     padding: 6px 12px;
     border-radius: 7px;
@@ -3034,12 +3039,14 @@ div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > d
     transition: background .12s, color .12s;
 }
 
-div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div:hover {
+div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div:hover,
+div.dropdown-list.RapidMarkPickerList > div:hover {
     background: rgba(34, 170, 144, 0.14);
     color: #147a66;
 }
 
-div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div.is-selected {
+div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div.is-selected,
+div.dropdown-list.RapidMarkPickerList > div.is-selected {
     background: #22aa90;
     color: #ffffff;
 }
