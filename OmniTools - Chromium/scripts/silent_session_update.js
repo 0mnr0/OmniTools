@@ -36,6 +36,9 @@ function syncCityId(cityId) {
 async function initStartupData(attempt = 0) {
   if (location.href.includes('/login/') || lastCityId !== null) return;
 
+  await EnsureServerURL();
+  if (location.href.includes('/login/') || lastCityId !== null) return;
+
   try {
     const res = await fetcher('https://omni.top-academy.ru/auth/get-start-info', 'POST');
     const cityId = res?.data?.branch?.id_city;
@@ -58,6 +61,8 @@ async function sessionUpdate(attempt = 0) {
   if (location.href.includes('/login/')) {
 	return; // page will be auto-rebooted after login
   }
+
+  await EnsureServerURL();
 
   console.debug("Running Session Update!");
 

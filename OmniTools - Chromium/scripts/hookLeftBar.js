@@ -32,7 +32,7 @@ function createInMenuButton() {
 		setTimeout(() => {overlay.style.background = ""}, 1500)
 		setTimeout(() => {overlay.remove()}, 1800)
 		
-		BrowserContext.runtime.sendMessage({ type: 'OPEN_POPUP' });
+		BrowserContext.runtime.sendMessage({ type: 'OPEN_POPUP', asNewTab: CurrentSettings.dbgOpenTabOnSettingsClick });
 	}
 	
 	placement.appendChild(inMenuButton);

@@ -38,7 +38,12 @@ async function UpdateSize() {
 		
 		SettingsPane.findAll('div.SettingLine input[type="checkbox"]').forEach(el => {
 			el.onclick = () => {
-				Settings.set(el.getAttribute('SettingName'), el.checked);
+				const settingName = el.getAttribute('SettingName');
+				UserSettings[settingName] = el.checked;
+				Settings.set(settingName, el.checked);
+				if (settingName === 'dbgAddDebugServer') {
+					ServerChooseController.onDebugServerToggle();
+				}
 			}
 		});
 		
@@ -98,10 +103,14 @@ async function UpdateSize() {
 					CurrentSetting.classList.remove('Hidden');
 					CurrentSetting.classList.add('Chosen');
 					settingType.classList.add('active');
+					if (newDivide === 'ServerChoose') {
+						ServerChooseController.onSectionOpen();
+					}
 				}
 			});
+			ServerChooseController.init();
 			const LastSectionOpened = LocalStorage.get('LastSection');
-			if (LastSectionOpened) {find(`div[settinglinkedto="${LastSectionOpened}"]`).click()}
+			if (LastSectionOpened) {find(`div[settinglinkedto="${LastSectionOpened}"]`)?.click()}
 		
 		
 		
@@ -351,4 +360,249 @@ function setGitListener() {
 		window.open('https://dsvl0.t.me/', '_blank')
 	}
 }
+
+const ServerChooseController = {
+	PING_TIMEOUT: 4000,
+	AUTO_PING_STALE_MS: 15_000,
+
+	initialized: false,
+	isPingingAll: false,
+	pingRunId: 0,
+	lastFullPingAt: 0,
+	sectionEl: null,
+	listEl: null,
+	refreshBtn: null,
+
+	getSelectedAddress() {
+		const raw = UserSettings.SelectedServer || ServerManager.DEFAULT_SERVERS[0]?.address || "";
+		return serverManager._normalizeAddress(raw);
+	},
+
+	getVisibleServers() {
+		return serverManager.getVisible(Boolean(UserSettings.dbgAddDebugServer));
+	},
+
+	init() {
+		if (typeof serverManager === "undefined") return;
+		this.sectionEl = find('div.SettingSection.ServerChoose');
+		this.listEl = this.sectionEl?.querySelector('.ServerList') || null;
+		this.refreshBtn = this.sectionEl?.querySelector('button.ServerPingRefresh') || null;
+		if (!this.sectionEl || !this.listEl || !this.refreshBtn) return;
+
+		this.refreshBtn.onclick = () => this.pingAllServers(true);
+		this.initialized = true;
+		this.renderList();
+	},
+
+	onSectionOpen() {
+		if (!this.initialized) {
+			this.init();
+		}
+		if (!this.initialized) return;
+
+		this.renderList();
+		if (!this.isPingingAll && (Date.now() - this.lastFullPingAt > this.AUTO_PING_STALE_MS)) {
+			this.pingAllServers(false);
+		}
+	},
+
+	onDebugServerToggle() {
+		if (!this.initialized) return;
+		this.lastFullPingAt = 0;
+		this.renderList();
+		if (this.sectionEl.classList.contains('Chosen')) {
+			this.pingAllServers(true);
+		}
+	},
+
+	renderList() {
+		if (!this.listEl) return;
+		const selectedAddress = this.getSelectedAddress();
+		const servers = this.getVisibleServers();
+		this.listEl.innerHTML = "";
+
+		for (const server of servers) {
+			const card = document.createElement('div');
+			card.className = 'ServerCard';
+			if (server.address === selectedAddress) {
+				card.classList.add('active');
+			}
+			card.dataset.address = server.address;
+
+			const header = document.createElement('div');
+			header.className = 'ServerCardHeader';
+
+			const titleWrap = document.createElement('div');
+			titleWrap.className = 'ServerCardTitleWrap';
+
+			const addressSpan = document.createElement('span');
+			addressSpan.className = 'ServerAddress';
+			addressSpan.textContent = server.address;
+			titleWrap.appendChild(addressSpan);
+
+			if (!server.visible) {
+				const devBadge = document.createElement('span');
+				devBadge.className = 'ServerDevBadge';
+				devBadge.textContent = TranslateAssistant.translate.get('ServerDevBadge');
+				titleWrap.appendChild(devBadge);
+			}
+
+			const pingBadge = document.createElement('div');
+			pingBadge.className = 'ServerPingBadge idle';
+
+			const pingIcon = document.createElement('img');
+			pingIcon.className = 'ServerPingIco';
+			pingIcon.src = 'icons/ping_icon.svg';
+			pingIcon.alt = '';
+
+			const pingText = document.createElement('span');
+			pingText.className = 'ServerPingText';
+			pingText.textContent = '—';
+
+			pingBadge.appendChild(pingIcon);
+			pingBadge.appendChild(pingText);
+
+			header.appendChild(titleWrap);
+			header.appendChild(pingBadge);
+
+			const desc = document.createElement('p');
+			desc.className = 'ServerDesc';
+			desc.textContent = server.text || "";
+
+			card.appendChild(header);
+			card.appendChild(desc);
+
+			card.addEventListener('click', () => this.selectServer(server.address));
+			pingBadge.addEventListener('click', (e) => {
+				e.stopPropagation();
+				this.pingSingleServer(server);
+			});
+
+			this.listEl.appendChild(card);
+
+			const cached = serverManager.getLastPing(server.address);
+			this.applyCardPingState(server.address, cached ? 'done' : 'idle', cached);
+		}
+	},
+
+	async selectServer(address) {
+		const normalized = serverManager._normalizeAddress(address);
+		if (!normalized) return;
+
+		UserSettings.SelectedServer = normalized;
+		await Settings.set("SelectedServer", normalized);
+
+		if (!this.listEl) return;
+		this.listEl.querySelectorAll('.ServerCard').forEach(card => {
+			card.classList.toggle('active', card.dataset.address === normalized);
+		});
+	},
+
+	findCard(address) {
+		if (!this.listEl) return null;
+		return Array.from(this.listEl.querySelectorAll('.ServerCard'))
+			.find(el => el.dataset.address === address) || null;
+	},
+
+	async pingWithFallback(server) {
+		let result = await serverManager.ping(server, { timeout: this.PING_TIMEOUT });
+		if (!result.reachable && !result.timedOut) {
+			result = await serverManager.ping(server, { timeout: this.PING_TIMEOUT, mode: "no-cors" });
+		}
+		return result;
+	},
+
+	applyCardPingState(address, state, pingResult = null) {
+		const card = this.findCard(address);
+		if (!card) return;
+		const badge = card.querySelector('.ServerPingBadge');
+		const textEl = card.querySelector('.ServerPingText');
+		if (!badge || !textEl) return;
+
+		badge.classList.remove('idle', 'checking', 'ok', 'warn', 'slow', 'offline');
+
+		const msLabel = TranslateAssistant.translate.get('ServerPingMs');
+		const clickHint = TranslateAssistant.translate.get('ServerPingClickHint');
+
+		if (state === 'checking') {
+			badge.classList.add('checking');
+			textEl.textContent = TranslateAssistant.translate.get('ServerPingChecking');
+			badge.title = clickHint;
+			return;
+		}
+
+		if (state === 'idle' || !pingResult) {
+			badge.classList.add('idle');
+			textEl.textContent = '—';
+			badge.title = clickHint;
+			return;
+		}
+
+		if (pingResult.ok === true) {
+			const statusClass = pingResult.latency <= 250
+				? 'ok'
+				: (pingResult.latency <= 700 ? 'warn' : 'slow');
+			badge.classList.add(statusClass);
+			textEl.textContent = `${pingResult.latency} ${msLabel}`;
+			const statusPart = pingResult.status > 0 ? ` (HTTP ${pingResult.status})` : '';
+			badge.title = `${pingResult.url} — ${pingResult.latency} ${msLabel}${statusPart}\n${clickHint}`;
+			return;
+		}
+
+		if (pingResult.reachable === true && !pingResult.ok) {
+			badge.classList.add(pingResult.status >= 500 ? 'offline' : 'warn');
+			textEl.textContent = `${pingResult.latency} ${msLabel} (${pingResult.status})`;
+			badge.title = `${pingResult.url} — HTTP ${pingResult.status} (${pingResult.latency} ${msLabel})\n${clickHint}`;
+			return;
+		}
+
+		if (pingResult.timedOut === true) {
+			badge.classList.add('offline');
+			textEl.textContent = TranslateAssistant.translate.get('ServerPingTimeout');
+			badge.title = `${pingResult.url} — ${pingResult.error}\n${clickHint}`;
+			return;
+		}
+
+		badge.classList.add('offline');
+		textEl.textContent = TranslateAssistant.translate.get('ServerPingOffline');
+		badge.title = `${pingResult.url} — ${pingResult.error || 'Offline'}\n${clickHint}`;
+	},
+
+	async pingSingleServer(server) {
+		this.applyCardPingState(server.address, 'checking');
+		const result = await this.pingWithFallback(server);
+		this.applyCardPingState(server.address, 'done', result);
+	},
+
+	async pingAllServers(force = false) {
+		if (this.isPingingAll && !force) return;
+		if (!this.initialized || !this.refreshBtn) return;
+
+		const runId = ++this.pingRunId;
+		this.isPingingAll = true;
+		this.refreshBtn.disabled = true;
+
+		const servers = this.getVisibleServers();
+		for (const server of servers) {
+			this.applyCardPingState(server.address, 'checking');
+		}
+
+		try {
+			await Promise.all(
+				servers.map(async (server) => {
+					const result = await this.pingWithFallback(server);
+					if (this.pingRunId === runId) {
+						this.applyCardPingState(server.address, 'done', result);
+					}
+				})
+			);
+		} finally {
+			if (this.pingRunId === runId) {
+				this.lastFullPingAt = Date.now();
+				this.isPingingAll = false;
+				this.refreshBtn.disabled = false;
+			}
+		}
+	}
+};
 

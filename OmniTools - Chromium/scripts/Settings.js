@@ -53,11 +53,30 @@ BrowserContext.runtime.onMessage.addListener((message, sender, sendResponse) => 
 });
 
 
+let _resolveServerURLReady;
+const ServerURLReady = new Promise(resolve => {
+	_resolveServerURLReady = resolve;
+});
+
+function applySelectedServer(selectedServer) {
+	if (typeof ServerURL === "undefined") return;
+	const normalized = typeof normalizeServerURL === "function"
+		? normalizeServerURL(selectedServer)
+		: (typeof selectedServer === "string" ? selectedServer.trim().replace(/\/+$/, "") : "");
+	ServerURL = normalized || (typeof DEFAULT_SERVER_URL !== "undefined" ? DEFAULT_SERVER_URL : "https://journalui.ru");
+}
+
 let darkThemeStyle = null;
 let SettingsCssContent = null;
 let lastWarnHwPreviewToastId = null;
 async function UpdateSettings() {
-	let newSettings = await Settings.getAll();
+	let newSettings;
+	try {
+		newSettings = await Settings.getAll();
+		applySelectedServer(newSettings.SelectedServer);
+	} finally {
+		_resolveServerURLReady(ServerURL);
+	}
 	if (!SettingsCssContent) {
 		SettingsCssContent = document.createElement('style');
 		document.body.after(SettingsCssContent);

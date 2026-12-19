@@ -816,9 +816,7 @@ div.SettingSection.changeLog > div > span {
     border-radius: 10px;
 }
 
-
-div.leftPane div.bottomOne > div.OtherTab,
-div.leftPane > div > div.ServerChoose
+div.leftPane div.bottomOne > div.OtherTab
  {
 	display: none !important;
 }
@@ -931,7 +929,8 @@ div.CacheControl div.MemoryUsageControl {
 }
 
 
-div.flex.github {
+div.flex.github,
+div.ServerIsOpenSource span.OpenGitHub {
     background: #000;
     border-radius: 4px;
     height: 40px;
@@ -940,6 +939,26 @@ div.flex.github {
     justify-content: center;
 	margin-top: 4px;
 	cursor: pointer;
+}
+
+
+div.ServerIsOpenSource {
+	margin-top: -4px;
+	padding-bottom: 6px;
+	border-bottom: solid 1px #8080805c;
+	
+
+	span.OpenGitHub:before {
+		content: "";
+		width: 30px;
+		aspect-ratio: 1/1;
+		background-image: url('../icons/github.svg');
+		background-repeat: no-repeat;
+		background-position: center;
+		background-size: contain;
+		scale: 0.8;
+		margin-right: 8px;
+	}
 }
 
 span.AboutThisProject {
@@ -1370,4 +1389,193 @@ div.ServerStatuses div.PingStatus[bottomOne] {
 		backdrop-filter: contrast(0.9) blur(4px);
 	}
 }
+
+div.SettingSection.ServerChoose {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 10px;
+}
+
+.ServerChooseHeader {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 10px;
+	border-bottom: solid 1px #8080805c;
+	padding-bottom: 8px;
+}
+
+.ServerChooseTitles {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.ServerChooseTitles h3 {
+	font-size: 130%;
+	font-weight: 700;
+	margin: 0;
+}
+
+.ServerChooseDesc {
+	font-size: small;
+	opacity: 0.68;
+	margin: 0;
+	line-height: 1.35;
+}
+
+button.ServerPingRefresh {
+	border: none;
+	background: #3d3d3d;
+	color: white;
+	border-radius: 8px;
+	padding: 7px 12px;
+	font-size: 80%;
+	white-space: nowrap;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+button.ServerPingRefresh:hover {
+	background: #5e5e5e;
+}
+
+button.ServerPingRefresh[disabled] {
+	animation: contrastAnim 2s infinite;
+	cursor: progress;
+	opacity: 0.75;
+}
+
+.ServerList {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.ServerCard {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: #252526;
+	border: solid 1px #3b3c3d;
+	outline: solid 2px transparent;
+	cursor: pointer;
+}
+
+.ServerCard:hover {
+	background: #2d2d30;
+	border-color: #6f7172;
+}
+
+.ServerCard.active {
+	background: #212c22;
+	border-color: #4caf50;
+	outline: solid 2px #4caf50;
+}
+
+.ServerCardHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.ServerCardTitleWrap {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.ServerAddress {
+	font-size: 95%;
+	font-weight: 700;
+	word-break: break-all;
+}
+
+.ServerDevBadge {
+	font-size: 65%;
+	font-weight: 800;
+	padding: 2px 6px;
+	border-radius: 6px;
+	background: #795131;
+	color: #fff3e0;
+	flex-shrink: 0;
+}
+
+.ServerDesc {
+	margin: 0;
+	font-size: small;
+	opacity: 0.72;
+	line-height: 1.3;
+}
+
+.ServerPingBadge {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 8px;
+	border-radius: 10px;
+	background: #1b1b1c;
+	font-size: 75%;
+	font-weight: 600;
+	white-space: nowrap;
+	flex-shrink: 0;
+	cursor: pointer;
+}
+
+.ServerPingBadge:hover {
+	background: #353537;
+}
+
+.ServerPingIco {
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+}
+
+.ServerPingBadge.idle .ServerPingIco {
+	filter: grayscale(1) brightness(0.9);
+}
+
+.ServerPingBadge.checking .ServerPingIco {
+	filter: grayscale(0.6) brightness(1.1);
+	animation: pingAnim 1s infinite;
+}
+
+.ServerPingBadge.ok .ServerPingIco {
+	filter: none;
+}
+
+.ServerPingBadge.ok .ServerPingText {
+	color: #5fd68f;
+}
+
+.ServerPingBadge.warn .ServerPingIco {
+	filter: hue-rotate(265deg);
+}
+
+.ServerPingBadge.warn .ServerPingText {
+	color: #f0c05a;
+}
+
+.ServerPingBadge.slow .ServerPingIco {
+	filter: contrast(2) hue-rotate(265deg);
+}
+
+.ServerPingBadge.slow .ServerPingText {
+	color: #f0955a;
+}
+
+.ServerPingBadge.offline .ServerPingIco {
+	filter: contrast(2) hue-rotate(225deg);
+}
+
+.ServerPingBadge.offline .ServerPingText {
+	color: #f06a6a;
+}
+
 

@@ -1,4 +1,4 @@
-﻿const DICT = {
+const DICT = {
 	'en': {
 		'Omni': "Omni",
 		'GlobalServerState': "All Servers",
@@ -28,6 +28,7 @@
 		'LoyalAI': 'Increased loyalty',
 		'LoyalAI.Desc': 'Ask the AI to be gentle and respond in a more relaxed manner. This applies to both feedback and auto‑checking of homework.',
 		'HWPage.Section': 'HW Section',
+		'OpenServerSideGitHub': "Server code will be published soon",
 		
 		'CacheControl': 'Cache control',
 		'MemoryControl': 'Cache',
@@ -67,7 +68,17 @@
 		'NowInFireFox': 'Now in Firefox',
 		'AboutThisProject_P1': `This project was created NOT by a teacher, but by a student using a teacher’s account. I cannot provide full code testing under conditions where someone else is working on it.`,
 		'AboutThisProject_P2': `If you notice that something isn’t working in the extension, you can message me on Telegram, but in some cases, I’ll need your login credentials to fix the error. Alternatively, if you have Web development skills, Pull Requests in the GitHub repository are welcome :)`,
-		'ContactDev': 'Contact the developer'
+		'ContactDev': 'Contact the developer',
+
+		'ChooseTheServerConnection': 'Connection server',
+		'ChooseTheServerConnection.Desc': 'Select a server for extension features. Availability and ping are checked automatically.',
+		'ServerPingRefresh': 'Check ping',
+		'ServerPingChecking': 'Checking...',
+		'ServerPingOffline': 'Unavailable',
+		'ServerPingTimeout': 'Timeout',
+		'ServerPingMs': 'ms',
+		'ServerDevBadge': 'DEV',
+		'ServerPingClickHint': 'Click to re-check ping'
 	},
 	
 	
@@ -106,6 +117,7 @@
 		'LoyalAI': 'Повышенная лояльность',
 		'LoyalAI.Desc': 'Просить ИИ быть мягким и отвечать в более легкой форме. Применяется и к отзывам и к автопроверке дз',
 		'HWPage.Section': 'Раздел ДЗ',
+		'OpenServerSideGitHub': "Серверный код будет доступен скоро",
 		
 		'CacheControl': 'Контроль кэша',
 		'MemoryControl': 'Кэш',
@@ -145,7 +157,17 @@
 		'NowInFireFox': 'OmniTools в FireFox',
 		'AboutThisProject_P1': `Этот проект был создан НЕ преподавателем, а учеником с помощью учительского аккаунта. Я не могу обеспечивать полноценное тестирование кода в условиях работы от чужого лица.`,
 		'AboutThisProject_P2': `Если вы видите что в расширении что-то не работает вы можете написать мне в Telegram, но в нек-ых случаях для исправления ошибки мне потребуются авторизационные данные. Либо, если вы обладаете навыками Web разработки, приветствуются Pull Request в GitHub репозиторий :)`,
-		'ContactDev': 'Написать разработчику'
+		'ContactDev': 'Написать разработчику',
+
+		'ChooseTheServerConnection': 'Сервер подключения',
+		'ChooseTheServerConnection.Desc': 'Выберите сервер для работы функций расширения. Доступность и пинг проверяются автоматически.',
+		'ServerPingRefresh': 'Проверить',
+		'ServerPingChecking': 'Проверка...',
+		'ServerPingOffline': 'Недоступен',
+		'ServerPingTimeout': 'Таймаут',
+		'ServerPingMs': 'мс',
+		'ServerDevBadge': 'DEV',
+		'ServerPingClickHint': 'Нажмите, чтобы проверить пинг ещё раз'
 	},
 	"ru-RU": "ru"
 }

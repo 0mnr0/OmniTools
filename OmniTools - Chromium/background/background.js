@@ -95,7 +95,8 @@ const DefaultValues = {
 	HotKey_IFrameBridge: true,
 	LoadingIndicatorFix: true,
 	AiLearning: true,
-	PreviewContrastFix: true
+	PreviewContrastFix: true,
+	SelectedServer: "https://journalui.ru"
 };
 
 
@@ -144,7 +145,7 @@ BrowserContext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 	
     if (msg.type === 'OPEN_POPUP') {
 		const actionApi = BrowserContext.action ?? BrowserContext.browserAction;
-		if (actionApi?.openPopup) {
+		if (actionApi?.openPopup && !msg.asNewTab) {
 			actionApi.openPopup().catch(() => {
 				BrowserContext.tabs.create({
 					url: BrowserContext.runtime.getURL('popup/settings.html')

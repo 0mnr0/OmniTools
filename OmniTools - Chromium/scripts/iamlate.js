@@ -73,8 +73,9 @@ function RunPresentsCode() {
 	}
 }
 
-function LoadMissedTable(groupId, presentsRes) {
-	fetcher(ServerURL+`/api/late/get`, 'POST', {
+async function LoadMissedTable(groupId, presentsRes) {
+	const serverUrl = await EnsureServerURL();
+	fetcher(serverUrl + `/api/late/get`, 'POST', {
 		cityId: lastCityId, // cityId
 		groupId: groupId   // groupId
 	}).then(res => {

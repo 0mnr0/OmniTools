@@ -64,7 +64,7 @@ function clearTextWithWidth(target) {
 	target.style.width = '';
 }
 
-function GenerateAiCallback(fromButton, AIGenText) {
+async function GenerateAiCallback(fromButton, AIGenText) {
 	fromButton.disabled = true;
 	fromButton.classList.add("workingOnIt");
 	setTextWithAnim(AIGenText, "Работаем...");
@@ -139,7 +139,8 @@ function GenerateAiCallback(fromButton, AIGenText) {
 		}, 3000)
 	}
 	
-	fetcher(ServerURL+"/teacherTools/ai.generateText", "POST", { prompt: Prompt }).then((res) => {
+	const serverUrl = await EnsureServerURL();
+	fetcher(serverUrl + "/teacherTools/ai.generateText", "POST", { prompt: Prompt }).then((res) => {
 		if (res.ok) {
 			placementArea.value = res.data.text;
 			placementArea.dispatchEvent(new Event('input', { bubbles: true }));

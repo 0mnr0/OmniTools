@@ -350,9 +350,10 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 
 				let fetchRes;
 				try {
+					const serverUrl = await EnsureServerURL();
 					const fetchSuffix = studentView ? "" : "?useCache=no";
 					fetchRes = await withTimeout(
-						Parse(`${ServerURL}/teacherTools/v2/hwPreviewTool${fetchSuffix}`, "POST", { url: URLContent }),
+						Parse(`${serverUrl}/teacherTools/v2/hwPreviewTool${fetchSuffix}`, "POST", { url: URLContent }),
 						15000,
 						'hwPreviewTool'
 					);

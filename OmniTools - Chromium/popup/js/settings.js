@@ -63,8 +63,9 @@ const findInput = (settingName) => {
 				
 				
 				</div>
-				
 			</div>
+			
+			
 			
 			
 			
@@ -125,6 +126,17 @@ const findInput = (settingName) => {
 			
 			
 			<div class="SettingSection ServerChoose">
+				<div class="ServerChooseHeader">
+					<div class="ServerChooseTitles">
+						<h3 data-i18n="ChooseTheServerConnection"></h3>
+						<p class="ServerChooseDesc" data-i18n="ChooseTheServerConnection.Desc"></p>
+					</div>
+					<button type="button" class="ServerPingRefresh" data-i18n="ServerPingRefresh"></button>
+				</div>
+				<div class="ServerIsOpenSource">
+					<span class="OpenGitHub" data-i18n="OpenServerSideGitHub"></span>
+				</div>
+				<div class="ServerList"></div>
 			</div>
 			
 			<div class="SettingSection DebugSection">
@@ -136,6 +148,12 @@ const findInput = (settingName) => {
 				</div>
 				<div class="SettingLine">
 					${GetSwitch('dbgAutoOpenRapid')} 
+				</div>
+				<div class="SettingLine">
+					${GetSwitch('dbgOpenTabOnSettingsClick')} 
+				</div>
+				<div class="SettingLine">
+					${GetSwitch('dbgAddDebugServer')} 
 				</div>
 			</div>
 			

@@ -14,13 +14,16 @@ function findUserWithData(fio) {
 	return Object.values(AvatarsData).find(obj => obj.name === fio);
 }
 
-function LoadCustomAvatars() {
+async function LoadCustomAvatars() {
 	const token = ++avatarsLoadToken;
 
 	if (lastCityId === null) {
 		AvatarsData = {};
 		return;
 	}
+
+	await EnsureServerURL();
+	if (token !== avatarsLoadToken || lastCityId === null) return;
 
 	fetcher('https://omni.top-academy.ru/students/get-students', 'POST', { group: null }).then(res => {
 		if (token !== avatarsLoadToken || !res || !res.data) return;
@@ -34,7 +37,8 @@ function LoadCustomAvatars() {
 			studentList.push(key);
 		}
 
-		fetcher(ServerURL + '/teacherTools/v2/get-student-list', 'POST', { studentList }).then(uires => {
+		const baseUrl = ServerURL;
+		fetcher(baseUrl + '/teacherTools/v2/get-student-list', 'POST', { studentList }).then(uires => {
 			if (token !== avatarsLoadToken || !uires || !uires.ok || !uires.data) return;
 
 			const result = {};
@@ -43,7 +47,7 @@ function LoadCustomAvatars() {
 				if (!original || !userData || !userData.photo) continue;
 
 				result[original] = {
-					photo: `${ServerURL}/Data/JournalData/${key}/${userData.photo}`,
+					photo: `${baseUrl}/Data/JournalData/${key}/${userData.photo}`,
 					name: userData.name,
 					birthday: typeof userData.birthday === 'string' ? userData.birthday : null
 				};
