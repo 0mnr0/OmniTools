@@ -21,6 +21,7 @@ const findInput = (settingName) => {
 				<div class="TypeRoulette" rouletteid=1>
 					<option type=functions data-i18n="roulette.type.functions" rouletteid=1></option> 
 					<option type=theme data-i18n="roulette.type.theme" rouletteid=1></option> 
+					<option type=other data-i18n="roulette.type.other" rouletteid=1></option> 
 				</div>
 						
 				
@@ -47,6 +48,20 @@ const findInput = (settingName) => {
 						${GetSwitch('LoadingIndicatorFix')} 
 						<p data-i18n="LoadingIndicatorFix.Desc"></p>
 					</div>
+				</div>			
+				
+				<div type=other class="TypeSelector" rouletteid=1>
+					<div class="SettingLine">
+						${GetSwitch('LoyalAI')} 
+						<p data-i18n="LoyalAI.Desc"></p>
+					</div>
+					
+					<div class="SettingLine">
+						<h2 data-i18n="AiLearning">
+						<p data-i18n="AiLearning.Desc"></p>
+					</div>
+				
+				
 				</div>
 				
 			</div>
@@ -58,7 +73,7 @@ const findInput = (settingName) => {
 			
 			
 			<div class="SettingSection HWPage">
-				<div class="TypeRoulette" rouletteid=2>
+				<div class="TypeRoulette" rouletteid=2 c=2>
 					<option type=functions data-i18n="roulette.type.functions" rouletteid=2></option> 
 					<option type=theme data-i18n="roulette.type.theme" rouletteid=2></option> 
 					<option type=hotkeys data-i18n="roulette.type.hotkeys" rouletteid=2></option> 
@@ -170,19 +185,6 @@ const findInput = (settingName) => {
 			</div>
 			
 			
-			
-			<div class="SettingSection AiSettingDiv">
-				<div class="SettingLine">
-					${GetSwitch('LoyalAI')} 
-					<p data-i18n="LoyalAI.Desc"></p>
-				</div>
-				
-				<div class="SettingLine">
-					<h2 data-i18n="AiLearning">
-					<p data-i18n="AiLearning.Desc"></p>
-				</div>
-				
-			</div>
 			
 			<div class="SettingSection AuthorsTab">
 				<h2 class="AuthorsTab" data-i18n="AboutProject"></h2> 

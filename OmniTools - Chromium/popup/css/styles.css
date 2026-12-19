@@ -263,6 +263,16 @@ div.TypeRoulette {
     z-index: 3;
 }
 
+div.TypeRoulette[c="2"] {
+	
+	option {
+		background: #29343f;
+	}
+	option.active {
+		background: #4071a3;
+	}
+}
+
 
 div.TypeRoulette option {
     background: #3f3329;
@@ -806,7 +816,7 @@ div.SettingSection.changeLog > div > span {
     border-radius: 10px;
 }
 
-div.TypeRoulette option[type="other"],
+
 div.leftPane div.bottomOne > div.OtherTab,
 div.leftPane > div > div.ServerChoose
  {
