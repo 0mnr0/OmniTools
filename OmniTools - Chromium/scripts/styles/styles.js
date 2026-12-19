@@ -605,13 +605,21 @@ body div.CustomHWDiv div.content div.hwBlock div.info div.SetMark > div.list spa
 	border: solid 0px transparent;
 	outline: solid 1px #808080 !important;
 	background: conic-gradient(from 0deg, #22aa9094 var(--percentage), transparent var(--percentage));
-	animation: RoundRadialGradient .85s linear;
+	animation: RoundRadialGradient 1s linear forwards;
+	animation-delay: 0s !important;
+}
+
+body div.CustomHWDiv div.content div.hwBlock div.info div.SetMark > div.list span.active.AutoSendingRequest {
+	background: conic-gradient(from 0deg, transparent var(--percentage), #22aa90 var(--percentage));
+	color: inherit;
+	transition: all .25s, background-color 0s;
 }
 
 body div.CustomHWDiv div.content div.hwBlock.noBadges div.info div.BadgeList {display: none}
 
 body.ShiftW div.CustomHWDiv div.content div.hwBlock:not(.DenialActive) div.info div.SetMark > div.list span.AutoSendingRequest {
-	animation: ShakingRoundRadialGradient .85s linear;
+	animation: RoundRadialGradient 1s linear forwards, MarkShaking .45s infinite;
+	animation-delay: 0s !important;
 }
 
 @property --percentage {
@@ -625,23 +633,6 @@ body.ShiftW div.CustomHWDiv div.content div.hwBlock:not(.DenialActive) div.info 
 		--percentage: 0%;
 	}
 	to {
-		--percentage: 100%;
-	}
-}
-
-@keyframes ShakingRoundRadialGradient {
-	0% {
-		transform: translateY(0px);
-		--percentage: 0%;
-	}
-	
-	50% {
-		transform: translateY(3px);
-		--percentage: 50%;
-	}
-	
-	100% {
-		transform: translateY(0px);
 		--percentage: 100%;
 	}
 }
