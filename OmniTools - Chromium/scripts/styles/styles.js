@@ -898,6 +898,7 @@ div.CustomHWDiv.tellMeAboutThis {
 		opacity: 1;
 		color: black;
 		background: var(--accent-2);
+		overflow: auto;
 		z-index: 160;
 		margin: 5px;
 		top: 0px;
