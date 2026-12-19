@@ -174,9 +174,8 @@ const findInput = (settingName) => {
 				</div>
 				
 				<div class="SettingLine">
-					${GetSwitch('AiLearning')} 
+					<h2 data-i18n="AiLearning">
 					<p data-i18n="AiLearning.Desc"></p>
-					<p style="font-weight: 800" data-i18n="AiLearning.Desc2"></h>
 				</div>
 				
 			</div>
