@@ -151,10 +151,18 @@ class AnchorDropdownController {
       });
     }
 
-    // при скролле/ресайзе пересчитываем позицию
-    const reposition = () => { if (this._open) this._position(); };
-    this._on(window, "resize", reposition);
-    this._on(window, "scroll", reposition, true);
+    // при скролле/ресайзе пересчитываем позицию (игнорируем скролл самого списка)
+    const onResize = () => { if (this._open) this._position(); };
+    const onScroll = (e) => {
+      if (!this._open) return;
+      const target = e.target;
+      if (target === this.list || (target instanceof Node && this.list.contains(target))) return;
+      if (target === window || target === document || (target instanceof Node && target.contains(this.anchor))) {
+        this._position();
+      }
+    };
+    this._on(window, "resize", onResize);
+    this._on(window, "scroll", onScroll, true);
   }
 
   // ---------- filtering (только для input) ----------
@@ -373,18 +381,16 @@ class AnchorDropdownController {
 
   _position() {
     const list = this.list;
+    const anchorRect = this.anchor.getBoundingClientRect();
 
     list.classList.remove("up", "down");
     list.style.left = "0px";
     list.style.top = "0px";
     list.style.right = "auto";
     list.style.bottom = "auto";
-    list.style.minWidth = "";
-
-    const anchorRect = this.anchor.getBoundingClientRect();
     list.style.minWidth = anchorRect.width + "px";
 
-    // размеры измеряем уже после сброса и выставления minWidth
+    // размеры измеряем уже после сброса позиции и выставления minWidth
     const rect = list.getBoundingClientRect();
 
     // где на самом деле находится (0,0) для этого fixed-списка: у окна это 0,0,

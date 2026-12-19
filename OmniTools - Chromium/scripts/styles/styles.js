@@ -1076,7 +1076,6 @@ div.CustomHWDiv .topLine.filters .dropdown-wrap {
 
 div.CustomHWDiv .topLine.filters .dropdown-list {
     left: 0;
-    min-width: 100%;
     width: max-content;
     max-width: 320px;
     max-height: 260px;
