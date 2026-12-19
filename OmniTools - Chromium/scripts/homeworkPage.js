@@ -577,6 +577,7 @@ function NothingToCheck(Win) {
 	Win.find("div.content").innerHTML = `
 		<span class="nothingToShow"> Работ нет, нечего показывать </span>
 	`
+	lastData.M3?.setUnreachable(true);
 	const showMore = Win.find('div.showMore');
 	if (showMore) showMore.style.display = 'none';
 }
