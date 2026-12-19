@@ -49,6 +49,9 @@ const Settings = {
 
 
 async function eraseIndexedDB(dbName) {
+  if (dbName === "HWCacheDB" && typeof DBStore !== "undefined" && typeof DBStore.clear === "function") {
+    return DBStore.clear();
+  }
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(dbName);
 
