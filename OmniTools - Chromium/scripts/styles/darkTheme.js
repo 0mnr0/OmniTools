@@ -185,7 +185,7 @@ const darkThemeCssContent = `
 		{color: var(--accent-text)}
 	
 	div.CustomHWDiv div.content div.hwBlock div.denialDivide > img {
-		filter: invert(1);
+		filter: brightness(0.5);
 	}
 	
 	
