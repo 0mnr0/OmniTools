@@ -185,6 +185,10 @@ function BindHomeworkDropdownFilter(controller, filterType) {
 }
 
 function ResetCustomHomeworkWindow() {
+	if (typeof window.RapidMarkRunner?.cancelAndClose === "function") {
+		window.RapidMarkRunner.cancelAndClose();
+	}
+
 	PreviewFrames = [];
 
 	ResetHomeworkFilters();
@@ -377,12 +381,15 @@ function OpenCustomHomeworkWindow() {
 			Win.classList.remove("fullscreen");
 			document.head.parentElement.classList.remove("no-scrollbar");
 			fullscreenBtn.src = getIcon("/icons/fullscreen.svg");
+			return fullscreenBtn.src;
 		} else {
 			Win.classList.add("fullscreen");
 			document.head.parentElement.classList.add("no-scrollbar");
 			fullscreenBtn.src = getIcon("/icons/fullscreen_close.svg");
+			return fullscreenBtn.src; 
 		}
 	}
+	lastData.fullscreenBtn = fullscreenBtn;
 	
 	let helpMeButton = Win.find('div.topPanel div img#helpMe')
 	helpMeButton.onclick = () => {
@@ -395,6 +402,9 @@ function OpenCustomHomeworkWindow() {
 	let rapidMark = Win.find('div.topPanel div img#function')
 	rapidMark.onclick = () => {
 		OpenRapidMark(Win);
+	}
+	if (CurrentSettings.dbgAutoOpenRapid) {
+		rapidMark.click();
 	}
 	
 	let helpMeReturnButton = Win.find('div.WindowHelper button.HelperGoBack')
@@ -662,6 +672,9 @@ async function LoadHomeworkList(list) {
 	const ordered = HWSort === "oldest" ? [...list].reverse() : list;
 	HWEntries = ordered.map(hw => ({ hw, card: null }));
 	UpdateHomeworkFilterOptions(ordered);
+	if (typeof window.RefreshRapidMarkPreview === "function") {
+		window.RefreshRapidMarkPreview();
+	}
 	
 	
 	await RefreshHomeworkView();
@@ -1364,6 +1377,57 @@ async function RemoveCard(Card) {
 		Card.remove();
 		await RefreshHomeworkView();
 	}, 1000);
+}
+
+async function RemoveHomeworkEntryAfterRapidSend(entry) {
+	if (!entry) return;
+
+	try {
+		if (entry.hw?.file_teach) {
+			await DBStore.deleteHWID("HWC", entry.hw.file_teach);
+		}
+		if (entry.hw?.download_url_stud) {
+			await DBStore.deleteHWID("HWC", entry.hw.download_url_stud);
+		}
+	} catch (err) {
+		console.warn("Failed to delete cached preview after rapid send:", err);
+	}
+
+	HWEntries = HWEntries.filter(e => e !== entry);
+
+	const list = ActiveReview.data?.[ActiveReview.type];
+	if (Array.isArray(list)) {
+		const idx = list.indexOf(entry.hw);
+		if (idx !== -1) list.splice(idx, 1);
+	}
+
+	if (entry.card?.block) {
+		if (lastData.scrollTargetCard === entry.card.block) {
+			lastData.scrollTargetCard = null;
+		}
+		entry.card.block.removeAttribute('havemark');
+		entry.card.block.remove();
+		entry.card = null;
+	}
+
+	if (lastData.SendAllMarked && lastData.Win) {
+		UpdateSendAllMarkedButton();
+	}
+}
+
+async function SyncHomeworkViewAfterRapidBatch() {
+	if (!lastData.Win) return;
+
+	const list = ActiveReview.data?.[ActiveReview.type];
+	if (Array.isArray(list)) {
+		UpdateHomeworkFilterOptions(HWSort === "oldest" ? [...list].reverse() : list);
+	}
+
+	await RefreshReviewCounters();
+
+	if (lastData.Win && ActiveReview.data && !ReviewIsEmpty(ActiveReview.data)) {
+		await RefreshHomeworkView();
+	}
 }
 
 async function RefreshReviewCounters() {

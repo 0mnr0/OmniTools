@@ -30,6 +30,7 @@
 			"scripts/libs/GlobalDatabase.js",
 			"scripts/libs/DropdownController.js",
 			"scripts/libs/AnchoredDropdown.js",
+			"scripts/libs/rapidRules.js",
 			"scripts/libs/hashLib.js",
 			
 			"scripts/styles/darkTheme.js",
@@ -40,6 +41,7 @@
 			
 			"scripts/parsers.js",
 			"scripts/codeBunch.js",
+			"scripts/rapidMarkRunner.js",
 			"scripts/rapidMark.js",
 			"scripts/hookLeftBar.js",
 			"scripts/HomeworkPreview.js",
@@ -76,6 +78,8 @@
 			"icons/attach_file.svg",
 			"icons/fullscreen_close.svg",
 			"icons/close.svg",
+			"icons/pause.svg",
+			"icons/play.svg",
 			"icons/birthday.png",
 			"scripts/fetcher/fetcher.js"
 		],

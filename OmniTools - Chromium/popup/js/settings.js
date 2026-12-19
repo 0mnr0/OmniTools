@@ -111,6 +111,9 @@ const findInput = (settingName) => {
 				<div class="SettingLine">
 					${GetSwitch('dbgAutoOpenCustomHW')} 
 				</div>
+				<div class="SettingLine">
+					${GetSwitch('dbgAutoOpenRapid')} 
+				</div>
 			</div>
 			
 			

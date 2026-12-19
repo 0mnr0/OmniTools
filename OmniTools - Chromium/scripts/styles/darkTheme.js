@@ -461,7 +461,415 @@ const darkThemeCssContent = `
 		color: var(--accent-text);
 		opacity: 0.6;
 	}
-	
+
+	div.CustomHWDiv div.RapidWindow {
+		color: var(--accent-text);
+	}
+
+	div.CustomHWDiv div.RapidWindow #rapidCloseWin {
+		filter: none !important;
+	}
+
+	body div.CustomHWDiv div.RapidWindow div.RapidFooter {
+		background: rgba(24, 24, 24, 0.92);
+		border-color: rgba(255, 255, 255, 0.08);
+	}
+	body div.CustomHWDiv div.RapidWindow div.RapidFooterActions {
+		border-left-color: rgba(255, 255, 255, 0.08);
+	}
+	body div.CustomHWDiv div.RapidWindow div.RapidColumn {
+		background: rgba(37, 37, 37, 0.1);
+		border-color: rgba(255, 255, 255, 0.1);
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidLimitBadge {
+		background: rgba(34, 170, 144, 0.22);
+		color: #6ee7ce;
+	}
+
+	body div.CustomHWDiv div.RapidWindow div.RapidRuleCard {
+		background: var(--accent-1);
+		border-color: rgba(255, 255, 255, 0.12);
+		color: var(--accent-text);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidCombinatorToggle {
+		background: rgba(34, 170, 144, 0.18);
+		border-color: rgba(84, 177, 141, 0.5);
+		color: #7ee3c3;
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidCombinatorToggle:hover {
+		background: rgba(34, 170, 144, 0.28);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidCombinatorToggle.is-or {
+		background: rgba(210, 153, 34, 0.22);
+		border-color: rgba(243, 200, 106, 0.55);
+		color: #f3c86a;
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidCombinatorToggle.is-or:hover {
+		background: rgba(210, 153, 34, 0.32);
+	}
+
+	body div.CustomHWDiv div.RapidWindow div.RapidSubConditions {
+		border-left-color: rgba(84, 177, 141, 0.4);
+	}
+
+	body div.CustomHWDiv div.RapidWindow div.RapidSubRuleCard {
+		background: rgba(37, 37, 37, 0.72);
+		border-color: rgba(255, 255, 255, 0.1);
+		color: var(--accent-text);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidAddSubRuleBtn {
+		background: rgba(34, 170, 144, 0.12);
+		border-color: rgba(84, 177, 141, 0.5);
+		color: #7ee3c3;
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidAddSubRuleBtn:hover:not(:disabled) {
+		background: rgba(34, 170, 144, 0.24);
+	}
+
+	body div.CustomHWDiv div.RapidWindow .RapidParamInput,
+	body div.CustomHWDiv div.RapidWindow .RapidParamSelect {
+		background: var(--accent-input-bg);
+		border-color: rgba(255, 255, 255, 0.18);
+		color: var(--accent-text);
+	}
+
+	body div.CustomHWDiv div.RapidWindow div.RapidDateListField {
+		background: var(--accent-input-bg);
+		border-color: rgba(255, 255, 255, 0.18);
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidDateChip {
+		background: rgba(34, 170, 144, 0.2);
+		border-color: rgba(84, 177, 141, 0.45);
+		color: #7ee3c3;
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidDateChipRemove:hover {
+		background: rgba(255, 128, 128, 0.2);
+		color: var(--accent-red);
+	}
+
+	body div.CustomHWDiv div.RapidWindow input.RapidDateListInput {
+		color: var(--accent-text);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidDateAddBtn {
+		background: rgba(34, 170, 144, 0.18);
+		border-color: rgba(84, 177, 141, 0.5);
+		color: #7ee3c3;
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidDateAddBtn:hover {
+		background: rgba(34, 170, 144, 0.3);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidNegateToggle {
+		background: rgba(34, 170, 144, 0.18);
+		border-color: rgba(84, 177, 141, 0.5);
+		color: #7ee3c3;
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidNegateToggle:hover {
+		background: rgba(34, 170, 144, 0.28);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidNegateToggle.is-negated {
+		background: rgba(255, 128, 128, 0.18);
+		border-color: rgba(255, 128, 128, 0.5);
+		color: var(--accent-red);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidNegateToggle.is-negated:hover {
+		background: rgba(255, 128, 128, 0.28);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidRemoveRuleBtn {
+		color: rgba(255, 245, 236, 0.65);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidRemoveRuleBtn:hover {
+		background: rgba(255, 128, 128, 0.18);
+		color: var(--accent-red);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidAddRuleBtn {
+		background: rgba(34, 170, 144, 0.15);
+		border-color: rgb(84 177 141);
+		color: #7ee3c3;
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidAddRuleBtn:hover:not(:disabled) {
+		background: rgba(34, 170, 144, 0.26);
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidPreviewChip.is-selection,
+	body div.CustomHWDiv div.RapidWindow span.RapidPreviewChip.is-condition {
+		background: rgba(255, 255, 255, 0.06);
+		border-color: rgba(255, 255, 255, 0.1);
+		color: var(--accent-text);
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidPreviewChip.is-condition.is-negated {
+		background: rgba(255, 128, 128, 0.12);
+		border-color: rgba(255, 128, 128, 0.3);
+		color: #ff9b9b;
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidPreviewJoiner.is-or {
+		color: #f3c86a;
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidPreviewGroup {
+		background: rgba(255, 255, 255, 0.03);
+		border-color: rgba(255, 255, 255, 0.1);
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidPreviewChip.is-mark {
+		background: rgba(34, 170, 144, 0.18);
+		border-color: rgba(84, 177, 141, 0.35);
+		color: #6ee7ce;
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidPreviewChip.is-placeholder {
+		background: transparent;
+		border-color: rgba(255, 255, 255, 0.18);
+		color: rgba(255, 245, 236, 0.5);
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidValidationBadge.is-valid {
+		background: transparent;
+		color: #6ee7ce;
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidValidationBadge.is-valid::before {
+		background: #22aa90;
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidValidationBadge.is-incomplete {
+		background: transparent;
+		color: rgba(255, 245, 236, 0.6);
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidValidationBadge.is-incomplete::before {
+		background: rgba(255, 245, 236, 0.4);
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidValidationBadge.is-error {
+		background: transparent;
+		color: var(--accent-red);
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidValidationBadge.is-error::before {
+		background: #ff6b6b;
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidMatchCountBadge.is-matched {
+		background: transparent;
+		color: rgba(255, 245, 236, 0.72);
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidMatchCountBadge.is-zero {
+		background: transparent;
+		color: #f3c86a;
+	}
+
+	body div.CustomHWDiv div.RapidWindow span.RapidMatchCountBadge.is-pending {
+		background: transparent;
+		color: rgba(255, 245, 236, 0.5);
+	}
+
+	body div.CustomHWDiv div.RapidWindow div.RapidPreviewErrors {
+		color: var(--accent-red);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidResetBtn {
+		background: transparent;
+		border-color: transparent;
+		color: rgba(255, 245, 236, 0.68);
+	}
+
+	body div.CustomHWDiv div.RapidWindow button.RapidResetBtn:hover:not(:disabled) {
+		background: rgba(255, 255, 255, 0.08);
+		color: var(--accent-text);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal {
+		background: var(--accent-2);
+		color: var(--accent-text);
+		border-color: rgba(255, 255, 255, 0.14);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidProgressStatePill.is-running,
+	body div.CustomHWDiv div.RapidProgressModal span.RapidProgressStatePill.is-done {
+		background: rgba(34, 170, 144, 0.22);
+		color: #6ee7ce;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidProgressStatePill.is-paused {
+		background: rgba(210, 153, 34, 0.22);
+		color: #f3c86a;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidProgressStatePill.is-cancelled {
+		background: rgba(255, 128, 128, 0.2);
+		color: var(--accent-red);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.RapidProgressTrack,
+	body div.CustomHWDiv div.RapidProgressModal div.RapidStepTimerTrack {
+		background: rgba(255, 255, 255, 0.1);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidStatPill.is-sent {
+		background: rgba(34, 170, 144, 0.22);
+		color: #6ee7ce;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidStatPill.is-skipped {
+		background: rgba(210, 153, 34, 0.22);
+		color: #f3c86a;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidStatPill.is-error {
+		background: rgba(255, 128, 128, 0.2);
+		color: var(--accent-red);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.RapidProgressWorkCard {
+		background: var(--accent-1);
+		border-color: rgba(255, 255, 255, 0.12);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidWorkStatusBadge.is-matched {
+		background: rgba(34, 170, 144, 0.22);
+		color: #6ee7ce;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidWorkStatusBadge.is-skipped {
+		background: rgba(210, 153, 34, 0.22);
+		color: #f3c86a;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidWorkStatusBadge.is-error {
+		background: rgba(255, 128, 128, 0.2);
+		color: var(--accent-red);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidWorkTrustedBadge {
+		background: rgba(115, 191, 106, 0.22);
+		color: #a6e3a1;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal button.RapidWorkSkipBtn {
+		background: rgb(199 199 199 / 18%);
+		border-color: rgb(241 241 241 / 38%);
+		color: #e7e7e7;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal button.RapidWorkSkipBtn:hover:not(:disabled) {
+		background: rgb(255 255 255 / 20%);
+		border-color: rgb(255 255 255 / 60%);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidWorkFieldItem {
+		background: rgba(0, 0, 0, 0.38);
+		border-color: rgba(255, 255, 255, 0.09);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.RapidWorkMeta {
+		color: rgba(255, 245, 236, 0.9);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.RapidWorkDates {
+		color: rgba(255, 245, 236, 0.74);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal button.RapidWorkFileBtn {
+		background: rgba(255, 255, 255, 0.06);
+		border-color: rgba(255, 255, 255, 0.14);
+		color: var(--accent-text);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal button.RapidWorkFileBtn:hover:not(:disabled) {
+		background: rgba(255, 255, 255, 0.13);
+		border-color: rgba(255, 255, 255, 0.32);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.RapidSummaryStatsText {
+		color: rgba(255, 245, 236, 0.86);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.RapidWorkMarkCallout {
+		background: rgba(34, 170, 144, 0.16);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidWorkMarkLabel {
+		color: #7ee3c3;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList {
+		background: rgba(32, 32, 32, 0.96);
+		border-color: rgba(255, 255, 255, 0.14);
+		box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div {
+		color: var(--accent-text);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div:hover {
+		background: rgba(34, 170, 144, 0.22);
+		color: #6ee7ce;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.dropdown-list.RapidMarkPickerList > div.is-selected {
+		background: #22aa90;
+		color: #ffffff;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.RapidWorkReasonBox {
+		background: rgba(210, 153, 34, 0.16);
+		border-color: rgba(243, 200, 106, 0.4);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.RapidWorkReasonTitle {
+		color: #f3c86a;
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.RapidWorkErrorBox {
+		background: rgba(255, 128, 128, 0.14);
+		border-color: rgba(255, 128, 128, 0.4);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal div.RapidWorkErrorTitle,
+	body div.CustomHWDiv div.RapidProgressModal span.RapidSummaryErrorMsg {
+		color: var(--accent-red);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal span.RapidSkipSlider {
+		background: rgba(255, 255, 255, 0.22);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal button.RapidCtrlBtn.is-pause {
+		background: var(--accent-1);
+		color: var(--accent-text);
+		border-color: rgba(255, 255, 255, 0.16);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal button.RapidCtrlBtn.is-pause:hover:not(:disabled) {
+		background: var(--accent-5);
+	}
+
+	body div.CustomHWDiv div.RapidProgressModal button.RapidCtrlBtn.is-pause img {
+		filter: none !important;
+	}
 	
 `
 
