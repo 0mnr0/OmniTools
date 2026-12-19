@@ -92,6 +92,7 @@ const DefaultValues = {
 	DarkTheme: true,
 	ImproveSiteStyle: true,
 	HotKey_OneClickSend: true,
+	HotKey_IFrameBridge: true,
 	LoadingIndicatorFix: true,
 	AiLearning: true,
 	PreviewContrastFix: true

@@ -193,6 +193,7 @@ function ResetCustomHomeworkWindow() {
 	}
 
 	PreviewFrames = [];
+	if (typeof ClearIFrameHotkeyBridges === "function") ClearIFrameHotkeyBridges();
 
 	ResetHomeworkFilters();
 	DestroyHomeworkFilterControllers();
@@ -228,6 +229,7 @@ function Homework_DOMChange() {
 	if (HomeworkDialog != null) return
 	
 	PreviewFrames = [];
+	if (typeof ClearIFrameHotkeyBridges === "function") ClearIFrameHotkeyBridges();
 	HomeworkDialog = newDialog;
 	InjectIntoHomeworkDialog();
 }
@@ -620,6 +622,7 @@ async function SwitchReviewType(type) {
 function ClearHomeworkView() {
 	HWLimit = PAGE_SIZE;
 	PreviewFrames = [];
+	if (typeof ClearIFrameHotkeyBridges === "function") ClearIFrameHotkeyBridges();
 	HWEntries.forEach(e => e.card?.block.remove());
 	HWEntries = [];
 	lastData.scrollTargetCard = null;
@@ -818,18 +821,19 @@ function ScrollToHwCard(step) {
 }
 
 function ScrollToNextHwCard() {
-	if (CurrentSettings.HotKey_HW_CardMovement) {
+	if (CurrentSettings.HotKey_HW_CardMovement && !IsRapidMarkActive()) {
 		ScrollToHwCard(1);
 	}
 }
 
 function ScrollToPreviousHwCard() {
-	if (CurrentSettings.HotKey_HW_CardMovement) {
+	if (CurrentSettings.HotKey_HW_CardMovement && !IsRapidMarkActive()) {
 		ScrollToHwCard(-1);
 	}
 }
 
 function HwFastMarkStart() {
+	if (IsRapidMarkActive()) return;
 	const lastHover = lastData.LastHovered;
 	if (!lastHover || (lastHover && lastHover.classList.contains('DenialActive')) || (lastHover && lastHover.classList.contains('busy'))) {
 		log("Nothing To Hover!");
@@ -844,7 +848,7 @@ function HwFastMarkStart() {
 		TopMark.classList.remove('AutoSendingRequest');
 		lastData.MarkAutoSendingRequestTimeout = null;
 		lastData.MarkAutoSendingRequest = null;
-		if (!TopMark) return;
+		if (!TopMark || IsRapidMarkActive()) return;
 		TopMark.click();
 	}, 1000);
 	lastData.MarkAutoSendingRequestTimeout = timeout;
@@ -852,10 +856,12 @@ function HwFastMarkStart() {
 }
 function HwFastMarkStop() {
 	if (lastData.MarkAutoSendingRequestTimeout) {
-		clearTimeout(lastData.MarkAutoSendingRequestTimeout)
+		clearTimeout(lastData.MarkAutoSendingRequestTimeout);
+		lastData.MarkAutoSendingRequestTimeout = null;
 	}
 	if (lastData.MarkAutoSendingRequest) {
 		lastData.MarkAutoSendingRequest.classList.remove('AutoSendingRequest');
+		lastData.MarkAutoSendingRequest = null;
 	}
 }
 
@@ -1285,6 +1291,7 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 					mark.classList.add('active');
 					
 					if ( CurrentSettings.HotKey_OneClickSend
+							&& !IsRapidMarkActive()
 							&& KeyboardController.isShiftPressed
 							&& KeyboardController.isKeyPressed("W")
 							&& !workDenial

@@ -88,8 +88,9 @@
   }
 
   // true, если текущий фокус находится в <input> или <textarea>
-  // (учитываем и открытый shadow DOM).
-  function isInInput() {
+  // (учитываем и открытый shadow DOM, а также флаг e.inInput от iframe-моста).
+  function isInInput(e) {
+    if (e && e.inInput) return true;
     let el = document.activeElement;
     while (el && el.shadowRoot && el.shadowRoot.activeElement) {
       el = el.shadowRoot.activeElement;
@@ -155,7 +156,7 @@
       // ignoreInInput: не вызываем callback, пока фокус в <input>/<textarea>.
       // Состояние правила (rule.active) при этом уже обновлено, так что после
       // выхода из поля оно сработает только на следующем переходе.
-      if (fire && rule.ignoreInInput && isInInput()) fire = false;
+      if (fire && rule.ignoreInInput && isInInput(e)) fire = false;
 
       if (!fire) continue;
 
@@ -292,6 +293,13 @@
 
   // Если окно потеряло фокус, keyup мы уже не получим — сбрасываем всё
   // и пересчитываем правила (after-правила при этом сработают).
+  let blurGuard = null;
+
+  function onWindowBlur() {
+    if (typeof blurGuard === "function" && blurGuard()) return;
+    reset();
+  }
+
   function reset() {
     activeByCode.clear();
     KeyboardPressedKeys.length = 0;
@@ -312,7 +320,7 @@
       started = true;
       window.addEventListener("keydown", onKeyDown, true);
       window.addEventListener("keyup", onKeyUp, true);
-      window.addEventListener("blur", reset);
+      window.addEventListener("blur", onWindowBlur);
       document.addEventListener("visibilitychange", onVisibilityChange);
       return this;
     },
@@ -322,10 +330,24 @@
       started = false;
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("keyup", onKeyUp, true);
-      window.removeEventListener("blur", reset);
+      window.removeEventListener("blur", onWindowBlur);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reset();
       return this;
+    },
+
+    setBlurGuard(fn) {
+      blurGuard = typeof fn === "function" ? fn : null;
+      return this;
+    },
+
+    handleExternalEvent(e) {
+      if (!started || !e) return;
+      if (e.type === "keydown") {
+        onKeyDown(e);
+      } else if (e.type === "keyup") {
+        onKeyUp(e);
+      }
     },
 
     reset,

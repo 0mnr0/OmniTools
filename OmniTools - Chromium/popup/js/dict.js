@@ -55,6 +55,8 @@
 		'HotKey.HoldToSetMark.Desc': 'Allow automatic selection of the highest mark',
 		'HotKey_HW_CardMovement': 'SHIFT + C, SHIFT + W',
 		'HotKey.HWCardMovement.Desc': 'Vertical movement between homework cards',
+		'HotKey_IFrameBridge': 'Improved hotkey functionality',
+		'HotKey.IFrameBridge.Desc': 'Passes through hotkey presses from within the preview',
 		
 		'SettingsWasReloaded': 'The parameters have been applied!',
 		'AboutProject': 'About project',
@@ -128,6 +130,8 @@
 		
 		'HotKey_HoldToSetMark': 'SHIFT + F',
 		'HotKey.HoldToSetMark.Desc': 'Разрешить автоматический выбор наивысшей оценки',
+		'HotKey_IFrameBridge': 'Улучшенная работа горячих клавиш',
+		'HotKey.IFrameBridge.Desc': 'Передаёт нажатия горячих клавиш изнутри предпросмотра',
 		
 		
 		

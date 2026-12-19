@@ -1143,8 +1143,24 @@
 		Toast.create("На первых тестах всё работает как надо, но пожалуйста учитывайте, функция сложна в реализации, я мог что-то пропустить", 6000, {});
 	}
 
+	function isRapidMarkOpen() {
+		if (window.RapidMarkRunner?.isOpen?.()) return true;
+		if (lastParentWin && lastParentWin.isConnected && lastParentWin.classList.contains("RapidShown")) {
+			return true;
+		}
+		return Boolean(document.querySelector("div.CustomHWDiv.RapidShown"));
+	}
+
+	function clearCustomHWHotkeyState() {
+		document.body.classList.remove("ShiftW");
+		if (typeof HwFastMarkStop === "function") {
+			HwFastMarkStop();
+		}
+	}
+
 	function OpenRapidMark(Win) {
 		if (!Win) return;
+		clearCustomHWHotkeyState();
 
 		if (lastRapidWin && lastRapidWin.isConnected && lastRapidWin.parentElement === Win) {
 			Win.classList.add("RapidShown");
@@ -1166,6 +1182,7 @@
 
 	window.OpenRapidMark = OpenRapidMark;
 	window.CloseRapidMark = CloseRapidMark;
+	window.IsRapidMarkOpen = isRapidMarkOpen;
 	window.CleanupRapidMark = cleanupRapidWindow;
 	window.RefreshRapidMarkPreview = () => {
 		if (lastRapidWin && lastRapidWin.isConnected) {

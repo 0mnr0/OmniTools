@@ -43,6 +43,154 @@ const IFrameMetaPatch = `
 <meta charset="utf-8">
 `
 
+const IFRAME_HOTKEY_BRIDGE_MSG_TYPE = "OMNI_IFRAME_HOTKEY_BRIDGE";
+
+function BuildIFrameHotkeyBridgePatch(token, targetOrigin) {
+	if (typeof token !== "string" || !/^[A-Za-z0-9_-]{16}$/.test(token)) {
+		throw new Error("Invalid IFrame hotkey bridge token");
+	}
+	const safeOrigin = JSON.stringify(
+		typeof targetOrigin === "string" && targetOrigin.length > 0 ? targetOrigin : "*"
+	).replace(/</g, "\\u003c");
+	const safeToken = JSON.stringify(token).replace(/</g, "\\u003c");
+	const safeMsgType = JSON.stringify(IFRAME_HOTKEY_BRIDGE_MSG_TYPE).replace(/</g, "\\u003c");
+
+	return `<script>
+(function () {
+	"use strict";
+	const cur = document.currentScript;
+	if (cur && cur.parentNode) {
+		cur.parentNode.removeChild(cur);
+	}
+
+	const TOKEN = ${safeToken};
+	const MSG_TYPE = ${safeMsgType};
+	const TARGET_ORIGIN = ${safeOrigin};
+
+	const parentWin = window.parent;
+	if (!parentWin || parentWin === window) return;
+
+	const call = Function.prototype.call;
+	const bind = Function.prototype.bind;
+	const uncurry = (fn) => (typeof fn === "function" ? call.bind(fn) : null);
+	const getOwnDesc = Object.getOwnPropertyDescriptor;
+	const getGetter = (proto, prop) => {
+		if (!proto) return null;
+		const desc = getOwnDesc(proto, prop);
+		return desc && typeof desc.get === "function" ? uncurry(desc.get) : null;
+	};
+
+	const postToParent = typeof parentWin.postMessage === "function"
+		? bind.call(parentWin.postMessage, parentWin)
+		: null;
+	if (!postToParent) return;
+
+	const getEventType = getGetter(typeof Event !== "undefined" ? Event.prototype : null, "type");
+	const getEventTarget = getGetter(typeof Event !== "undefined" ? Event.prototype : null, "target");
+	const getKey = getGetter(typeof KeyboardEvent !== "undefined" ? KeyboardEvent.prototype : null, "key");
+	const getCode = getGetter(typeof KeyboardEvent !== "undefined" ? KeyboardEvent.prototype : null, "code");
+	const getRepeat = getGetter(typeof KeyboardEvent !== "undefined" ? KeyboardEvent.prototype : null, "repeat");
+
+	const getDocActiveEl = getGetter(typeof Document !== "undefined" ? Document.prototype : null, "activeElement");
+	const getShadowRoot = getGetter(typeof Element !== "undefined" ? Element.prototype : null, "shadowRoot");
+	const getShadowActiveEl = getGetter(typeof ShadowRoot !== "undefined" ? ShadowRoot.prototype : null, "activeElement");
+	const getTagName = getGetter(typeof Element !== "undefined" ? Element.prototype : null, "tagName");
+	const getIsContentEditable = getGetter(typeof HTMLElement !== "undefined" ? HTMLElement.prototype : null, "isContentEditable");
+	const toUpper = uncurry(String.prototype.toUpperCase);
+
+	if (!getEventType || !getKey || !getCode) return;
+
+	function isFocusedInInput() {
+		try {
+			if (!getDocActiveEl || !getTagName || !toUpper) return false;
+			let el = getDocActiveEl(document);
+			let depth = 0;
+			while (el && depth < 16 && getShadowRoot && getShadowActiveEl) {
+				let sr = null;
+				try {
+					sr = getShadowRoot(el);
+				} catch (_) {
+					break;
+				}
+				if (!sr) break;
+				const inner = getShadowActiveEl(sr);
+				if (!inner || inner === el) break;
+				el = inner;
+				depth++;
+			}
+			if (!el) return false;
+			const tag = getTagName(el);
+			if (typeof tag === "string") {
+				const upper = toUpper(tag);
+				if (upper === "INPUT" || upper === "TEXTAREA") return true;
+			}
+			if (getIsContentEditable) {
+				try {
+					if (getIsContentEditable(el) === true) return true;
+				} catch (_) {}
+			}
+		} catch (_) {}
+		return false;
+	}
+
+	function onKey(e) {
+		if (!e || e.isTrusted !== true) return;
+		let eventType;
+		let code;
+		let key;
+		let repeat = false;
+		try {
+			eventType = getEventType(e);
+			if (eventType !== "keydown" && eventType !== "keyup") return;
+			code = getCode(e);
+			key = getKey(e);
+			if (getRepeat) repeat = !!getRepeat(e);
+		} catch (_) {
+			return;
+		}
+		try {
+			postToParent({
+				__proto__: null,
+				type: MSG_TYPE,
+				token: TOKEN,
+				eventType: eventType,
+				code: typeof code === "string" ? code : "",
+				key: typeof key === "string" ? key : "",
+				repeat: repeat,
+				inInput: isFocusedInInput()
+			}, TARGET_ORIGIN);
+		} catch (_) {}
+	}
+
+	function onBlur(e) {
+		if (!e || e.isTrusted !== true) return;
+		let eventType;
+		let target;
+		try {
+			eventType = getEventType(e);
+			target = getEventTarget ? getEventTarget(e) : null;
+		} catch (_) {
+			return;
+		}
+		if (eventType !== "blur" || target !== window) return;
+		try {
+			postToParent({
+				__proto__: null,
+				type: MSG_TYPE,
+				token: TOKEN,
+				eventType: "blur"
+			}, TARGET_ORIGIN);
+		} catch (_) {}
+	}
+
+	window.addEventListener("keydown", onKey, true);
+	window.addEventListener("keyup", onKey, true);
+	window.addEventListener("blur", onBlur, false);
+})();
+</script>
+`;
+}
+
 const IFrameCSSPatch = `
 <style>
 html, body {
@@ -783,11 +931,18 @@ function doScrolling(elementY, duration = 300, container = window) {
 
 
 
+function IsRapidMarkActive() {
+	if (typeof window.IsRapidMarkOpen === "function") {
+		return window.IsRapidMarkOpen();
+	}
+	return Boolean(document.querySelector("div.CustomHWDiv.RapidShown"));
+}
+
 // SHIFT + W
 KeyboardController.when(
 	["shift", "w"],
 	() => {
-		if (CurrentSettings.HotKey_OneClickSend) {
+		if (CurrentSettings.HotKey_OneClickSend && !IsRapidMarkActive()) {
 			document.body.classList.add("ShiftW")
 		}
 	}
@@ -802,7 +957,7 @@ KeyboardController.after(
 KeyboardController.when(
 	["shift", "F"],
 	() => { 
-		if (CurrentSettings.HotKey_HoldToSetMark) {
+		if (CurrentSettings.HotKey_HoldToSetMark && !IsRapidMarkActive()) {
 			HwFastMarkStart();
 		}
 	},
@@ -846,8 +1001,8 @@ function isStudentTrusted(studId) {
 
 // SHIFT + C / SHIFT + X
 const cardNavigationHotkeys = [
-	{ keys: ["shift", "c"], handler: () => ScrollToNextHwCard() },
-	{ keys: ["shift", "x"], handler: () => ScrollToPreviousHwCard() },
+	{ keys: ["shift", "c"], handler: () => { if (!IsRapidMarkActive()) ScrollToNextHwCard(); } },
+	{ keys: ["shift", "x"], handler: () => { if (!IsRapidMarkActive()) ScrollToPreviousHwCard(); } },
 ];
 cardNavigationHotkeys.forEach(({ keys, handler }) => {
 	KeyboardController.when(keys, handler, { onDownEvent: true, ignoreInInput: true, reactWhenHold: true });

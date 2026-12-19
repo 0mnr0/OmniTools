@@ -87,6 +87,17 @@ async function UpdateSettings() {
 			}			
 		}
 	}
+
+	if (newSettings.HotKey_IFrameBridge !== CurrentSettings.HotKey_IFrameBridge) {
+		if (!newSettings.HotKey_IFrameBridge) {
+			if (typeof KeyboardController !== "undefined") KeyboardController.reset();
+		} else if (find('div.CustomHWDiv') !== null && typeof HasUnbridgedPreviewFrames === "function" && HasUnbridgedPreviewFrames()) {
+			if (Toast.find(lastWarnHwPreviewToastId) === null) {
+				lastWarnHwPreviewToastId = 
+					Toast.create("Некоторые изменения будут внесены только после повторного открытия окна с проверкой заданий", 4500, {zIndex: 100000000, closeText: "Понятно"})
+			}
+		}
+	}
 	
 	if (!newSettings.ShowTeacherPreview) {
 		cssContent += `div.CustomHWDiv div.hwPreview.teacherPreview {display: none !important}`

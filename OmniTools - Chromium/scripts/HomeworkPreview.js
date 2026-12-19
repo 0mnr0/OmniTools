@@ -1,5 +1,123 @@
 // const HWPreviewColors = ["#c5a577", "#c57777", "#c577bd", "#9477c5", "#7786c5", "#77bec5", "#77bec5", "#77c57d", "#c5bf77"]
 
+const IFRAME_BRIDGE_KEY_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+const IFRAME_BRIDGE_KEY_LENGTH = 16;
+const IFrameHotkeyBridgeByToken = new Map();
+let IFrameHotkeyBridgeByFrame = new WeakMap();
+
+function GenerateIFrameBridgeToken() {
+	const bytes = new Uint8Array(IFRAME_BRIDGE_KEY_LENGTH);
+	let token;
+	do {
+		crypto.getRandomValues(bytes);
+		token = "";
+		for (let i = 0; i < IFRAME_BRIDGE_KEY_LENGTH; i++) {
+			token += IFRAME_BRIDGE_KEY_ALPHABET[bytes[i] & 63];
+		}
+	} while (IFrameHotkeyBridgeByToken.has(token));
+	return token;
+}
+
+function UnregisterIFrameHotkeyBridge(frame) {
+	if (!frame) return;
+	const prev = IFrameHotkeyBridgeByFrame.get(frame);
+	if (prev) {
+		IFrameHotkeyBridgeByToken.delete(prev);
+		IFrameHotkeyBridgeByFrame.delete(frame);
+	}
+}
+
+function RegisterIFrameHotkeyBridge(frame) {
+	UnregisterIFrameHotkeyBridge(frame);
+	const token = GenerateIFrameBridgeToken();
+	IFrameHotkeyBridgeByToken.set(token, { frame, token });
+	IFrameHotkeyBridgeByFrame.set(frame, token);
+	return token;
+}
+
+function ClearIFrameHotkeyBridges() {
+	IFrameHotkeyBridgeByToken.clear();
+	IFrameHotkeyBridgeByFrame = new WeakMap();
+}
+
+function IsBridgedIFrame(frame) {
+	if (!frame || !frame.isConnected) return false;
+	const token = IFrameHotkeyBridgeByFrame.get(frame);
+	if (!token) return false;
+	const entry = IFrameHotkeyBridgeByToken.get(token);
+	return !!entry && entry.frame === frame;
+}
+
+function HasUnbridgedPreviewFrames() {
+	return (
+		typeof PreviewFrames !== "undefined" &&
+		Array.isArray(PreviewFrames) &&
+		PreviewFrames.some(f => f && f.isConnected && !IsBridgedIFrame(f))
+	);
+}
+
+if (!window.__omniIFrameHotkeyBridgeInstalled) {
+	window.__omniIFrameHotkeyBridgeInstalled = true;
+
+	window.addEventListener("message", (event) => {
+		if (!CurrentSettings.HotKey_IFrameBridge) return;
+		const data = event && event.data;
+		if (!data || typeof data !== "object") return;
+		if (data.type !== IFRAME_HOTKEY_BRIDGE_MSG_TYPE) return;
+		if (event.origin !== "null" && event.origin !== window.location.origin) return;
+
+		const token = data.token;
+		if (typeof token !== "string" || token.length !== IFRAME_BRIDGE_KEY_LENGTH) return;
+
+		const entry = IFrameHotkeyBridgeByToken.get(token);
+		if (!entry) return;
+
+		const frame = entry.frame;
+		if (!frame || !frame.isConnected) {
+			UnregisterIFrameHotkeyBridge(frame);
+			return;
+		}
+		if (event.source !== frame.contentWindow) return;
+
+		const eventType = data.eventType;
+		if (eventType === "blur") {
+			const active = document.activeElement;
+			const focusedInUnbridgedIframe = active && active.tagName === "IFRAME" && !IsBridgedIFrame(active);
+			if (!document.hasFocus() || focusedInUnbridgedIframe) {
+				if (typeof KeyboardController !== "undefined") {
+					KeyboardController.reset();
+				}
+			}
+			return;
+		}
+
+		if (eventType !== "keydown" && eventType !== "keyup") return;
+
+		const code = typeof data.code === "string" && data.code.length <= 32 ? data.code : "";
+		const key = typeof data.key === "string" && data.key.length <= 32 ? data.key : "";
+		if (!code && !key) return;
+
+		if (typeof KeyboardController !== "undefined" && typeof KeyboardController.handleExternalEvent === "function") {
+			KeyboardController.handleExternalEvent({
+				type: eventType,
+				code,
+				key,
+				repeat: !!data.repeat,
+				inInput: !!data.inInput,
+				preventDefault() {}
+			});
+		}
+	});
+
+	if (typeof KeyboardController !== "undefined" && typeof KeyboardController.setBlurGuard === "function") {
+		KeyboardController.setBlurGuard(() => (
+			!!CurrentSettings.HotKey_IFrameBridge &&
+			document.hasFocus() &&
+			IsBridgedIFrame(document.activeElement)
+		));
+	}
+}
+
 class TimeoutError extends Error {
 	constructor(label, ms) {
 		super(`${label || 'operation'} timed out after ${ms}ms`);
@@ -146,13 +264,21 @@ async function RunHomeworkPreview(HWList, modalWindow) {
 
 		function setHtmlContent(content) {
 			const contrastPatch = CurrentSettings.PreviewContrastFix ? IFrameContrastFixPatch : "";
-			const blob = new Blob([IFrameMetaPatch + IFrameThemeBridgePatch + content + IFrameCSSPatch + contrastPatch], {
+			let hotkeyBridgePatch = "";
+			if (CurrentSettings.HotKey_IFrameBridge) {
+				const bridgeToken = RegisterIFrameHotkeyBridge(IFrame);
+				hotkeyBridgePatch = BuildIFrameHotkeyBridgePatch(bridgeToken, window.location.origin);
+			} else {
+				UnregisterIFrameHotkeyBridge(IFrame);
+			}
+			const blob = new Blob([IFrameMetaPatch + hotkeyBridgePatch + IFrameThemeBridgePatch + content + IFrameCSSPatch + contrastPatch], {
 				type: "text/html"
 			});
 			const url = URL.createObjectURL(blob);
 			IFrame.src = url;
 			
 			IFrame.addEventListener('load', () => {
+				URL.revokeObjectURL(url);
 				UpdateIFrameDarkTheme(IFrame, CurrentSettings.DarkTheme);
 				if (CurrentSettings.PreviewContrastFix) {
 					UpdateIFrameContrastFix(IFrame, true, CurrentSettings.DarkTheme);
