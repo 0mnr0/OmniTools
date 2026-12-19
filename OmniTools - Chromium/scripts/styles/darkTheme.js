@@ -899,6 +899,11 @@ const darkThemeCssContent = `
 		filter: none !important;
 	}
 	
+	body div.RapidSubConditions div.dropdown-list.up,
+	body div.CustomHWDiv div.RapidWindow .dropdown-list {
+		background: var(--accent-3);
+	}
+	
 `
 
 const IFrameDarkCssPatch = `
