@@ -126,6 +126,7 @@ async function UpdateSize() {
 		UpdateActiveCacheChoice();
 		setOnFirefoxListener();
 		regPingStatus();
+		ListenForSideSelection();
 		UpdateTypes('functions', 1) // Global Settings Roulette
 		UpdateTypes('functions', 2) // Homework Settings Roulette
 		setTimeout(() => {
@@ -134,6 +135,41 @@ async function UpdateSize() {
 		setInterval(UpdateSize, 2000);
 	}
 })();
+
+
+async function ListenForSideSelection() {
+	let previewDiv = find('div.MiniHWPanelSidePreview');
+	let previews = findAll('div.MiniHWPanelSidePreview div.Selection');
+	function UpdateMainDiv(num) {
+		previewDiv.setAttribute('var', num);
+	}
+	
+	previews.forEach(side => {
+		side.onclick = async () => {
+			let newSide = Number(side.getAttribute('value'));
+			if (newSide === NaN) return;
+			await Settings.set("CardManagementSide", newSide);
+			previews.forEach(s => {s.classList.remove('Chosen');})
+			UpdateMainDiv(newSide);
+			
+			side.classList.add("Chosen");
+		}
+	});
+	
+	let currentSide = await Settings.get("CardManagementSide", 0);
+	let targetSide = find(`div.MiniHWPanelSidePreview div.Selection[value="${currentSide}"]`);
+	if (!targetSide) {
+		warn("Value is corrupted, setting to default");
+		previewDiv.find('div.Selection[value="0"]').classList.add('Chosen');
+		await Settings.set("CardManagementSide", 0);
+		UpdateMainDiv(0);
+		return;
+	}
+	UpdateMainDiv(currentSide);
+	
+	targetSide.classList.add('Chosen');
+	
+}
 
 function UpdateActiveCacheChoice() {
 	let currentCacheSize = UserSettings.MaxCacheSize;
@@ -360,6 +396,16 @@ function setGitListener() {
 		window.open('https://dsvl0.t.me/', '_blank')
 	}
 }
+
+
+
+
+
+
+
+
+
+
 
 const ServerChooseController = {
 	PING_TIMEOUT: 4000,

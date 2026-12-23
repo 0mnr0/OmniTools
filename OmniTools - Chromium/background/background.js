@@ -96,6 +96,7 @@ const DefaultValues = {
 	LoadingIndicatorFix: true,
 	AiLearning: true,
 	PreviewContrastFix: true,
+	CardManagementSide: 0,
 	SelectedServer: "https://journalui.ru"
 };
 

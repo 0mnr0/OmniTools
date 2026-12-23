@@ -78,7 +78,8 @@ const DICT = {
 		'ServerPingTimeout': 'Timeout',
 		'ServerPingMs': 'ms',
 		'ServerDevBadge': 'DEV',
-		'ServerPingClickHint': 'Click to re-check ping'
+		'ServerPingClickHint': 'Click to re-check ping',
+		'ShowSelectionPanelSide': 'Card Management Side',
 	},
 	
 	
@@ -167,7 +168,12 @@ const DICT = {
 		'ServerPingTimeout': 'Таймаут',
 		'ServerPingMs': 'мс',
 		'ServerDevBadge': 'DEV',
-		'ServerPingClickHint': 'Нажмите, чтобы проверить пинг ещё раз'
+		'ServerPingClickHint': 'Нажмите, чтобы проверить пинг ещё раз',
+		'ShowSelectionPanelSide': 'Сторона управления карточкой',
+		'SideSetLeft': 'Слева',
+		'SideSetCenter': 'По центру',
+		'SideSetRight': 'Справа',
+		'SideSelected': 'Выбрано',
 	},
 	"ru-RU": "ru"
 }

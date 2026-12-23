@@ -90,6 +90,22 @@ async function UpdateSettings() {
 	} else {
 		cssContent += whiteThemeCssContent;
 	}
+	if (newSettings.CardManagementSide !== 0) {
+		cssContent += `
+			div.CustomHWDiv div.content div.hwBlock div.info {order: ${newSettings.CardManagementSide}}
+		`
+		
+		if (newSettings.CardManagementSide === -1) {
+			cssContent += `
+				div.CustomHWDiv div.content div.hwPreview.teacherPreview {border-left: solid 3px orangered; border-right: none}
+			`
+		}
+		if (newSettings.CardManagementSide === 1) {
+			cssContent += `
+				div.CustomHWDiv div.content div.hwPreview.studentPreview {border-right: solid 3px green; border-left: none}
+			`
+		}
+	}
 	if (newSettings.DarkTheme !== CurrentSettings.DarkTheme) {
 		AutoUpdateIFrameDarkTheme(newSettings.DarkTheme);
 	}

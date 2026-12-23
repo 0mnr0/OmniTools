@@ -1579,3 +1579,130 @@ button.ServerPingRefresh[disabled] {
 }
 
 
+div.MiniHWPanelSidePreview {
+    display: flex;
+    padding: 4px;
+    background: #111;
+    width: 100%;
+    justify-content: space-evenly;
+    margin-top: 10px;
+    border-radius: 16px;
+}
+
+
+div.MiniHWPanelSidePreview > div {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+
+
+div.MiniHWPanelSidePreview {
+	
+    div.Selection {
+		padding: 10px;
+		display: flex;
+		align-items: center;
+		flex-direction: column;
+		min-height: 62px;
+	}
+	
+    div.HWPreview.Stud {
+		background: var(--stud-gradient);
+		border-right: var(--stud-border);
+	}
+	
+    div.HWPreview.Teach {
+		border-left: var(--teach-border);
+		background: var(--teach-gradient);
+	}
+	
+}
+
+:root {
+	--stud-gradient: linear-gradient(270deg, #00ff1559, transparent 95%);
+	--stud-reversed-gradient: linear-gradient(90deg, #00ff1559, transparent 95%);
+	--stud-border: 2px solid lime;
+	
+	--teach-gradient: linear-gradient(90deg, #ff910059, transparent 95%);
+	--teach-reversed-gradient: linear-gradient(270deg, #ff910059, transparent 95%);
+	--teach-border: 2px solid orange;
+}
+
+div.MiniHWPanelSidePreview span.Selected {
+	font-size: 70%;
+	opacity: 0.7;
+	height: 0px;
+	overflow: Hidden;
+	interpolate-size: allow-keywords;
+	transition: all .25s;
+}
+
+
+div.MiniHWPanelSidePreview div.Chosen span.Selected {
+	height: auto;
+}
+
+div.MiniHWPanelSidePreview div.Anim {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    width: 100%;
+    height: 100%;
+	z-index: 0;
+	overflow: hidden;
+	opacity: 0;
+}
+
+div.MiniHWPanelSidePreview div.Selection.Chosen {
+	div.Anim {
+		opacity: 1;
+		filter: blur(2px) brightness(0.75);
+		
+		div[block] {
+			animation: flowingBlock 3s infinite;
+			display: block;
+		}
+	}
+}
+
+div.MiniHWPanelSidePreview div.Anim > div[block] {
+	position: absolute; 
+	width: 12px;
+	aspect-ratio: 1/1;
+	border-radius: 3px;
+	background: white;
+	border: none;
+	display: none;
+	top: calc(100% + 5px);
+}
+
+div.MiniHWPanelSidePreview div.Anim > div[block][transparent] {
+	background: none;
+	border: solid 2px white;
+}
+
+@keyframes flowingBlock {
+	0% {
+		top: 100%
+	}
+	
+	100% {
+		top: calc(0% - 20px);
+	}
+}
+
+div.MiniHWPanelSidePreview div.Selection.Chosen {
+	background: none;
+	border: none;
+}
+
+div.MiniHWPanelSidePreview[var="-1"] div.Selection.SetTheMarkPreview {
+	background: var(--stud-reversed-gradient);
+	border-left: var(--stud-border);
+}
+div.MiniHWPanelSidePreview[var="1"] div.Selection.SetTheMarkPreview {
+	background: var(--teach-reversed-gradient);
+	border-right: var(--teach-border);
+}

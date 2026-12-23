@@ -96,6 +96,45 @@ const findInput = (settingName) => {
 						${GetSwitch('FullScreenHomeworkCard')} 
 						<p data-i18n="FullScreenHomeworkCard.Desc"></p>
 					</div>
+					
+					<div class="SettingLine">
+						<h2 data-i18n="ShowSelectionPanelSide"></h2>
+						<div class="MiniHWPanelSidePreview">
+						
+							<div class="Stud HWPreview Selection" value="-1">
+								<span data-i18n="SideSetLeft"></span>
+								<div class="WhenSelected">
+									<span class="Selected" data-i18n="SideSelected"></span>
+								</div>
+								
+								<div class="Anim">
+									${GenerateAnimationBlocks()}
+								</div>
+							</div>
+							
+							<div class="SetTheMarkPreview Selection" value="0">
+								<span data-i18n="SideSetCenter"></span>
+								<div class="WhenSelected">
+									<span class="Selected" data-i18n="SideSelected"></span>
+								</div>
+								
+								<div class="Anim">
+									${GenerateAnimationBlocks()}
+								</div>
+							</div>
+							
+							<div class="Teach HWPreview Selection" value="1">
+								<span data-i18n="SideSetRight"></span>
+								<div class="WhenSelected">
+									<span class="Selected" data-i18n="SideSelected"></span>
+								</div>
+								
+								<div class="Anim">
+									${GenerateAnimationBlocks()}
+								</div>
+							</div>
+						</div>
+					</div>
 				</div>
 				
 				<div type=hotkeys class="TypeSelector" rouletteid=2>
@@ -381,6 +420,31 @@ const MadeWithController = {
 }
 
 
-
-
-
+const RandomAnimRotation = [-45, -30, 30, 45]
+function GenerateAnimationBlocks() {
+	let blocks = "";
+	for (let i = 0; i < 15; i++) {
+		let isTransparent = random(0, 100) >= 70;
+		let left = `${(random(-5, 98))}%`;
+		let haveRotation = random(0, 100) >= 50;
+		let rotationItem = RandomAnimRotation[Math.floor(Math.random() * RandomAnimRotation.length)];
+		let rotation = haveRotation ? `${rotationItem}deg` : '0deg';
+		let haveDurationAnomaly = random(0, 100) >= 50;
+		let duration = haveDurationAnomaly ? `animation-duration: ${random(2750, 3250)}ms;` : '';
+		
+		let block = `
+			<div block style="
+					${duration}
+					rotate: ${rotation};
+					animation-delay: ${random(100, 3100)}ms;
+					left: ${left};
+				"
+				
+				${isTransparent ? "transparent" : ""}
+			></div>
+		`
+		
+		blocks += block;
+	}
+	return blocks;
+}
