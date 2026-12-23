@@ -870,6 +870,9 @@ async function UpdateTeacherUID(payload) {
 		if (!ProfileInfo.fio_teach || !ProfileInfo.id_teach) {console.error("Couldn't get parts of full teacher UID: ", ProfileInfo); return}
 		
 		TeacherUID = `${payload.branch.id_city}_${ProfileInfo.id_teach}_${ProfileInfo.fio_teach.replaceAll(" ",'')}`
+		if (typeof RunTrustedStudPageLoader === "function") {
+			RunTrustedStudPageLoader();
+		}
 	})
 }
 
@@ -1033,3 +1036,26 @@ KeyboardController.after(
 		document.body.classList.remove("ShiftV");
 	}
 );
+
+
+
+// PRESENTS (Attendance) Page
+function GetCurrentLentaGroup() {
+	let group = document.querySelector('.presents .group span.groupName.ng-binding');
+	return group?.textContent;
+}
+
+function GetActiveLenta() {
+	let tabList = document.querySelectorAll('.presents .pars li');
+	let activeTab = document.querySelector('.presents .pars li.active');
+	
+	let currentPos = -1;
+	for (let tab of tabList) {
+		if (tab === activeTab) {break}
+		currentPos += 1;
+	}
+	currentPos += 1;
+	
+	return {tab: activeTab, pos: currentPos};
+	
+}

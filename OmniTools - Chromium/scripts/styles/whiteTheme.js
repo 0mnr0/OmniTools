@@ -53,4 +53,12 @@ const whiteThemeCssContent = `
 	body div.CustomHWDiv div.topPanel h4 {
 		color: black;
 	}
+	
+	.presents .number__presents .dropdown-list {
+		backdrop-filter: brightness(0.7) blur(12px);
+	}
+	
+	main.content .presents .table-wrapper img.TrustBadgePresent {
+		filter: invert(0.5)
+	}
 `

@@ -1,9 +1,12 @@
 const Listeners = {
 	Enter: {
 		Homework: Homework_DOMChange,
+		TrustSystem: RunTrustedStudPageLoader,
+		TrustManager: LoadTrustedWindowManager
 		// Dossier: Dossier_DOMChange
 	},
 	Leave: {
+		TrustSystem: ResetStudPageLoader,
 		// Dossier: Dossier_DOMLeave
 	}
 }
@@ -17,10 +20,18 @@ function onDomChange() {
 		lastCityId = null;
 		onAccountReset(); // in customAvatars
 	}
+	
+	
+	Listeners.Leave.TrustSystem();
+	Listeners.Enter.TrustSystem();
 		
 	
 	if (loc.endsWith("/homeWork")) {
 		Listeners.Enter.Homework();
+	}
+	
+	if (loc.endsWith("/students/list")) {
+		Listeners.Enter.TrustManager();
 	}
 	
 	// if (loc.endsWith("/dossier")) {

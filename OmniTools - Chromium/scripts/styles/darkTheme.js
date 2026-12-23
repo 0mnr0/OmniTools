@@ -909,6 +909,75 @@ const darkThemeCssContent = `
 		background: var(--accent-3);
 	}
 	
+	
+	.presents .number__presents .dropdown-list {
+		backdrop-filter: brightness(2) blur(12px);
+	}
+
+	body div.TrustedManagerModal {
+		background: var(--accent-2);
+		color: var(--accent-text);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+	}
+
+	body div.TrustedManagerHeader,
+	body div.TrustedManagerAddSection {
+		border-color: rgba(255, 255, 255, 0.1);
+	}
+
+	body div.TrustedManagerModal span.TrustedManagerCount {
+		background: rgba(34, 170, 144, 0.22);
+		color: #6ee7ce;
+	}
+
+	body div.TrustedManagerModal button.TrustedManagerClose img {
+		filter: none !important;
+	}
+
+	body div.TrustedManagerModal button.TrustedManagerClose:hover {
+		background: rgba(255, 255, 255, 0.1);
+	}
+
+	body div.TrustedManagerModal input.TrustedManagerAddInput {
+		background: var(--accent-input-bg);
+		color: var(--accent-text);
+		border-color: rgba(255, 255, 255, 0.16);
+	}
+
+	body div.TrustedManagerModal div.TrustedManagerItem {
+		background: var(--accent-1);
+		border-color: rgba(255, 255, 255, 0.1);
+		color: var(--accent-text);
+	}
+
+	body div.TrustedManagerModal button.TrustedManagerRemoveBtn {
+		background: rgba(255, 128, 128, 0.14);
+		border-color: rgba(255, 128, 128, 0.35);
+		color: var(--accent-red);
+	}
+
+	body div.TrustedManagerModal button.TrustedManagerRemoveBtn:hover:not(:disabled) {
+		background: rgba(255, 128, 128, 0.26);
+	}
+
+	body > div.dropdown-list.TrustedManagerDropdownList,
+	div.dropdown-list.TrustedManagerDropdownList {
+		background: rgba(32, 32, 32, 0.97);
+		border-color: rgba(255, 255, 255, 0.14);
+		box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+	}
+
+	body > div.dropdown-list.TrustedManagerDropdownList > div,
+	div.dropdown-list.TrustedManagerDropdownList > div {
+		color: var(--accent-text);
+	}
+
+	body > div.dropdown-list.TrustedManagerDropdownList > div:hover,
+	div.dropdown-list.TrustedManagerDropdownList > div:hover {
+		background: rgba(34, 170, 144, 0.22);
+		color: #6ee7ce;
+	}
+	
 `
 
 const IFrameDarkCssPatch = `

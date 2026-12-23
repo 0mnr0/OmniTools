@@ -21,22 +21,15 @@ let lastParsedPresents = null;
 let isTimeMissLoaded = false;
 function RunPresentsCode() {
 	if (lastCityId === null) return; // Not Loaded Yet
-	let groupName = document.querySelector('.presents .group span.groupName.ng-binding');
+	let groupName = GetCurrentLentaGroup();
 	let tabList = document.querySelectorAll('.presents .pars li');
-	let activeTab = document.querySelector('.presents .pars li.active');
-	let today = new Date().toLocaleDateString('en-CA')
-
-	if (activeTab === null || groupName === null) return; // Not Loaded Yet.
+	let activeTab = GetActiveLenta();
+	if (!activeTab.tab || !groupName) return; // Not Loaded Yet.
 	
-	let currentPos = -1;
-	for (let tab of tabList) {
-		if (tab === activeTab) {break}
-		currentPos += 1;
-	}
-	currentPos += 1;
-	if (currentPos === -1) return; // Not Loaded Yet.
-	if (currentPos !== lastTimeMissPos) {
-		lastTimeMissPos = currentPos;
+	
+	if (activeTab.pos === -1) return; // Not Loaded Yet.
+	if (activeTab.pos !== lastTimeMissPos) {
+		lastTimeMissPos = activeTab.pos;
 		missPresentsLoaded = false;
 		isTimeMissLoaded = false;
 		lastSelectedGroup = null;
@@ -46,11 +39,12 @@ function RunPresentsCode() {
 	}
 	
 	
+	let today = new Date().toLocaleDateString('en-CA')
 	if (!missPresentsLoaded || lastSelectedGroup === null || lastParsedPresents === null) {
 		fetcher('https://omni.top-academy.ru/presents/get-presents', 'POST',
 			{
-				date: today,
-				lenta: currentPos
+				lenta: activeTab.pos,
+				date: today
 			}
 		).then(res => {
 			if (!res.ok) {return}
@@ -111,12 +105,10 @@ function GenerateLateMark(StudInfo) {
 	
 	let vals = {
 		"15": [
-			"Приду в течении 15 минут",
-			"Буду через 15 минут"
+			"Опаздываю примерно на 15 минут"
 		],
 		"30": [
-			"Опаздываю. Буду примерно через полчаса",
-			"Опаздываю. Буду в течении 30 минут"
+			"Опаздываю примерно на 30 минут"
 		],
 		"unk": [
 			"Постараюсь придти как можно быстрее"

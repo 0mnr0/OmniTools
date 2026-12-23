@@ -31,6 +31,9 @@ function syncCityId(cityId) {
   if (typeof iAmLateFeature === "function") {
     iAmLateFeature();
   }
+  if (typeof RunTrustedStudPageLoader === "function") {
+    RunTrustedStudPageLoader();
+  }
 }
 
 async function initStartupData(attempt = 0) {

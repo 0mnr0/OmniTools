@@ -938,19 +938,19 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 				</div>
 				
 				<div class="info">
-					<span class="fioStud"> ${hw.fio_stud}</span>
-					<span class="group"> (${hw.group}) </span>
+					<span class="fioStud"> ${escapeHtml(hw.fio_stud)}</span>
+					<span class="group"> (${escapeHtml(hw.group)}) </span>
 					${badges.code} 
-					<span class="theme"> <b 500>Тема:</b> ${hw.theme} </span>
+					<span class="theme"> <b 500>Тема:</b> ${escapeHtml(hw.theme)} </span>
 					
 					<div class="HwActions">
 						<div>
 							<span class="FileTeach b500" ico url="${hw.file_teach}">Задание <span id="FileExt"></span></span>
-							<span class="Given" second> <b 500> Дата выдачи: </b> ${toNormalDateS(hw.teach_date)} </span>
+							<span class="Given" second> <b 500> Дата выдачи: </b> ${escapeHtml(toNormalDateS(hw.teach_date))} </span>
 						</div>
 						<div ${unableToDownload ? `title="Ученик не приложил файлы"` : ''}>
 							<span class="FileStud b500" ico url="${hw.download_url_stud}" ${unableToDownload ? `disabled` : ""}>Работа студента <span id="FileExt"></span></span>
-							<span second> <b class="500"> Дата загрузки: </b> ${toNormalDateS(hw.stud_date)} </span>
+							<span second> <b class="500"> Дата загрузки: </b> ${escapeHtml(toNormalDateS(hw.stud_date))} </span>
 						</div>
 						${
 							AbleToDownloadFirstFile ? `

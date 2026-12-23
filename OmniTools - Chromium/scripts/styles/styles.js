@@ -93,6 +93,7 @@ div.CustomHWDiv {
 	display: flex;
 	flex-direction: column;
 	transition: all .2s;
+	interpolate-size: allow-keywords;
 	container-type: inline-size;
 	container-name: CustomHWDiv;
 }
@@ -1301,6 +1302,7 @@ div.inMenuButton.Injected img {
 }
 	
 .table-wrapper.wrapper-students span.timeMiss {
+	white-space: nowrap;
     width: auto;
     position: absolute;
     padding: 4px 8px;
@@ -3326,6 +3328,315 @@ div.CustomHWDiv.fullscreen div.RapidWindow {
 div.CustomHWDiv div.rapidControlBtns {
     display: flex;
     gap: 4px;
+}
+
+main.content .presents .table-wrapper img.TrustBadgePresent {
+    position: absolute;
+    height: 25px;
+    bottom: 0px;
+    right: 18px;
+    transform: none;
+    width: fit-content;
+    z-index: 6;
+}
+main.content .presents .table-wrapper img.TrustBadgeInline {
+    position: absolute;
+    z-index: 3;
+    height: 25px;
+    aspect-ratio: 1/1;
+    background: #4a9b7c;
+    width: auto;
+    padding: 3px;
+    left: 0px;
+    top: 7px;
+    border-radius: 6px;
+}
+
+.presents .number__presents .dropdown-list span {
+    left: 0px;
+    position: relative;
+    top: 0px;
+    transform: none;
+    font-size: 100% !important;
+	color: white;
+	display: inline-block !important;
+}
+
+@media (max-width: 1300px) {
+	.wrapper-students table.table tr.presents_stud img.TrustBadgePresent {
+		right: 0px
+	}
+	.wrapper-students table.table tr.presents_stud img.TrustBadgeInline {
+		top: -4px
+	}
+}
+
+.students.tasks div.tabs > ul {
+	display: flex;
+	list-style: none;
+	gap: 6px;
+}
+.students.tasks div.tabs ul li.EnterTrustedManager {
+	margin-left: auto;
+	cursor: pointer;
+}
+
+div.TrustedManagerOverlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1050;
+	background: rgba(0, 0, 0, 0.45);
+	backdrop-filter: blur(3px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	box-sizing: border-box;
+}
+
+div.TrustedManagerModal {
+	width: min(540px, 92vw);
+	max-height: min(720px, 84vh);
+	background: #ffffff;
+	color: #1f2328;
+	border-radius: 20px;
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	box-sizing: border-box;
+}
+
+div.TrustedManagerHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 14px;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+	flex-shrink: 0;
+	
+	img.TrustedManagerIcon {
+		width: 32px;
+	}
+}
+
+div.TrustedManagerTitleWrap {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+div.TrustedManagerTitleWrap h3 {
+	margin: 0;
+	font-size: 17px;
+	font-weight: 700;
+	color: inherit;
+}
+
+img.TrustedManagerIcon {
+	width: 24px;
+	height: 24px;
+	padding: 4px;
+	border-radius: 7px;
+	background: #22aa90;
+	box-sizing: border-box;
+	flex-shrink: 0;
+}
+
+span.TrustedManagerCount {
+	background: rgba(34, 170, 144, 0.14);
+	color: #147a66;
+	border-radius: 999px;
+	padding: 2px 9px;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.4;
+}
+
+button.TrustedManagerClose {
+	width: 30px;
+	height: 30px;
+	padding: 5px;
+	border-radius: 8px;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition: background .15s;
+	flex-shrink: 0;
+}
+
+button.TrustedManagerClose:hover {
+	background: rgba(0, 0, 0, 0.08);
+}
+
+button.TrustedManagerClose img {
+	width: 100%;
+	height: 100%;
+	filter: invert(1);
+	pointer-events: none;
+}
+
+div.TrustedManagerAddSection {
+	padding: 10px 14px;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+	flex-shrink: 0;
+}
+
+div.TrustedManagerLoadingBar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 13px;
+	opacity: 0.85;
+	min-height: 36px;
+}
+
+div.TrustedManagerLoadingBar m3loader {
+	flex-shrink: 0;
+}
+
+div.TrustedManagerAddWrap {
+	position: relative;
+	width: 100%;
+}
+
+input.TrustedManagerAddInput {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 9px 12px;
+	border-radius: 10px;
+	border: 1px solid rgba(0, 0, 0, 0.16);
+	background: #f6f8fa;
+	color: #1f2328;
+	font-size: 14px;
+	outline: none;
+	transition: border-color .15s, box-shadow .15s;
+}
+
+input.TrustedManagerAddInput:focus {
+	border-color: #22aa90;
+	box-shadow: 0 0 0 2px rgba(34, 170, 144, 0.2);
+}
+
+div.dropdown-list.TrustedManagerDropdownList {
+	z-index: 1150;
+	max-height: 260px;
+	overflow-y: auto;
+	padding: 5px;
+	gap: 4px;
+	background: rgba(255, 255, 255, 0.97);
+	border: 1px solid rgba(0, 0, 0, 0.14);
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+	border-radius: 12px;
+	box-sizing: border-box;
+}
+
+div.dropdown-list.TrustedManagerDropdownList > div {
+	padding: 8px 12px;
+	border-radius: 8px;
+	background: transparent;
+	color: #1f2328;
+	font-size: 13.5px;
+	cursor: pointer;
+	transition: background .12s, color .12s;
+}
+
+div.dropdown-list.TrustedManagerDropdownList > div:hover {
+	background: rgba(34, 170, 144, 0.14);
+	color: #147a66;
+}
+
+div.TrustedManagerBody {
+	flex: 1;
+	overflow-y: auto;
+	padding: 10px 14px 14px;
+	min-height: 160px;
+}
+
+div.TrustedManagerList {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+div.TrustedManagerItem {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 10px;
+	padding-right: 8px;
+	border-radius: 10px;
+	background: #f6f8fa;
+	border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+div.TrustedManagerItemInfo {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+div.TrustedManagerItemName {
+	font-size: 14px;
+	font-weight: 500;
+	word-break: break-word;
+}
+
+div.TrustedManagerItemSub {
+	font-size: 12px;
+	opacity: 0.65;
+}
+
+button.TrustedManagerRemoveBtn {
+	padding: 6px 10px;
+	border-radius: 4px;
+	border: none;
+	background: rgba(217, 72, 72, 0.08);
+	color: #c93434;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background .15s, opacity .15s;
+}
+
+button.TrustedManagerRemoveBtn:hover:not(:disabled) {
+	background: rgba(217, 72, 72, 0.18);
+}
+
+button.TrustedManagerRemoveBtn:disabled {
+	opacity: 0.55;
+	cursor: wait;
+}
+
+button.TrustedManagerRetryBtn {
+	padding: 6px 12px;
+	border-radius: 8px;
+	border: none;
+	background: #22aa90;
+	color: #ffffff;
+	font-size: 12.5px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background .15s;
+}
+
+button.TrustedManagerRetryBtn:hover {
+	background: #1c927b;
+}
+
+div.TrustedManagerEmpty {
+	padding: 36px 16px;
+	text-align: center;
+	opacity: 0.65;
+	font-size: 14px;
 }
  
 `; document.body.after(styles);
