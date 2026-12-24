@@ -90,6 +90,7 @@ async function UpdateSettings() {
 	} else {
 		cssContent += whiteThemeCssContent;
 	}
+	document.body.dataset.cardSide = String(newSettings.CardManagementSide ?? 0);
 	if (newSettings.CardManagementSide !== 0) {
 		cssContent += `
 			div.CustomHWDiv div.content div.hwBlock div.info {order: ${newSettings.CardManagementSide}}

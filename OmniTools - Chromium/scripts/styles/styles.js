@@ -754,13 +754,33 @@ body.ShiftV div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed
     overflow: hidden;
 }
 
-body.ShiftV div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed):has(> div.hwPreview.studentPreview:not(.hideBlock):hover) > div.hwPreview.teacherPreview:not(.hideBlock) {
+body.ShiftV:not([data-card-side="-1"]):not([data-card-side="1"]) div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed):has(> div.hwPreview.studentPreview:not(.hideBlock):hover) > div.hwPreview.teacherPreview:not(.hideBlock) {
     margin-left: -16.5%;
     flex-shrink: 0;
 }
 
-body.ShiftV div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed):has(> div.hwPreview.teacherPreview:not(.hideBlock):hover) > div.hwPreview.studentPreview:not(.hideBlock) {
+body.ShiftV:not([data-card-side="-1"]):not([data-card-side="1"]) div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed):has(> div.hwPreview.teacherPreview:not(.hideBlock):hover) > div.hwPreview.studentPreview:not(.hideBlock) {
     margin-right: -16.5%;
+    flex-shrink: 0;
+}
+
+body.ShiftV[data-card-side="1"] div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed):has(> div.hwPreview.teacherPreview:not(.hideBlock):hover) > div.hwPreview.studentPreview:not(.hideBlock) {
+    max-width: 26%;
+    flex-shrink: 0;
+}
+
+body.ShiftV[data-card-side="1"] div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed):has(> div.hwPreview.studentPreview:not(.hideBlock):hover) > div.hwPreview.teacherPreview:not(.hideBlock) {
+    margin-left: -7%;
+    flex-shrink: 0;
+}
+
+body.ShiftV[data-card-side="-1"] div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed):has(> div.hwPreview.studentPreview:not(.hideBlock):hover) > div.hwPreview.teacherPreview:not(.hideBlock) {
+    max-width: 26%;
+    flex-shrink: 0;
+}
+
+body.ShiftV[data-card-side="-1"] div.CustomHWDiv:not(.RapidShown) div.content div.hwBlock:not(.closed):has(> div.hwPreview.teacherPreview:not(.hideBlock):hover) > div.hwPreview.studentPreview:not(.hideBlock) {
+    margin-right: -7%;
     flex-shrink: 0;
 }
 

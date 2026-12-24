@@ -147,7 +147,8 @@ async function ListenForSideSelection() {
 	previews.forEach(side => {
 		side.onclick = async () => {
 			let newSide = Number(side.getAttribute('value'));
-			if (newSide === NaN) return;
+			if (Number.isNaN(newSide)) return;
+			
 			await Settings.set("CardManagementSide", newSide);
 			previews.forEach(s => {s.classList.remove('Chosen');})
 			UpdateMainDiv(newSide);
