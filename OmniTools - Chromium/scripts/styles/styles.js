@@ -3507,6 +3507,33 @@ div.TrustedManagerAddSection {
 	flex-shrink: 0;
 }
 
+div.TrustedManagerModal div.faqDiv {
+	padding-bottom: 10px;
+	border-bottom: solid 1px rgba(255, 255, 255, 0.1);
+	
+	span {
+		margin: 10px;
+		margin-bottom: 0px;
+		border-radius: 10px;
+		background: #8e6b474f;
+		padding: 10px;
+		display: block;
+	
+		img {
+			display: inline-block;
+			top: 2px;
+			position: relative;
+			background: #11111180;
+			padding: 1px;
+			margin: 0px 14px;
+			height: 10px;
+			border-radius: 3px;
+			scale: 2.5;
+		}
+	}
+	
+}
+
 div.TrustedManagerLoadingBar {
 	display: flex;
 	align-items: center;

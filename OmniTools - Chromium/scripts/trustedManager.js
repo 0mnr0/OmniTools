@@ -160,11 +160,19 @@
 
 		const addSection = document.createElement('div');
 		addSection.className = 'TrustedManagerAddSection';
+		
+		
+		const faqDiv = document.createElement('div');
+		faqDiv.className='faqDiv';
+		faqDiv.innerHTML = `
+			<span> Система доверенного студента позволяет ставить указанным ученикам конкретные отметки в домашних работах автоматически. Для этого - добавьте студента который всегда делает домашку хорошо, зайдите в управление домашними работами и запустите RapidFuzz (это вот этот значок: <img src="${RapidFuzzIcon}">) </span>
+		`
+		
 
 		const body = document.createElement('div');
 		body.className = 'TrustedManagerBody';
 
-		modal.append(header, addSection, body);
+		modal.append(header, faqDiv, addSection, body);
 		overlay.appendChild(modal);
 		document.body.appendChild(overlay);
 
@@ -285,6 +293,9 @@
 			destroyDropdown();
 			addSection.innerHTML = '';
 
+			
+			
+			
 			const wrap = document.createElement('div');
 			wrap.className = 'TrustedManagerAddWrap';
 

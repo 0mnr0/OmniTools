@@ -1,4 +1,6 @@
 const DeveloperHash = "82cb119234503";
+const isFirefox = navigator.userAgent.toLowerCase().includes('firefox');
+const BrowserContext = isFirefox ? browser : chrome;
 let lastCityId = null;
 let CurrentSettings = {};
 let TeacherUID = null;
@@ -1062,3 +1064,4 @@ function GetActiveLenta() {
 
 
 const TrustedStudentBadgeHint = "Ставьте статус надежности тем ученикам которые действительно всё знают и не подводят. Напротив таких ребят будет соответствующий бейджик. Rapid Mark может автоматически ставить таким чувачкам наивысшую оценку в из работах";
+const RapidFuzzIcon = getIcon('icons/function.svg');

@@ -300,7 +300,7 @@ function OpenCustomHomeworkWindow() {
 				
 				<div class="backGuestures">		
 					<img id="helpMe" src="${getIcon('/icons/help.svg')}" title="Рекомандации по работе">
-					<img id="function" src="${getIcon('/icons/function.svg')}" title="Rapid Mark">
+					<img id="function" src="${RapidFuzzIcon}" title="Rapid Mark">
 					<img id="filter" src="${getIcon('/icons/filter.svg')}" title="Фильтр">
 					<img id="fullscreen" src="${getIcon('/icons/fullscreen.svg')}" title="Переключить полноэкранный режим">
 					<img id="close" src="${getIcon('/icons/cancel.svg')}" title="Закрыть">

@@ -1,6 +1,3 @@
-const isFirefox = navigator.userAgent.toLowerCase().includes('firefox');
-const BrowserContext = isFirefox ? browser : chrome;
-
 const Settings = {
 	  get(key, defValue) {
 		return new Promise(resolve => {
