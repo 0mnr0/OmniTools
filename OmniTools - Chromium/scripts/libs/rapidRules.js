@@ -58,8 +58,8 @@
 
 			ALL_TRUSTED: {
 				type: "ALL_TRUSTED",
-				text: "%op% надёжности",
-				previewText: "Статус надёжного ученика (есть / нет)",
+				text: "%op% доверенного",
+				previewText: "Статус доверенного ученика",
 				params: [],
 				negation: {
 					positive: "есть статус",
@@ -157,8 +157,8 @@
 			},
 			SET_RANDOM_BETWEEN: {
 				type: "SET_RANDOM_BETWEEN",
-				text: 'случайно между %a% и %b% (надёжным — максимум)',
-				previewText: "Выставить случайно из указанного интервала (надёжный ученик всё равно получит максимальную оценку)",
+				text: 'случайно между %a% и %b% (доверенным — максимум)',
+				previewText: "Выставить случайно из указанного интервала (доверенный ученик всё равно получит максимальную оценку)",
 				params: [
 					{ key: "a", type: "mark", defaultValue: "", placeholder: "От" },
 					{ key: "b", type: "mark", defaultValue: "", placeholder: "До" }
@@ -166,8 +166,8 @@
 			},
 			SET_RANDOM_BETWEEN_TRUSTED_IGNORED: {
 				type: "SET_RANDOM_BETWEEN_TRUSTED_IGNORED",
-				text: 'случайно между %a% и %b% (включая надёжных)',
-				previewText: "Выставить случайно из указанного интервала (включая надёжных учеников)",
+				text: 'случайно между %a% и %b% (включая доверенных)',
+				previewText: "Выставить случайно из указанного интервала (включая доверенных учеников)",
 				params: [
 					{ key: "a", type: "mark", defaultValue: "", placeholder: "От" },
 					{ key: "b", type: "mark", defaultValue: "", placeholder: "До" }

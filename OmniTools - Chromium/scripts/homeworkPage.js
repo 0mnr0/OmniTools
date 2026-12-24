@@ -873,9 +873,9 @@ function GetHighestMark(SearchDiv) {
 
 function GetTrustedStudBadge() {
 	return `
-			<span class=badge title="Для этого ученика установлена метка надёжности" trustbadge>
+			<span class=badge title="Вы сообщили что считаете этого ученика надёжным" trustbadge>
 				<img badgeicon src="${getIcon('/icons/handshake.svg')}">
-				<span>Надёжный ученик</span>
+				<span>Доверенный ученик</span>
 			</span>
 			`
 }
@@ -1064,10 +1064,10 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 		dd.setOptions([
 			{ text: "Скрыть работу", type: "option", callbackName: "hideWork" },
 			{ 
-				text: "Метка надежности",
+				text: "Метка доверенности",
 				type: "checkbox",
 				callbackName: "switchReliabilityFlag",
-				hint: "Ставьте статус надежности тем ученикам которые действительно всё знают и не подводят. Напротив таких ребят будет соответствующий бейджик. Rapid Mark будет автоматически ставить таким чувачкам наивысшую оценку",
+				hint: TrustedStudentBadgeHint,
 				callBefore: async ({ option }) => {
 					option.setVisible(StudentID !== null);					
 				    option.checked = await TrustedStudentManager.isTrusted(StudentID);

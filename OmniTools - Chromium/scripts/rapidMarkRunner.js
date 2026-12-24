@@ -82,8 +82,8 @@
 				return {
 					passed: false,
 					reason: rule.negated
-						? "У ученика есть статус надёжного ученика (исключено правилом)"
-						: "У ученика нет статуса надёжного ученика"
+						? "У ученика есть статус \"Доверенного\" (исключено правилом)"
+						: "У ученика нет статуса \"Доверенного\""
 				};
 			}
 
@@ -249,7 +249,7 @@
 					const mark = (Number.isInteger(maxAvailableMark) && maxAvailableMark > 0)
 						? maxAvailableMark
 						: hi;
-					return { mark, note: "Надёжный ученик — максимальная оценка" };
+					return { mark, note: "Доверенный ученик — максимальная оценка" };
 				}
 				const mark = Math.floor(rng() * (hi - lo + 1)) + lo;
 				return {
@@ -727,7 +727,7 @@
 		const badgesRow = createEl("div", "RapidWorkBadgesRow");
 		badgesRow.appendChild(createEl("span", `RapidWorkStatusBadge ${badgeClass}`, badgeText));
 		if (step.isTrusted) {
-			badgesRow.appendChild(createEl("span", "RapidWorkTrustedBadge", "Надёжный ученик"));
+			badgesRow.appendChild(createEl("span", "RapidWorkTrustedBadge", "Доверенный ученик"));
 		}
 		if (options.actionElement) {
 			badgesRow.appendChild(options.actionElement);

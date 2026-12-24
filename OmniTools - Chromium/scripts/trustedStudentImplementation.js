@@ -250,7 +250,7 @@
 			trustBadge.src = getIcon('icons/handshake.svg');
 			trustBadge.className = 'TrustBadgeInline';
 			trustBadge.setAttribute('trustedbadge', '');
-			trustBadge.title = 'Вы отметили этого ученика как "Надёжного"';
+			trustBadge.title = 'Вы отметили этого ученика как "Доверенного"';
 			numberEl.appendChild(trustBadge);
 			return trustBadge;
 		} else {
@@ -296,7 +296,8 @@
 
 			trustStudController.setOptions([
 				{
-					text: "Надёжный студент",
+					text: "Доверенный студент",
+					hint: TrustedStudentBadgeHint,
 					type: "checkbox",
 					callbackName: "setTrustedStatus",
 					checked: isStudentTrusted
