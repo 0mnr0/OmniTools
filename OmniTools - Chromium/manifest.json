@@ -31,6 +31,7 @@
 			"scripts/libs/DropdownController.js",
 			"scripts/libs/AnchoredDropdown.js",
 			"scripts/libs/rapidRules.js",
+			"scripts/libs/promptTokens.js",
 			"scripts/libs/hashLib.js",
 			
 			"scripts/styles/darkTheme.js",
@@ -44,6 +45,7 @@
 			"scripts/trustedStudentImplementation.js",
 			"scripts/rapidMarkRunner.js",
 			"scripts/rapidMark.js",
+			"scripts/promptHelper.js",
 			"scripts/hookLeftBar.js",
 			"scripts/HomeworkPreview.js",
 			"scripts/trustStudent.js",

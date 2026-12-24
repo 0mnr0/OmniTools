@@ -3658,5 +3658,760 @@ div.TrustedManagerEmpty {
 	opacity: 0.65;
 	font-size: 14px;
 }
+
+
+
+img.OT_promptEditorButton {
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    z-index: 10;
+    width: 22px;
+    height: 22px;
+    background: #444;
+    padding: 1px;
+    object-fit: contain;
+    cursor: pointer;
+    border-radius: 5px;
+}
+ 
+ 
+div.PromptEditor {
+	position: fixed;
+	inset: 0;
+	z-index: 100000000;
+	background: rgba(0, 0, 0, 0.45);
+	backdrop-filter: blur(4px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	box-sizing: border-box;
+}
+
+div.PromptEditor div.Content {
+    display: flex;
+    interpolate-size: allow-keywords;
+    flex-direction: column;
+    transition: all .25s;
+    width: min(760px, 94vw);
+    max-height: 90vh;
+    padding: 18px 20px;
+    background: #ffffff;
+    color: #1f2328;
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+div.PromptEditor div.Content * {
+	font-family: 'Roboto', system-ui, sans-serif;
+	box-sizing: border-box;
+}
+
+div.PromptEditor div.Content h3 {
+	font-size: 19px;
+	font-weight: 600;
+	margin: 0;
+	line-height: 1.3;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+div.PromptEditor div.Content div.Title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+	margin-bottom: 14px;
+	flex-shrink: 0;
+}
+
+div.PromptEditor div.Content div.Title img {
+	width: 28px;
+	height: 28px;
+	padding: 3px;
+	border-radius: 8px;
+	cursor: pointer;
+	flex-shrink: 0;
+	filter: invert(0.8);
+	opacity: 0.72;
+	transition: opacity .15s, background .15s;
+}
+
+div.PromptEditor div.Content div.Title img:hover {
+	opacity: 1;
+}
+
+div.PromptEditor div.Content div.TitleActions,
+div.PromptEditor div.Content div.PromptTitleActions {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+div.PromptEditor.is-fullscreen {
+	padding: 0;
+}
+
+div.PromptEditor.is-fullscreen div.Content {
+	width: 100vw;
+	height: 100vh;
+	max-height: 100vh;
+	border-radius: 0;
+	border: none;
+}
+
+div.PromptEditor div.PromptEditorWorkspace {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-height: 0;
+}
+
+div.PromptEditor.is-fullscreen div.Content div.Editor.Visible {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+}
+
+div.PromptEditor.is-fullscreen div.PromptEditorWorkspace {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 14px;
+	flex: 1;
+	min-height: 0;
+	align-items: stretch;
+}
+
+div.PromptEditor.is-fullscreen div.PromptRichEditorWrap {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
+div.PromptEditor.is-fullscreen div.PromptRichEditor {
+	flex: 1;
+	min-height: 0;
+	max-height: none;
+}
+
+div.PromptEditor.is-fullscreen div.PromptPreviewBox {
+	min-width: 0;
+	min-height: 0;
+}
+
+div.PromptEditor.is-fullscreen div.PromptPreviewBody {
+	flex: 1;
+	min-height: 0;
+	max-height: none;
+}
+
+@media (max-width: 720px) {
+	div.PromptEditor.is-fullscreen div.PromptEditorWorkspace {
+		grid-template-columns: 1fr;
+	}
+	div.PromptEditor.is-fullscreen div.Content div.Editor.Visible {
+		overflow-y: auto;
+	}
+}
+
+div.PromptEditor.is-fullscreen div.PromptManagerView {
+	flex: 1;
+}
+
+div.PromptEditor div.RunVariants {
+	display: none;
+}
+
+div.PromptEditor.VariationChoose div.Content div.RunVariants {
+	display: flex;
+	gap: 10px;
+	flex-direction: column;
+}
+
+div.PromptEditor.VariationChoose div.Content div.Title img#GoBack,
+div.PromptEditor.UidMissing div.Content div.Title img#GoBack {
+	display: none;
+}
+
+div.PromptEditor.VariationChoose div.Content div.Editor,
+div.PromptEditor.UidMissing div.Content div.Editor,
+div.PromptEditor.ManageMode div.Content div.Editor {
+	display: none;
+}
+
+div.PromptEditor.UidMissing div.Content div.RunVariants,
+div.PromptEditor.ManageMode div.Content div.RunVariants {
+	display: none;
+}
+
+div.PromptEditor:not(.UidMissing) div.PromptUidError {
+	display: none;
+}
+
+div.PromptEditor:not(.ManageMode) div.PromptManagerView {
+	display: none;
+}
+
+div.PromptEditor div.PromptUidError {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 12px;
+	padding: 28px 20px;
+	border-radius: 12px;
+	background: rgba(217, 72, 72, 0.06);
+	border: 1px solid rgba(217, 72, 72, 0.25);
+}
+
+div.PromptEditor h4.PromptUidErrorTitle {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+	color: #c93434;
+}
+
+div.PromptEditor p.PromptUidErrorText {
+	margin: 0;
+	max-width: 480px;
+	font-size: 13.5px;
+	line-height: 1.5;
+	opacity: 0.85;
+}
+
+div.PromptEditor button.PromptUidRetryBtn {
+	padding: 9px 18px;
+	border-radius: 9px;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	border: none;
+}
+
+div.PromptEditor div.PromptManagerView {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-height: 0;
+	flex: 1;
+}
+
+div.PromptEditor div.PromptManageToolbar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-shrink: 0;
+}
+
+div.PromptEditor input.PromptManageSearch {
+	flex: 1;
+	min-width: 0;
+	padding: 8px 12px;
+	border-radius: 9px;
+	border: 1px solid rgba(0, 0, 0, 0.16);
+	background: #f6f8fa;
+	color: #1f2328;
+	font-size: 13.5px;
+	outline: none;
+	transition: border-color .15s, box-shadow .15s;
+}
+
+div.PromptEditor input.PromptManageSearch:focus {
+	border-color: #22aa90;
+	box-shadow: 0 0 0 2px rgba(34, 170, 144, 0.2);
+}
+
+div.PromptEditor span.PromptManageCount {
+	flex-shrink: 0;
+	font-size: 12.5px;
+	font-weight: 500;
+	opacity: 0.7;
+	white-space: nowrap;
+}
+
+div.PromptEditor div.PromptManageList {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	overflow-y: auto;
+	min-height: 140px;
+	padding-right: 2px;
+	flex: 1;
+}
+
+div.PromptEditor div.PromptManageItem {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: #f6f8fa;
+	border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+div.PromptEditor div.PromptManageItemInfo {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+	flex: 1;
+}
+
+div.PromptEditor div.PromptManageItemNameRow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+div.PromptEditor span.PromptManageItemName {
+	font-size: 14px;
+	font-weight: 600;
+	word-break: break-word;
+}
+
+div.PromptEditor span.PromptManageCurrentTag {
+	padding: 1px 7px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	background: rgba(34, 170, 144, 0.16);
+	color: #147a66;
+}
+
+div.PromptEditor span.PromptManageItemMeta {
+	font-size: 12px;
+	opacity: 0.68;
+}
+
+div.PromptEditor div.PromptManageItemSnippet {
+	font-size: 12.5px;
+	line-height: 1.4;
+	opacity: 0.82;
+	word-break: break-word;
+}
+
+div.PromptEditor div.PromptManageItemActions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+div.PromptEditor button.PromptManageEditBtn,
+div.PromptEditor button.PromptManageDeleteBtn {
+	padding: 6px 10px;
+	border-radius: 7px;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	border: 1px solid transparent;
+	transition: background .15s, border-color .15s, opacity .15s;
+}
+
+div.PromptEditor button.PromptManageEditBtn {
+	background: rgba(34, 170, 144, 0.12);
+	color: #147a66;
+	border-color: rgba(34, 170, 144, 0.3);
+}
+
+div.PromptEditor button.PromptManageEditBtn:hover:not(:disabled) {
+	background: rgba(34, 170, 144, 0.22);
+}
+
+div.PromptEditor button.PromptManageDeleteBtn {
+	background: rgba(217, 72, 72, 0.08);
+	color: #c93434;
+	border-color: rgba(217, 72, 72, 0.25);
+}
+
+div.PromptEditor button.PromptManageDeleteBtn:hover:not(:disabled) {
+	background: rgba(217, 72, 72, 0.18);
+}
+
+div.PromptEditor button.PromptManageEditBtn:disabled,
+div.PromptEditor button.PromptManageDeleteBtn:disabled {
+	opacity: 0.5;
+	cursor: wait;
+}
+
+div.PromptEditor div.PromptManageEmpty {
+	padding: 32px 16px;
+	text-align: center;
+	font-size: 13.5px;
+	opacity: 0.6;
+	border: 1px dashed rgba(0, 0, 0, 0.14);
+	border-radius: 10px;
+}
+
+div.PromptEditor div.RunVariants button.Variant {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+	width: 100%;
+	text-align: left;
+	padding: 14px 16px;
+	border-radius: 12px;
+	border: 1px solid rgba(0, 0, 0, 0.12);
+	background: #f6f8fa;
+	color: #1f2328;
+	cursor: pointer;
+	transition: background .15s, border-color .15s, transform .12s;
+}
+
+div.PromptEditor div.RunVariants button.Variant:hover:not(:disabled) {
+	background: rgba(34, 170, 144, 0.08);
+	border-color: rgba(34, 170, 144, 0.45);
+	transform: translateY(-1px);
+}
+
+div.PromptEditor div.RunVariants button.Variant:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+div.PromptEditor div.PromptVariantMain {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+}
+
+div.PromptEditor span.PromptVariantTitle {
+	font-size: 14.5px;
+	font-weight: 600;
+}
+
+div.PromptEditor span.PromptVariantDesc {
+	font-size: 12.5px;
+	opacity: 0.7;
+	word-break: break-word;
+}
+
+div.PromptEditor span.PromptVariantBadge {
+	flex-shrink: 0;
+	padding: 4px 9px;
+	border-radius: 999px;
+	font-size: 11.5px;
+	font-weight: 600;
+	background: rgba(0, 0, 0, 0.07);
+	color: #57606a;
+}
+
+div.PromptEditor span.PromptVariantBadge.is-custom {
+	background: rgba(34, 170, 144, 0.16);
+	color: #147a66;
+}
+
+div.PromptEditor div.Content div.Editor:not(.Visible) {
+	display: none;
+}
+
+div.PromptEditor div.Content div.Editor.Visible {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-height: 0;
+	overflow-y: auto;
+	padding-right: 2px;
+}
+
+div.PromptEditor span.PromptEditorSubtitle {
+	font-size: 13px;
+	opacity: 0.75;
+	line-height: 1.4;
+}
+
+div.PromptEditor div.PromptTokenPalette {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: #f6f8fa;
+	border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+div.PromptEditor div.PromptPaletteLabel {
+	font-size: 12px;
+	font-weight: 500;
+	opacity: 0.72;
+}
+
+div.PromptEditor div.PromptPaletteItems {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+div.PromptEditor button.PromptPaletteChip {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 10px;
+	border-radius: 7px;
+	font-size: 12.5px;
+	font-weight: 500;
+	line-height: 1.3;
+	border: 1px solid transparent;
+	cursor: grab;
+	user-select: none;
+	transition: transform .12s, box-shadow .12s, background .15s, opacity .15s;
+}
+
+div.PromptEditor button.PromptPaletteChip:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+div.PromptEditor button.PromptPaletteChip:active,
+div.PromptEditor button.PromptPaletteChip.is-dragging {
+	cursor: grabbing;
+	opacity: 0.55;
+}
+
+div.PromptEditor button.PromptPaletteChip.is-used {
+	display: none;
+}
+
+div.PromptEditor span.PromptPaletteEmpty {
+	font-size: 12.5px;
+	opacity: 0.55;
+	font-style: italic;
+	padding: 3px 2px;
+}
+
+div.PromptEditor button.PromptPaletteChip.is-student,
+div.PromptEditor span.PromptToken.is-student,
+div.PromptEditor span.PromptPreviewValue.is-student {
+	background: rgba(34, 170, 144, 0.13);
+	border-color: rgba(34, 170, 144, 0.35);
+	color: #147a66;
+}
+
+div.PromptEditor button.PromptPaletteChip.is-stats,
+div.PromptEditor span.PromptToken.is-stats,
+div.PromptEditor span.PromptPreviewValue.is-stats {
+	background: rgba(59, 130, 246, 0.12);
+	border-color: rgba(59, 130, 246, 0.35);
+	color: #1d4ed8;
+}
+
+div.PromptEditor button.PromptPaletteChip.is-settings,
+div.PromptEditor span.PromptToken.is-settings,
+div.PromptEditor span.PromptPreviewValue.is-settings {
+	background: rgba(210, 153, 34, 0.15);
+	border-color: rgba(210, 153, 34, 0.45);
+	color: #9a6700;
+}
+
+div.PromptEditor div.PromptRichEditorWrap {
+	position: relative;
+	width: 100%;
+}
+
+div.PromptEditor div.PromptRichEditor {
+	min-height: 180px;
+	max-height: 300px;
+	overflow-y: auto;
+	padding: 12px 14px;
+	border-radius: 10px;
+	border: 1px solid rgba(0, 0, 0, 0.18);
+	background: #f8fafb;
+	color: #1f2328;
+	font-size: 13.5px;
+	line-height: 1.75;
+	white-space: pre-wrap;
+	word-break: break-word;
+	outline: none;
+	transition: border-color .15s, box-shadow .15s, background .15s;
+}
+
+div.PromptEditor div.PromptRichEditor:focus,
+div.PromptEditor div.PromptRichEditor.is-dragover {
+	border-color: #22aa90;
+	box-shadow: 0 0 0 2px rgba(34, 170, 144, 0.2);
+}
+
+div.PromptEditor div.PromptRichEditor:empty::before {
+	content: attr(data-placeholder);
+	opacity: 0.45;
+	pointer-events: none;
+}
+
+div.PromptEditor span.PromptToken {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 1px 5px 1px 8px;
+	margin: 0 2px;
+	border-radius: 6px;
+	border: 1px solid transparent;
+	font-size: 12.5px;
+	font-weight: 500;
+	line-height: 1.35;
+	vertical-align: baseline;
+	user-select: none;
+	cursor: grab;
+	transition: opacity .15s, box-shadow .15s;
+}
+
+div.PromptEditor span.PromptToken:active {
+	cursor: grabbing;
+}
+
+div.PromptEditor span.PromptToken.is-dragging {
+	opacity: 0.4;
+}
+
+div.PromptEditor button.PromptTokenRemove {
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	border: none;
+	border-radius: 4px;
+	background: transparent;
+	color: inherit;
+	opacity: 0.72;
+	font-size: 14px;
+	line-height: 1;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition: background .15s, opacity .15s, color .15s;
+}
+
+div.PromptEditor button.PromptTokenRemove:hover {
+	opacity: 1;
+	background: rgba(217, 72, 72, 0.16);
+	color: #c93434;
+}
+
+div.PromptEditor div.PromptDropCaret {
+	position: absolute;
+	width: 2px;
+	background: #22aa90;
+	border-radius: 2px;
+	pointer-events: none;
+	display: none;
+	z-index: 5;
+	box-shadow: 0 0 6px rgba(34, 170, 144, 0.55);
+}
+
+div.PromptEditor div.PromptPreviewBox {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: rgba(0, 0, 0, 0.03);
+	border: 1px dashed rgba(0, 0, 0, 0.16);
+}
+
+div.PromptEditor div.PromptPreviewHeader {
+	font-size: 11.5px;
+	font-weight: 600;
+	opacity: 0.65;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+div.PromptEditor div.PromptPreviewBody {
+	max-height: 160px;
+	overflow-y: auto;
+	font-size: 12.5px;
+	line-height: 1.55;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+div.PromptEditor span.PromptPreviewValue {
+	padding: 0 4px;
+	border-radius: 4px;
+	border: 1px solid transparent;
+	font-weight: 500;
+}
+
+div.PromptEditor span.PromptPreviewValue.is-empty {
+	opacity: 0.55;
+	font-style: italic;
+}
+
+div.PromptEditor span.PromptPreviewEmpty {
+	opacity: 0.5;
+	font-style: italic;
+}
+
+div.PromptEditor div.PromptEditorFooter {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding-top: 10px;
+	border-top: 1px solid rgba(0, 0, 0, 0.08);
+	flex-shrink: 0;
+}
+
+div.PromptEditor div.PromptFooterLeft,
+div.PromptEditor div.PromptFooterRight {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+div.PromptEditor div.PromptEditorFooter button {
+	padding: 8px 14px;
+	border-radius: 9px;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	border: 1px solid transparent;
+	transition: background .15s, border-color .15s, opacity .15s;
+}
+
+div.PromptEditor div.PromptEditorFooter button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+div.PromptEditor button.PromptResetBtn {
+	background: rgba(217, 72, 72, 0.08);
+	color: #c93434;
+	border-color: rgba(217, 72, 72, 0.25);
+}
+
+div.PromptEditor button.PromptResetBtn:hover:not(:disabled) {
+	background: rgba(217, 72, 72, 0.16);
+}
+
+div.PromptEditor button.PromptSecondaryBtn {
+	background: transparent;
+	color: #57606a;
+	border-color: rgba(0, 0, 0, 0.16);
+}
+
+div.PromptEditor button.PromptSecondaryBtn:hover:not(:disabled) {
+	background: rgba(0, 0, 0, 0.05);
+}
+
+div.PromptEditor button.PromptSaveBtn {
+	background: #22aa90;
+	color: #ffffff;
+}
+
+div.PromptEditor button.PromptSaveBtn:hover:not(:disabled) {
+	background: #1c927b;
+}
  
 `; document.body.after(styles);

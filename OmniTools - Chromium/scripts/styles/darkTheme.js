@@ -977,6 +977,165 @@ const darkThemeCssContent = `
 		background: rgba(34, 170, 144, 0.22);
 		color: #6ee7ce;
 	}
+
+	body div.PromptEditor div.Content {
+		background: var(--accent-2);
+		color: var(--accent-text);
+		border-color: rgba(255, 255, 255, 0.14);
+		box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+	}
+
+	body div.PromptEditor div.Content div.Title {
+		border-bottom-color: rgba(255, 255, 255, 0.12);
+	}
+
+	body div.PromptEditor div.Content div.Title img {
+		filter: none;
+	}
+
+	body div.PromptEditor div.Content div.Title img:hover {
+		background: rgba(255, 255, 255, 0.1);
+	}
+
+	body div.PromptEditor div.RunVariants button.Variant {
+		background: var(--accent-1);
+		color: var(--accent-text);
+		border-color: rgba(255, 255, 255, 0.12);
+	}
+
+	body div.PromptEditor div.RunVariants button.Variant:hover:not(:disabled) {
+		background: rgba(34, 170, 144, 0.16);
+		border-color: rgba(84, 177, 141, 0.55);
+	}
+
+	body div.PromptEditor span.PromptVariantBadge {
+		background: rgba(255, 255, 255, 0.08);
+		color: rgba(255, 245, 236, 0.72);
+	}
+
+	body div.PromptEditor span.PromptVariantBadge.is-custom {
+		background: rgba(34, 170, 144, 0.22);
+		color: #7ee3c3;
+	}
+
+	body div.PromptEditor div.PromptTokenPalette {
+		background: var(--accent-1);
+		border-color: rgba(255, 255, 255, 0.1);
+	}
+
+	body div.PromptEditor button.PromptPaletteChip.is-student,
+	body div.PromptEditor span.PromptToken.is-student,
+	body div.PromptEditor span.PromptPreviewValue.is-student {
+		background: rgba(34, 170, 144, 0.2);
+		border-color: rgba(84, 177, 141, 0.45);
+		color: #7ee3c3;
+	}
+
+	body div.PromptEditor button.PromptPaletteChip.is-stats,
+	body div.PromptEditor span.PromptToken.is-stats,
+	body div.PromptEditor span.PromptPreviewValue.is-stats {
+		background: rgba(59, 130, 246, 0.2);
+		border-color: rgba(96, 165, 250, 0.45);
+		color: #93c5fd;
+	}
+
+	body div.PromptEditor button.PromptPaletteChip.is-settings,
+	body div.PromptEditor span.PromptToken.is-settings,
+	body div.PromptEditor span.PromptPreviewValue.is-settings {
+		background: rgba(210, 153, 34, 0.22);
+		border-color: rgba(243, 200, 106, 0.5);
+		color: #f3c86a;
+	}
+
+	body div.PromptEditor div.PromptRichEditor {
+		background: var(--accent-input-bg);
+		color: var(--accent-text);
+		border-color: rgba(255, 255, 255, 0.16);
+	}
+
+	body div.PromptEditor button.PromptTokenRemove:hover {
+		background: rgba(255, 128, 128, 0.22);
+		color: var(--accent-red);
+	}
+
+	body div.PromptEditor div.PromptPreviewBox {
+		background: rgba(255, 255, 255, 0.03);
+		border-color: rgba(255, 255, 255, 0.14);
+	}
+
+	body div.PromptEditor div.PromptEditorFooter {
+		border-top-color: rgba(255, 255, 255, 0.1);
+	}
+
+	body div.PromptEditor button.PromptResetBtn {
+		background: rgba(255, 128, 128, 0.14);
+		border-color: rgba(255, 128, 128, 0.35);
+		color: var(--accent-red);
+	}
+
+	body div.PromptEditor button.PromptResetBtn:hover:not(:disabled) {
+		background: rgba(255, 128, 128, 0.24);
+	}
+
+	body div.PromptEditor button.PromptSecondaryBtn {
+		color: rgba(255, 245, 236, 0.78);
+		border-color: rgba(255, 255, 255, 0.18);
+	}
+
+	body div.PromptEditor button.PromptSecondaryBtn:hover:not(:disabled) {
+		background: rgba(255, 255, 255, 0.08);
+		color: var(--accent-text);
+	}
+
+	body div.PromptEditor div.PromptUidError {
+		background: rgba(255, 128, 128, 0.1);
+		border-color: rgba(255, 128, 128, 0.35);
+	}
+
+	body div.PromptEditor h4.PromptUidErrorTitle {
+		color: var(--accent-red);
+	}
+
+	body div.PromptEditor input.PromptManageSearch {
+		background: var(--accent-input-bg);
+		color: var(--accent-text);
+		border-color: rgba(255, 255, 255, 0.16);
+	}
+
+	body div.PromptEditor div.PromptManageItem {
+		background: var(--accent-1);
+		border-color: rgba(255, 255, 255, 0.1);
+		color: var(--accent-text);
+	}
+
+	body div.PromptEditor span.PromptManageCurrentTag {
+		background: rgba(34, 170, 144, 0.22);
+		color: #7ee3c3;
+	}
+
+	body div.PromptEditor button.PromptManageEditBtn {
+		background: rgba(34, 170, 144, 0.18);
+		border-color: rgba(84, 177, 141, 0.45);
+		color: #7ee3c3;
+	}
+
+	body div.PromptEditor button.PromptManageEditBtn:hover:not(:disabled) {
+		background: rgba(34, 170, 144, 0.28);
+	}
+
+	body div.PromptEditor button.PromptManageDeleteBtn {
+		background: rgba(255, 128, 128, 0.14);
+		border-color: rgba(255, 128, 128, 0.35);
+		color: var(--accent-red);
+	}
+
+	body div.PromptEditor button.PromptManageDeleteBtn:hover:not(:disabled) {
+		background: rgba(255, 128, 128, 0.24);
+	}
+
+	body div.PromptEditor div.PromptManageEmpty {
+		border-color: rgba(255, 255, 255, 0.16);
+	}
 	
 `
 

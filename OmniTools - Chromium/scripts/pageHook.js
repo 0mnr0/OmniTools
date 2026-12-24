@@ -21,7 +21,7 @@ function onDomChange() {
 		onAccountReset(); // in customAvatars
 	}
 	
-	
+	window.LoadPromptsData();
 	Listeners.Leave.TrustSystem();
 	Listeners.Enter.TrustSystem();
 		

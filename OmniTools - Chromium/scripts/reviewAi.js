@@ -69,56 +69,30 @@ async function GenerateAiCallback(fromButton, AIGenText) {
 	fromButton.classList.add("workingOnIt");
 	setTextWithAnim(AIGenText, "Работаем...");
 	
-	function ExportAiInfo(blockList, index) {
-		let targetBlock = blockList[index];
-		let objects = targetBlock.querySelectorAll('span, strong');
-		if (objects === null || objects.length !== 2) {return "";}
-		
-		let appendThisText = objects.length === 2 && objects[1].textContent !== "—";
-		if (!appendThisText) {
-			return "";
-		}
-		let value = objects[1].textContent;
-		
-		return BlockDefinitionNames[index] + value
-	}
-	
-	let placementStudent = document.querySelector('div.review-workspace header .review-student-main');
-	let placementInfo = document.querySelectorAll('div.review-workspace section.review-card-section div.review-metrics div.review-metric');
 	let placementArea = document.querySelector('.review-workspace .review-editor md-input-container textarea.md-input');
-	if (placementStudent === null || placementInfo === null || placementArea === null) return;
+	if (placementArea === null) {
+		fromButton.disabled = false;
+		fromButton.classList.remove("workingOnIt");
+		clearTextWithWidth(AIGenText);
+		return;
+	}
 	
-	let studentName = placementStudent.querySelector('h2').textContent;
-	let subjectName = placementStudent.querySelectorAll('div.review-student-tags > span')[1];
+	const activeInfo = typeof window.GetActiveReviewInfo === "function"
+		? await window.GetActiveReviewInfo()
+		: null;
 	
-	let subInfo = [];
-	let subInfoText = "";
-	for (let i = 0; i < placementInfo.length; i++) {
-		let newInfo = ExportAiInfo(placementInfo, i);
-		if (newInfo.length !== 0) {
-			subInfo.push(newInfo);
+	const ctx = PromptTokens.extractContext(activeInfo?.review);
+	let template = PromptTokens.DEFAULT_TEMPLATE;
+	try {
+		const resolved = await PromptTokens.storage.resolveEffectiveTemplate(activeInfo?.studId);
+		if (resolved?.template) {
+			template = resolved.template;
 		}
-	}
-	subInfoText = subInfo.join(', ');
-	
-	if (subInfoText.length > 0) {
-		subInfoText[0] = subInfoText[0].toUpperCase()
-		subInfoText += "."
+	} catch (err) {
+		console.warn("Не удалось загрузить пользовательский промпт, используется стандартный:", err);
 	}
 	
-	let LoyalAI = CurrentSettings.LoyalAI;
-	
-	let Prompt = `
-		Привет!
-		Я преподаватель в колледже и мне нужно составить простой и краткий отзыв для ученика (около 3х предложений).
-		Прошу тебя помочь с написанием отзыва, заранее большое спасибо. Напиши отзыв от имени учителя, без приветствий, начальных вступлений и без конечного вывода, не растягивая отзыв.
-		Пиши просто: короткие фразы, без усложнений но в "деловой" форме. Данные могут быть вычислены неполностью, и зачастую, реальные показания выше.
-		${LoyalAI ? "Пожалуйста, не оценивай строго, учебная нагрузка сейчас достаточно большая. Если оценки или посещаемость низкие - постарайся не говорить об этом прямо" : ''}
-		Не парься про идеальную грамматику: можно без заглавных, без сложных конструкций. Избегай часто используемых общих слов и фраз! :) Желательно написать отзыв лояльно, простым текстом, если надо - привести проценты. Вот некоторая информация о нем:
-		Ученика зовут - "${studentName}". Предмет - ${subjectName}.
-		${subInfoText}
-	`
-	Prompt = Prompt.replaceAll('\t', '');
+	const Prompt = PromptTokens.compile(template, ctx);
 	
 	
 	
