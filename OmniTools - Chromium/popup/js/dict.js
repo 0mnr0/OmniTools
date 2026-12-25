@@ -82,6 +82,21 @@ const DICT = {
 		'ShowSelectionPanelSide': 'Card Management Side',
 		
 		'ReadFAQ': 'Read F.A.Q.',
+		'WhatAboutAILearning': 'What about using AI to check homework?',
+		'WhatAboutAILearning.Awnser': 'Probably not right now. This technology would take an enormous amount of time to implement. The main problem is unsupported file types. Because of them, the feature’s effectiveness drops significantly; as an added bonus, students and teachers may, in some cases, attach memes instead of assignments. Students might write in the answer field that they didn’t understand the assignment without attaching any files. You can’t assign a grade in such cases, but how can you tell that a student’s answer isn’t suitable for grading? Answer: Run the context of the teacher’s assignment and the student’s work through a decision model (e.g., rate on a scale from 0 to 1 to determine whether the student’s work and the teacher’s assignment pass “certain” filters). However, you can either use such a neural network via an API—which costs a considerable amount of money—or develop your own just to filter out the junk (which will take about a month just to train it). Next, I’ll need to upload two files to some version of GPT-Luna and let it think for a bit, having it rate the work on a scale of 1 to 10 by describing the quality of the completed work, as well as giving it the option to reject the work altogether. Then I’ll have to feed that response back into another Decision model so that, based on the description, it selects from a predefined set of final ratings. How long do you think this will take?',
+		
+		'IFrameHTML': 'Why might an HTML page appear in the preview?',
+		'IFrameHTML.Awnser': "All previews (except for local images) are loaded in HTML format. But don't worry—I'm using an IFrame with an isolated context, so no script can escape the sandbox.",
+		
+		'LocalServerREQ': 'What You Need to Start a Local Server?',
+		'LocalServerREQ.Awnser': "To run a local server, you'll need at least 2 GB of RAM and 2 CPU cores. For optimal server performance, I recommend 3 GB of RAM and 4 CPU cores. You'll also need ~3 GB of free disk space, MongoDB, and Docker Compose",
+		
+		'WhyDoesReviewAILagging': 'Why the review generation process might not respond',
+		'WhyDoesReviewAILagging.Awnser': "Because some company is blocking the overseas servers I was using to route my proxy traffic for OpenAI. I recently switched to routing traffic through my own DNS, and so far it's working better than I expected",
+		
+		'WhatIsThisBehaivor': 'What is "Watching This Behavior"?',
+		'WhatIsThisBehaivor.Awnser': `Some genius figured out that they could use the API for personal purposes rather than to generate reviews.
+		As a result, daily token usage exceeded 200 million. I set up a safeguard that checked “certain” parameters but forgot to add a single character. As a result, everyone using HTTPS received that text, while HTTP requests were allowed through. I admit it—I’m an idiot.`,
 	},
 	
 	

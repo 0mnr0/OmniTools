@@ -6,11 +6,6 @@ class ServerManager {
 			visible: true
 		},
 		{
-			address: "http://0.0.0.0",
-			text: "Доступ к развёрнутому серверу",
-			visible: true
-		},
-		{
 			address: "http://127.0.0.1",
 			text: "Локальный сервер для разворачивания на текущей машине",
 			visible: true
