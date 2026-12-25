@@ -7,7 +7,6 @@ const whiteThemeCssContent = `
 		background: rgb(245 247 249 / 10%);
 	}
 
-	body div.RapidSubConditions div.dropdown-list.up,
 	body div.CustomHWDiv div.RapidWindow .dropdown-list,
 	body > div.dropdown-list.RapidDropdownList {
 		background: #afafaf;

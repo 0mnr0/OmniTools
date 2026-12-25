@@ -1,6 +1,5 @@
 (() => {
 	const CATEGORIES = ["SELECTION", "CONDITIONS", "MARKS"];
-	const COMBINATORS = { AND: "AND", OR: "OR" };
 
 	const AvailableRules = {
 		SELECTION: {
@@ -214,23 +213,11 @@
 		return copy;
 	}
 
-	function normalizeCombinator(val) {
-		return val === COMBINATORS.OR ? COMBINATORS.OR : COMBINATORS.AND;
-	}
-
 	function findRuleRef(id) {
 		for (let i = 0; i < rules.length; i++) {
 			const rule = rules[i];
 			if (rule.id === id) {
-				return { rule, parent: null, index: i, list: rules };
-			}
-			if (Array.isArray(rule.children)) {
-				for (let j = 0; j < rule.children.length; j++) {
-					const child = rule.children[j];
-					if (child.id === id) {
-						return { rule: child, parent: rule, index: j, list: rule.children };
-					}
-				}
+				return { rule, index: i, list: rules };
 			}
 		}
 		return null;
@@ -241,9 +228,7 @@
 		return {
 			...rule,
 			values: cloneValues(rule.values),
-			value: Array.isArray(rule.value) ? [...rule.value] : rule.value,
-			combinator: normalizeCombinator(rule.combinator),
-			children: Array.isArray(rule.children) ? rule.children.map(cloneRule) : []
+			value: Array.isArray(rule.value) ? [...rule.value] : rule.value
 		};
 	}
 
@@ -347,14 +332,6 @@
 		return values;
 	}
 
-	function isSubRuleOptionAvailable(parentId, type) {
-		const ref = findRuleRef(parentId);
-		if (!ref || ref.parent !== null || ref.rule.category !== "CONDITIONS") return false;
-		const def = getRuleDefinition("CONDITIONS", type);
-		if (!def) return false;
-		return ref.rule.type !== type && !(ref.rule.children || []).some(c => c.type === type);
-	}
-
 	function addRule(category, type, initialValues = {}, options = {}) {
 		const def = getRuleDefinition(category, type);
 		if (!def) return null;
@@ -374,9 +351,7 @@
 			value: undefined,
 			negated: def.negation
 				? Boolean(options?.negated ?? def.negation.defaultNegated ?? false)
-				: false,
-			combinator: normalizeCombinator(options?.combinator),
-			children: []
+				: false
 		};
 		syncLegacyValue(newRule, def);
 
@@ -384,72 +359,14 @@
 			const idx = rules.findIndex(r => r.category === category);
 			if (idx !== -1) {
 				rules[idx] = newRule;
-				emit({ action: "replace", category, rule: newRule, parentId: null });
+				emit({ action: "replace", category, rule: newRule });
 				return cloneRule(newRule);
 			}
 		}
 
 		rules.push(newRule);
-		emit({ action: "add", category, rule: newRule, parentId: null });
+		emit({ action: "add", category, rule: newRule });
 		return cloneRule(newRule);
-	}
-
-	function addSubRule(parentId, type, initialValues = {}, options = {}) {
-		const ref = findRuleRef(parentId);
-		if (!ref || ref.parent !== null || ref.rule.category !== "CONDITIONS") return null;
-
-		const def = getRuleDefinition("CONDITIONS", type);
-		if (!def) return null;
-
-		if (!Array.isArray(ref.rule.children)) {
-			ref.rule.children = [];
-		}
-
-		if (ref.rule.type === type || ref.rule.children.some(c => c.type === type)) {
-			return null;
-		}
-
-		const values = buildInitialRuleValues(def, initialValues);
-
-		const childRule = {
-			id: `rapid_rule_${++nextRuleId}`,
-			parentId: ref.rule.id,
-			category: "CONDITIONS",
-			type,
-			values,
-			value: undefined,
-			negated: def.negation
-				? Boolean(options?.negated ?? def.negation.defaultNegated ?? false)
-				: false,
-			combinator: normalizeCombinator(options?.combinator),
-			children: []
-		};
-		syncLegacyValue(childRule, def);
-
-		ref.rule.children.push(childRule);
-		emit({ action: "add", category: "CONDITIONS", rule: childRule, parentId: ref.rule.id });
-		return cloneRule(childRule);
-	}
-
-	function setRuleCombinator(id, combinator) {
-		const ref = findRuleRef(id);
-		if (!ref || ref.parent === null || ref.rule.category !== "CONDITIONS") return null;
-
-		ref.rule.combinator = normalizeCombinator(combinator);
-		emit({
-			action: "update",
-			category: ref.rule.category,
-			rule: ref.rule,
-			parentId: ref.parent.id
-		});
-		return cloneRule(ref.rule);
-	}
-
-	function toggleRuleCombinator(id) {
-		const ref = findRuleRef(id);
-		if (!ref || ref.parent === null || ref.rule.category !== "CONDITIONS") return null;
-
-		return setRuleCombinator(id, ref.rule.combinator === COMBINATORS.OR ? COMBINATORS.AND : COMBINATORS.OR);
 	}
 
 	function setRuleNegated(id, negated) {
@@ -462,8 +379,7 @@
 		emit({
 			action: "update",
 			category: ref.rule.category,
-			rule: ref.rule,
-			parentId: ref.parent?.id || null
+			rule: ref.rule
 		});
 		return cloneRule(ref.rule);
 	}
@@ -495,8 +411,7 @@
 		emit({
 			action: "update",
 			category: ref.rule.category,
-			rule: ref.rule,
-			parentId: ref.parent?.id || null
+			rule: ref.rule
 		});
 		return cloneRule(ref.rule);
 	}
@@ -508,8 +423,7 @@
 		emit({
 			action: "remove",
 			category: removed.category,
-			rule: removed,
-			parentId: ref.parent?.id || null
+			rule: removed
 		});
 		return true;
 	}
@@ -544,21 +458,6 @@
 			}
 			return String(val).trim();
 		});
-	}
-
-	function formatConditionBlockText(rule) {
-		const base = formatRuleText(rule);
-		if (!Array.isArray(rule?.children) || rule.children.length === 0) {
-			return base;
-		}
-		let expr = base;
-		for (const child of rule.children) {
-			const childText = formatRuleText(child);
-			if (!childText) continue;
-			const joiner = child.combinator === COMBINATORS.OR ? " или " : " и ";
-			expr += joiner + childText;
-		}
-		return `(${expr})`;
 	}
 
 	function validateRule(rule) {
@@ -624,17 +523,7 @@
 				const res = validateRule(rule);
 				if (!res.valid) {
 					for (const msg of res.errors) {
-						errors.push({ ruleId: rule.id, parentId: null, category, message: msg });
-					}
-				}
-				if (Array.isArray(rule.children)) {
-					for (const child of rule.children) {
-						const childRes = validateRule(child);
-						if (!childRes.valid) {
-							for (const msg of childRes.errors) {
-								errors.push({ ruleId: child.id, parentId: rule.id, category, message: msg });
-							}
-						}
+						errors.push({ ruleId: rule.id, category, message: msg });
 					}
 				}
 			}
@@ -652,24 +541,11 @@
 		const conditionRules = rules.filter(r => r.category === "CONDITIONS");
 		const markRule = rules.find(r => r.category === "MARKS") || null;
 
-		const conditionGroups = conditionRules.map(r => ({
-			id: r.id,
-			combinator: normalizeCombinator(r.combinator),
-			text: formatRuleText(r),
-			negated: Boolean(r.negated),
-			children: (r.children || []).map(c => ({
-				id: c.id,
-				combinator: normalizeCombinator(c.combinator),
-				text: formatRuleText(c),
-				negated: Boolean(c.negated)
-			}))
-		}));
-
 		const conditionItems = conditionRules
 			.map(r => ({
-				text: formatConditionBlockText(r),
-				negated: Boolean(r.negated),
-				combinator: normalizeCombinator(r.combinator)
+				id: r.id,
+				text: formatRuleText(r),
+				negated: Boolean(r.negated)
 			}))
 			.filter(item => Boolean(item.text));
 
@@ -677,7 +553,6 @@
 			selection: selectionRule ? formatRuleText(selectionRule) : null,
 			conditions: conditionItems.map(item => item.text),
 			conditionItems,
-			conditionGroups,
 			mark: markRule ? formatRuleText(markRule) : null
 		};
 
@@ -708,7 +583,6 @@
 
 	const RapidRules = {
 		CATEGORIES,
-		COMBINATORS,
 		AvailableRules,
 		getCategories,
 		getCategoryMeta,
@@ -716,20 +590,15 @@
 		getRuleDefinition,
 		canAddMultiple,
 		isRuleOptionAvailable,
-		isSubRuleOptionAvailable,
 		getRules,
 		getRuleById,
 		addRule,
-		addSubRule,
 		updateRule,
 		setRuleNegated,
 		toggleRuleNegated,
-		setRuleCombinator,
-		toggleRuleCombinator,
 		removeRule,
 		clearRules,
 		formatRuleText,
-		formatConditionBlockText,
 		validateRule,
 		validate,
 		buildSummary,

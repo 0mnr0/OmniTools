@@ -3,6 +3,8 @@
 	const MATCHED_DELAY_MS = 3300;
 	const ERROR_DELAY_MS = 2500;
 	const TIMER_TICK_MS = 30;
+	const DEFAULT_TIME_SCALE = 1;
+	const TIME_SCALE_OPTIONS = [0.25, 0.5, 1, 1.5, 2, 3];
 
 	let activeSession = null;
 
@@ -146,62 +148,6 @@
 		}
 	}
 
-	function evaluateConditionGroup(rule, hw, isTrusted) {
-		if (!rule) return { passed: true, reasons: [] };
-
-		const children = Array.isArray(rule.children) ? rule.children : [];
-		const clauses = [[rule]];
-		for (const child of children) {
-			if (child?.combinator === "OR") {
-				clauses.push([child]);
-			} else {
-				clauses[clauses.length - 1].push(child);
-			}
-		}
-
-		const failedClauseReasons = [];
-		let anyClausePassed = false;
-
-		for (const clause of clauses) {
-			const clauseErrors = [];
-			for (const term of clause) {
-				const res = evaluateSingleCondition(term, hw, isTrusted);
-				if (!res.passed && res.reason) {
-					clauseErrors.push(res.reason);
-				}
-			}
-			if (clauseErrors.length === 0) {
-				anyClausePassed = true;
-				break;
-			}
-			failedClauseReasons.push(...clauseErrors);
-		}
-
-		if (anyClausePassed) {
-			return { passed: true, reasons: [] };
-		}
-
-		if (clauses.length === 1) {
-			return { passed: false, reasons: failedClauseReasons };
-		}
-
-		const uniqueReasons = [];
-		for (const reason of failedClauseReasons) {
-			if (!uniqueReasons.includes(reason)) {
-				uniqueReasons.push(reason);
-			}
-		}
-
-		const blockText = typeof RapidRules !== "undefined" && typeof RapidRules.formatConditionBlockText === "function"
-			? RapidRules.formatConditionBlockText(rule)
-			: "группы условий";
-
-		return {
-			passed: false,
-			reasons: [`Не выполнено условие ${blockText}: ${uniqueReasons.join("; ")}`]
-		};
-	}
-
 	function evaluateAllConditions(conditionRules, hw, isTrusted, reviewType) {
 		if (reviewType === "requests" && String(hw?.bad_dz) === "0") {
 			return {
@@ -213,13 +159,9 @@
 		const list = Array.isArray(conditionRules) ? conditionRules : [];
 		const reasons = [];
 		for (const rule of list) {
-			const res = evaluateConditionGroup(rule, hw, isTrusted);
-			if (!res.passed) {
-				for (const msg of res.reasons) {
-					if (msg && !reasons.includes(msg)) {
-						reasons.push(msg);
-					}
-				}
+			const res = evaluateSingleCondition(rule, hw, isTrusted);
+			if (!res.passed && res.reason && !reasons.includes(res.reason)) {
+				reasons.push(res.reason);
 			}
 		}
 
@@ -277,13 +219,7 @@
 
 	function conditionsUseTrusted(conditionRules) {
 		const list = Array.isArray(conditionRules) ? conditionRules : [];
-		for (const rule of list) {
-			if (rule?.type === "ALL_TRUSTED") return true;
-			if (Array.isArray(rule?.children) && rule.children.some(c => c?.type === "ALL_TRUSTED")) {
-				return true;
-			}
-		}
-		return false;
+		return list.some(rule => rule?.type === "ALL_TRUSTED");
 	}
 
 	function hasInvalidConditionRule(conditionRules) {
@@ -291,15 +227,7 @@
 			return false;
 		}
 		const list = Array.isArray(conditionRules) ? conditionRules : [];
-		for (const rule of list) {
-			if (!RapidRules.validateRule(rule).valid) return true;
-			if (Array.isArray(rule?.children)) {
-				for (const child of rule.children) {
-					if (!RapidRules.validateRule(child).valid) return true;
-				}
-			}
-		}
-		return false;
+		return list.some(rule => !RapidRules.validateRule(rule).valid);
 	}
 
 	async function countMatchingWorks(entries, rules, context = {}) {
@@ -528,6 +456,25 @@
 		}
 	}
 
+	async function waitForStart(session) {
+		while (session && !session.started && !session.cancelled) {
+			await new Promise(resolve => {
+				session.wakeCallbacks.add(resolve);
+			});
+		}
+		return Boolean(session && session.started && !session.cancelled);
+	}
+
+	function syncWorkCardMinHeight(session) {
+		const card = session?.ui?.workCard;
+		if (!card || !card.isConnected) return;
+		const height = Math.ceil(card.getBoundingClientRect().height);
+		if (height > session.maxCardHeight) {
+			session.maxCardHeight = height;
+			card.style.minHeight = `${height}px`;
+		}
+	}
+
 	async function waitWhilePaused(session, allowStepSkip = false) {
 		while (
 			session &&
@@ -600,7 +547,9 @@
 			}
 
 			const now = Date.now();
-			elapsed += Math.max(0, now - lastTick);
+			const rawScale = Number(session.timeScale);
+			const timeScale = Number.isFinite(rawScale) && rawScale > 0 ? rawScale : DEFAULT_TIME_SCALE;
+			elapsed += Math.max(0, now - lastTick) * timeScale;
 			lastTick = now;
 			onTick?.(Math.min(1, elapsed / durationMs));
 		}
@@ -616,7 +565,7 @@
 		// Header
 		const header = createEl("div", "RapidProgressHeader");
 		const title = createEl("h4", "RapidProgressTitle", "Отправка оценок");
-		const statePill = createEl("span", "RapidProgressStatePill is-running", "В процессе");
+		const statePill = createEl("span", "RapidProgressStatePill is-ready", "Подготовка...");
 		header.append(title, statePill);
 
 		// Progress section
@@ -650,6 +599,8 @@
 		// Controls bar
 		const controls = createEl("div", "RapidProgressControls");
 
+		const timingRow = createEl("div", "RapidTimingControls");
+
 		const skipLabel = createEl("label", "RapidSkipToggle");
 		const skipCheckbox = document.createElement("input");
 		skipCheckbox.type = "checkbox";
@@ -659,15 +610,36 @@
 		const skipText = createEl("span", "RapidSkipLabel", "Пропустить ожидание");
 		skipLabel.append(skipCheckbox, skipSlider, skipText);
 
+		const timeScaleControl = createEl("div", "RapidTimeScaleControl");
+		const timeScaleLabel = createEl("span", "RapidTimeScaleLabel", "Скорость:");
+		const timeScaleGroup = createEl("div", "RapidTimeScaleGroup");
+		timeScaleGroup.setAttribute("role", "group");
+		timeScaleGroup.setAttribute("aria-label", "Скорость отправки");
+
+		const timeScaleButtons = TIME_SCALE_OPTIONS.map((scale) => {
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = scale === DEFAULT_TIME_SCALE ? "RapidTimeScaleBtn is-active" : "RapidTimeScaleBtn";
+			btn.dataset.scale = String(scale);
+			btn.textContent = `${scale}×`;
+			btn.title = `Скорость таймера: ${scale}×`;
+			timeScaleGroup.appendChild(btn);
+			return btn;
+		});
+
+		timeScaleControl.append(timeScaleLabel, timeScaleGroup);
+		timingRow.append(skipLabel, timeScaleControl);
+
 		const buttonsWrap = createEl("div", "RapidProgressButtons");
 
 		const pauseBtn = document.createElement("button");
 		pauseBtn.type = "button";
-		pauseBtn.className = "RapidCtrlBtn is-pause";
+		pauseBtn.className = "RapidCtrlBtn is-start";
+		pauseBtn.disabled = true;
 		const pauseIcon = document.createElement("img");
-		pauseIcon.src = getIconSrc("/icons/pause.svg");
+		pauseIcon.src = getIconSrc("/icons/play.svg");
 		pauseIcon.alt = "";
-		const pauseText = createEl("span", null, "Пауза");
+		const pauseText = createEl("span", null, "Старт");
 		pauseBtn.append(pauseIcon, pauseText);
 
 		const cancelBtn = document.createElement("button");
@@ -680,7 +652,7 @@
 		cancelBtn.append(cancelIcon, cancelText);
 
 		buttonsWrap.append(pauseBtn, cancelBtn);
-		controls.append(skipLabel, buttonsWrap);
+		controls.append(timingRow, buttonsWrap);
 
 		modal.append(header, progressSection, workCard, controls);
 		overlay.appendChild(modal);
@@ -700,6 +672,8 @@
 			stepTimerTrack,
 			stepTimerFill,
 			skipCheckbox,
+			timeScaleGroup,
+			timeScaleButtons,
 			pauseBtn,
 			pauseIcon,
 			pauseText,
@@ -710,14 +684,35 @@
 	}
 
 	function setCardStateClass(workCard, stateClass) {
-		workCard.classList.remove("is-matched", "is-skipped", "is-error", "is-done", "is-cancelled");
+		workCard.classList.remove("is-ready", "is-matched", "is-skipped", "is-error", "is-done", "is-cancelled");
 		if (stateClass) workCard.classList.add(stateClass);
 	}
 
 	function setStatePill(statePill, stateClass, text) {
-		statePill.classList.remove("is-running", "is-paused", "is-done", "is-cancelled");
+		statePill.classList.remove("is-ready", "is-running", "is-paused", "is-done", "is-cancelled");
 		if (stateClass) statePill.classList.add(stateClass);
 		statePill.textContent = text;
+	}
+
+	function renderReadyStep(ui, plan) {
+		setCardStateClass(ui.workCard, "is-ready");
+		ui.stepTimerTrack.style.display = "none";
+		ui.workBody.innerHTML = "";
+
+		const readyBox = createEl("div", "RapidReadyBox");
+		const badgesRow = createEl("div", "RapidWorkBadgesRow");
+		badgesRow.appendChild(createEl("span", "RapidWorkStatusBadge is-ready", "Ожидание запуска"));
+		readyBox.appendChild(badgesRow);
+
+		readyBox.appendChild(createEl("div", "RapidReadyTitle", "Готово к отправке оценок"));
+		readyBox.appendChild(createFieldGroup("RapidReadyStats", [
+			`К отправке: ${plan.plannedMatches}`,
+			`Пропустит фильтр: ${Math.max(0, plan.totalSteps - plan.plannedMatches)}`,
+			`Всего в очереди: ${plan.totalSteps}`
+		]));
+		readyBox.appendChild(createEl("div", "RapidReadyHint", "Настройте скорость или нажмите «Старт», чтобы начать отправку."));
+
+		ui.workBody.appendChild(readyBox);
 	}
 
 	function renderWorkCardHeader(step, badgeText, badgeClass, options = {}) {
@@ -1059,10 +1054,13 @@
 		const ui = buildProgressModal(parentWin);
 		const session = {
 			running: true,
+			started: false,
 			paused: false,
 			cancelled: false,
 			finished: false,
 			skipWait: false,
+			timeScale: DEFAULT_TIME_SCALE,
+			maxCardHeight: 0,
 			skipStep: false,
 			markMenuOpen: false,
 			activeMarkDropdown: null,
@@ -1075,16 +1073,40 @@
 		// Ensure "Пропустить ожидание" is always OFF by default on every launch
 		ui.skipCheckbox.checked = false;
 		session.skipWait = false;
+		ui.timeScaleGroup.classList.remove("is-bypassed");
 
 		ui.skipCheckbox.addEventListener("change", () => {
 			session.skipWait = Boolean(ui.skipCheckbox.checked);
+			ui.timeScaleGroup.classList.toggle("is-bypassed", session.skipWait);
 			if (session.skipWait) {
 				notifyStateChange(session);
 			}
 		});
 
+		for (const btn of ui.timeScaleButtons) {
+			btn.addEventListener("click", () => {
+				if (session.finished || session.cancelled) return;
+				const parsed = Number(btn.dataset.scale);
+				if (!Number.isFinite(parsed) || parsed <= 0) return;
+				session.timeScale = parsed;
+				for (const other of ui.timeScaleButtons) {
+					other.classList.toggle("is-active", other === btn);
+				}
+			});
+		}
+
 		ui.pauseBtn.addEventListener("click", () => {
 			if (!session.running || session.finished || session.cancelled) return;
+			if (!session.started) {
+				session.started = true;
+				ui.pauseBtn.classList.remove("is-start", "is-pulsing");
+				ui.pauseBtn.classList.add("is-pause");
+				ui.pauseIcon.src = getIconSrc("/icons/pause.svg");
+				ui.pauseText.textContent = "Пауза";
+				setStatePill(ui.statePill, "is-running", "В процессе");
+				notifyStateChange(session);
+				return;
+			}
 			session.paused = !session.paused;
 			if (session.paused) {
 				ui.pauseIcon.src = getIconSrc("/icons/play.svg");
@@ -1101,6 +1123,11 @@
 		ui.cancelBtn.addEventListener("click", () => {
 			if (session.finished || session.cancelled) {
 				closeModal(session);
+				return;
+			}
+			if (!session.started) {
+				session.cancelled = true;
+				notifyStateChange(session);
 				return;
 			}
 			session.cancelled = true;
@@ -1129,6 +1156,11 @@
 				session.activeMarkDropdown.close();
 				return;
 			}
+			if (!session.started && !session.finished && !session.cancelled) {
+				session.cancelled = true;
+				notifyStateChange(session);
+				return;
+			}
 			if (session.finished || session.cancelled) {
 				closeModal(session);
 			}
@@ -1149,6 +1181,31 @@
 		let errorCount = 0;
 		const failedItems = [];
 
+		if (session.cancelled) {
+			session.running = false;
+			session.paused = false;
+			session.finished = true;
+			closeModal(session);
+			const cancelledSummary = {
+				cancelled: true,
+				totalSteps: plan.totalSteps,
+				processed: 0,
+				sentCount: 0,
+				skippedCount: 0,
+				manualSkippedCount: 0,
+				errorCount: 0,
+				failedItems: []
+			};
+			if (typeof options.onComplete === "function") {
+				try {
+					options.onComplete(cancelledSummary);
+				} catch (err) {
+					console.warn("RapidMarkRunner onComplete error:", err);
+				}
+			}
+			return cancelledSummary;
+		}
+
 		updateProgressUI(ui, {
 			processed,
 			totalSteps: plan.totalSteps,
@@ -1157,6 +1214,40 @@
 			skippedCount,
 			errorCount
 		});
+
+		if (plan.totalSteps > 0) {
+			renderReadyStep(ui, plan);
+			syncWorkCardMinHeight(session);
+			setStatePill(ui.statePill, "is-ready", "Готово к запуску");
+			ui.pauseBtn.disabled = false;
+			ui.pauseBtn.classList.add("is-start", "is-pulsing");
+
+			const didStart = await waitForStart(session);
+			if (!didStart || session.cancelled) {
+				session.running = false;
+				session.paused = false;
+				session.finished = true;
+				closeModal(session);
+				const cancelledSummary = {
+					cancelled: true,
+					totalSteps: plan.totalSteps,
+					processed: 0,
+					sentCount: 0,
+					skippedCount: 0,
+					manualSkippedCount: 0,
+					errorCount: 0,
+					failedItems: []
+				};
+				if (typeof options.onComplete === "function") {
+					try {
+						options.onComplete(cancelledSummary);
+					} catch (err) {
+						console.warn("RapidMarkRunner onComplete error:", err);
+					}
+				}
+				return cancelledSummary;
+			}
+		}
 
 		for (const step of plan.steps) {
 			if (session.cancelled) break;
@@ -1168,6 +1259,7 @@
 
 			if (!step.matched) {
 				renderRejectedStep(ui, step);
+				syncWorkCardMinHeight(session);
 				const okWait = await waitWithProgress(session, REJECTED_DELAY_MS, (progress) => {
 					ui.stepTimerFill.style.width = `${Math.round(progress * 100)}%`;
 				});
@@ -1189,6 +1281,7 @@
 						notifyStateChange(session);
 					}
 				});
+				syncWorkCardMinHeight(session);
 				session.activeMarkDropdown = markDropdown;
 
 				const okWait = await waitWithProgress(session, MATCHED_DELAY_MS, (progress) => {
@@ -1213,6 +1306,7 @@
 					skippedCount++;
 					manualSkippedCount++;
 					renderManuallySkippedStep(ui, step);
+					syncWorkCardMinHeight(session);
 					processed++;
 					updateProgressUI(ui, {
 						processed,
@@ -1271,6 +1365,7 @@
 						message
 					});
 					renderErrorStep(ui, step, message);
+					syncWorkCardMinHeight(session);
 					await waitWithProgress(session, ERROR_DELAY_MS, (progress) => {
 						ui.stepTimerFill.style.width = `${Math.round(progress * 100)}%`;
 					});
@@ -1314,12 +1409,19 @@
 
 		if (activeSession === session && ui.overlay.isConnected) {
 			renderSummary(ui, summary);
+			syncWorkCardMinHeight(session);
 			if (session.cancelled) {
 				setStatePill(ui.statePill, "is-cancelled", "Отменено");
 			} else {
 				setStatePill(ui.statePill, "is-done", "Завершено");
 			}
+			ui.pauseBtn.classList.remove("is-start", "is-pulsing");
+			ui.pauseBtn.classList.add("is-pause");
 			ui.pauseBtn.disabled = true;
+			ui.skipCheckbox.disabled = true;
+			for (const btn of ui.timeScaleButtons) {
+				btn.disabled = true;
+			}
 			ui.cancelBtn.disabled = false;
 			ui.cancelBtn.classList.remove("is-cancel");
 			ui.cancelBtn.classList.add("is-close");
@@ -1347,10 +1449,11 @@
 		_helpers: {
 			REJECTED_DELAY_MS,
 			MATCHED_DELAY_MS,
+			DEFAULT_TIME_SCALE,
+			TIME_SCALE_OPTIONS,
 			normalizeText,
 			normalizeDateValue,
 			evaluateSingleCondition,
-			evaluateConditionGroup,
 			evaluateAllConditions,
 			selectMarkForWork,
 			buildExecutionPlan,

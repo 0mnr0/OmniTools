@@ -460,28 +460,6 @@
 		btn.classList.toggle("is-negated", Boolean(rule.negated));
 	}
 
-	function createCombinatorToggle(rule, isSub = false) {
-		const btn = document.createElement("button");
-		btn.type = "button";
-		btn.className = isSub ? "RapidCombinatorToggle is-sub" : "RapidCombinatorToggle";
-		btn.dataset.ruleId = rule.id;
-		btn.title = "Нажмите, чтобы переключить И / ИЛИ";
-		const isOr = rule.combinator === "OR";
-		btn.textContent = isOr ? "ИЛИ" : "И";
-		btn.classList.toggle("is-or", isOr);
-		btn.addEventListener("click", () => {
-			RapidRules.toggleRuleCombinator(rule.id);
-		});
-		return btn;
-	}
-
-	function updateRuleCombinatorToggle(btn, rule) {
-		if (!btn || !rule) return;
-		const isOr = rule.combinator === "OR";
-		btn.textContent = isOr ? "ИЛИ" : "И";
-		btn.classList.toggle("is-or", isOr);
-	}
-
 	function buildRuleMainRow(rule, def) {
 		const row = document.createElement("div");
 		row.className = "RapidRuleMainRow";
@@ -535,77 +513,6 @@
 
 		card.appendChild(buildRuleMainRow(rule, def));
 		updateRuleCardValidationState(card, rule);
-
-		if (rule.category === "CONDITIONS") {
-			const subWrap = document.createElement("div");
-			subWrap.className = "RapidSubConditions";
-
-			const children = Array.isArray(rule.children) ? rule.children : [];
-			if (children.length > 0) {
-				const subList = document.createElement("div");
-				subList.className = "RapidSubConditionsList";
-
-				for (const child of children) {
-					const childDef = RapidRules.getRuleDefinition("CONDITIONS", child.type);
-					const subItem = document.createElement("div");
-					subItem.className = "RapidSubConditionItem";
-
-					const combRow = document.createElement("div");
-					combRow.className = "RapidSubCombinatorRow";
-					combRow.appendChild(createCombinatorToggle(child, true));
-
-					const subCard = document.createElement("div");
-					subCard.className = "RapidSubRuleCard";
-					subCard.dataset.ruleId = child.id;
-					subCard.appendChild(buildRuleMainRow(child, childDef));
-					updateRuleCardValidationState(subCard, child);
-
-					subItem.append(combRow, subCard);
-					subList.appendChild(subItem);
-				}
-
-				subWrap.appendChild(subList);
-			}
-
-			const addSubBtn = document.createElement("button");
-			addSubBtn.type = "button";
-			addSubBtn.className = "RapidAddSubRuleBtn";
-			addSubBtn.textContent = "+ Внутреннее условие";
-
-			const availableDefs = RapidRules.getAvailableForCategory("CONDITIONS");
-			const anySubAvailable = availableDefs.some(d =>
-				RapidRules.isSubRuleOptionAvailable(rule.id, d.type)
-			);
-			addSubBtn.disabled = !anySubAvailable;
-
-			const subDD = AnchorDropdownController.register(addSubBtn, {
-				CleanDOM: true,
-				mountToBody: true,
-				closeOnSelect: true
-			});
-			subDD.list.classList.add("RapidDropdownList");
-
-			subDD.setOptions(availableDefs.map(d => ({
-				text: d.previewText,
-				type: "option",
-				callbackName: d.type,
-				callBefore: ({ option }) => {
-					option.setVisible(RapidRules.isSubRuleOptionAvailable(rule.id, d.type));
-				}
-			})));
-
-			subDD.setOnChoice((choice) => {
-				if (!choice?.callbackName) return;
-				RapidRules.addSubRule(rule.id, choice.callbackName);
-			});
-
-			const existingList = categoryCardDropdowns.get("CONDITIONS") || [];
-			existingList.push(subDD);
-			categoryCardDropdowns.set("CONDITIONS", existingList);
-
-			subWrap.appendChild(addSubBtn);
-			card.appendChild(subWrap);
-		}
 
 		return card;
 	}
@@ -737,24 +644,17 @@
 			chipsRow.appendChild(makePreviewChip("не выбрана выборка", "is-placeholder"));
 		}
 
-		const conditionGroups = Array.isArray(parts.conditionGroups)
-			? parts.conditionGroups
-			: (parts.conditionItems || (parts.conditions || []).map(text => ({ text, negated: false })))
-				.map(item => ({
-					id: null,
-					combinator: item.combinator || "AND",
-					text: item.text,
-					negated: Boolean(item.negated),
-					children: []
-				}));
+		const conditionItems = Array.isArray(parts.conditionItems)
+			? parts.conditionItems
+			: (parts.conditions || []).map(text => ({ text, negated: false }));
 
-		if (conditionGroups.length > 0) {
+		if (conditionItems.length > 0) {
 			const condJoiner = document.createElement("span");
 			condJoiner.className = "RapidPreviewJoiner";
 			condJoiner.textContent = "если:";
 			chipsRow.appendChild(condJoiner);
 
-			conditionGroups.forEach((group, idx) => {
+			conditionItems.forEach((item, idx) => {
 				if (idx > 0) {
 					const joinSpan = document.createElement("span");
 					joinSpan.className = "RapidPreviewJoiner";
@@ -762,43 +662,9 @@
 					chipsRow.appendChild(joinSpan);
 				}
 
-				const children = Array.isArray(group.children) ? group.children : [];
-				if (children.length === 0) {
-					chipsRow.appendChild(
-						makePreviewChip(group.text, group.negated ? "is-condition is-negated" : "is-condition")
-					);
-				} else {
-					const groupWrap = document.createElement("span");
-					groupWrap.className = "RapidPreviewGroup";
-
-					const openParen = document.createElement("span");
-					openParen.className = "RapidPreviewJoiner";
-					openParen.textContent = "(";
-					groupWrap.appendChild(openParen);
-
-					groupWrap.appendChild(
-						makePreviewChip(group.text, group.negated ? "is-condition is-negated" : "is-condition")
-					);
-
-					for (const child of children) {
-						const isChildOr = child.combinator === "OR";
-						const childJoin = document.createElement("span");
-						childJoin.className = isChildOr ? "RapidPreviewJoiner is-or" : "RapidPreviewJoiner";
-						childJoin.textContent = isChildOr ? "или" : "и";
-						groupWrap.appendChild(childJoin);
-
-						groupWrap.appendChild(
-							makePreviewChip(child.text, child.negated ? "is-condition is-negated" : "is-condition")
-						);
-					}
-
-					const closeParen = document.createElement("span");
-					closeParen.className = "RapidPreviewJoiner";
-					closeParen.textContent = ")";
-					groupWrap.appendChild(closeParen);
-
-					chipsRow.appendChild(groupWrap);
-				}
+				chipsRow.appendChild(
+					makePreviewChip(item.text, item.negated ? "is-condition is-negated" : "is-condition")
+				);
 			});
 		}
 
@@ -1103,14 +969,10 @@
 		unsubscribeRules = RapidRules.subscribe(({ action, category, rule }) => {
 			if (!lastRapidWin) return;
 			if (action === "update" && rule) {
-				const card = lastRapidWin.querySelector(
-					`.RapidRuleCard[data-rule-id="${rule.id}"], .RapidSubRuleCard[data-rule-id="${rule.id}"]`
-				);
-				const combBtn = lastRapidWin.querySelector(`.RapidCombinatorToggle[data-rule-id="${rule.id}"]`);
+				const card = lastRapidWin.querySelector(`.RapidRuleCard[data-rule-id="${rule.id}"]`);
 				updateRuleCardValidationState(card, rule);
 				updateRuleCardNegationState(card, rule);
 				updateRuleCardDateLists(card, rule);
-				updateRuleCombinatorToggle(combBtn, rule);
 				renderFooterPreview();
 				return;
 			}
