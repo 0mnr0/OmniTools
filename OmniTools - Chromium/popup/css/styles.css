@@ -1706,3 +1706,87 @@ div.MiniHWPanelSidePreview[var="1"] div.Selection.SetTheMarkPreview {
 	background: var(--teach-reversed-gradient);
 	border-right: var(--teach-border);
 }
+
+
+div.FAQList {
+	display: none;
+    max-height: 100%;
+    overflow: auto;
+    padding-right: 4px;
+    margin-right: -4px;
+}
+
+div.SettingSection.FAQVisible {
+	
+	div.FAQList {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	
+	div.AuthorList, h2.AuthorsTab, div.flex.github {
+		display: none;
+	}
+}
+
+div.FAQList {
+	div.Question {
+		display: flex;
+		justify-content: space-between;
+		flex-direction: column;
+		cursor: pointer;
+		background: #333;
+		padding: 10px;
+		border-radius: 6px;
+
+		div.title {
+			display: flex;
+			justify-content: space-between;
+			margin-bottom: 0px;
+			padding-bottom: 0px;
+			align-items: center;
+			border-bottom: #22222250;
+			
+			span {
+				margin-bottom: 0px;
+				font-size: 15px;
+				text-align: start;
+			}		
+		}
+	}
+}
+
+
+
+div.FAQList div.Question div.expandable span {
+	height: 0px;
+	opacity: 0.4;
+	overflow: hidden;
+	transition: all .25s;
+	interpolate-size: allow-keywords;
+	margin-top: 0px;
+	text-align: start;
+	font-size: 80%;
+}
+
+div.FAQList div.Question.Expanded div.expandable span {
+	height: auto;
+	margin-top: 6px;
+	opacity: 0.75;
+}
+
+div.FAQList div.Question div.title img.arrowDown {
+	transition: all .25s;
+	max-height: 25px;
+}
+
+div.FAQList div.Question.Expanded div.title img.arrowDown {
+	rotate: 180deg;
+}
+
+div.FAQList div.Question.GoBackFAQ {
+    display: flex;
+    flex-direction: row;
+	justify-content: center;
+	background: #4f4f4f;
+}

@@ -102,7 +102,9 @@ async function UpdateSize() {
 					if (!CurrentSetting) {warn('Setting Div is not found :('); return}
 					CurrentSetting.classList.remove('Hidden');
 					CurrentSetting.classList.add('Chosen');
+					CurrentSetting.classList.remove('FAQVisible');
 					settingType.classList.add('active');
+					
 					if (newDivide === 'ServerChoose') {
 						ServerChooseController.onSectionOpen();
 					}
@@ -125,6 +127,7 @@ async function UpdateSize() {
 		RegCacheCleaners();
 		UpdateActiveCacheChoice();
 		setOnFirefoxListener();
+		setOnFAQListener();
 		regPingStatus();
 		ListenForSideSelection();
 		UpdateTypes('functions', 1) // Global Settings Roulette
@@ -185,9 +188,36 @@ function UpdateActiveCacheChoice() {
 }
 
 function setOnFirefoxListener() {
-	let targetDiv = find('div.SettingSection.AuthorsTab div.NowInFirefox')
+	let targetDiv = find('div.SettingSection.AuthorsTab div.NowInFirefox');
+	
+	if (!targetDiv) return
 	targetDiv.onclick = () => {
 		window.open('https://addons.mozilla.org/ru/firefox/addon/omni-tools/', target='_blank')
+	}
+}
+
+function setOnFAQListener() {
+	let targetDiv = find('div.ReadFAQDiv');
+	let AuthorsTab = find('div.SettingSection.AuthorsTab')
+	
+	if (!targetDiv) return
+	targetDiv.onclick = () => {
+		AuthorsTab.classList.add('FAQVisible');
+	}
+	
+	findAll('div.FAQList div.Question:not(.GoBackFAQ)').forEach(q => {
+		q.onclick = () => {
+			if (q.classList.contains('Expanded')) {
+				q.classList.remove('Expanded');
+			} else {
+				q.classList.add('Expanded');
+			}
+		}
+	})
+	
+	
+	find('div.FAQList div.Question.GoBackFAQ').onclick = () => {
+		AuthorsTab.classList.remove('FAQVisible');
 	}
 }
 

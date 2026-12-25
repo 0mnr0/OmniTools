@@ -245,12 +245,28 @@ const findInput = (settingName) => {
 				</div>
 				
 				
-				<div class="ProjectOnStores flex github ProjList">
-					<div class="NowInFirefox">
-						<img src="icons/firefox.webp" loading="lazy">
-						<span data-i18n="NowInFireFox"></span>
+				<div class="FAQList">
+				
+					<div class="Question GoBackFAQ">
+						<img src="icons/back.svg" class="arrowDown">
+						<span data-i18n="Back"></span>
 					</div>
+				
+				
+					${GenFaqQustion('WhatAboutAILearning')}
+					${GenFaqQustion('IFrameHTML')}
+					${GenFaqQustion('LocalServerREQ')}
+					${GenFaqQustion('WhyDoesReviewAILagging')}
+					${GenFaqQustion('WhatIsThisBehaivor')}
+					
 				</div>
+				
+				
+				<div class="flex github ReadFAQDiv">
+					<span data-i18n="ReadFAQ"></span>
+				</div>
+				
+				
 				<div class="flex github OpenGitHub">
 					<img src="icons/github.svg" loading="lazy">
 					<span data-i18n="ProjectOnGitHub"></span>
@@ -338,6 +354,20 @@ const onSettingsChanged = async () => {
 }
 onSettingsChanged();
 
+
+function GenFaqQustion(trasnlationKey){
+	return `
+		<div class="Question">
+			<div class="Title">
+				<span class="Title" data-i18n="${trasnlationKey}"></span>
+				<img src="icons/arrow_down.svg" class="arrowDown">
+			</div>			
+				<div class="expandable">
+				<span data-i18n="${trasnlationKey}.Awnser"></span>
+			</div>
+		</div>
+	`
+}
 
 const MadeWithController = {
 	runNextTimeout: 3500,
