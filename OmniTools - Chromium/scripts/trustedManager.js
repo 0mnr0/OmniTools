@@ -22,7 +22,7 @@
 		EnterManager.innerHTML = `
 			<a class="ng-binding"> Управление доверенными учениками </a>
 			<a>
-				<img src="${getIcon('icons/handshake.svg')}" alt="trusted">
+				<img src="${escapeHtml(getIcon('icons/handshake.svg'))}" alt="trusted">
 			</a>
 		`;
 		EnterManager.addEventListener('click', (e) => {
@@ -121,60 +121,32 @@
 
 		const overlay = document.createElement('div');
 		overlay.className = 'TrustedManagerOverlay';
-
-		const modal = document.createElement('div');
-		modal.className = 'TrustedManagerModal';
-		modal.setAttribute('role', 'dialog');
-		modal.setAttribute('aria-modal', 'true');
-
-		const header = document.createElement('div');
-		header.className = 'TrustedManagerHeader';
-
-		const titleWrap = document.createElement('div');
-		titleWrap.className = 'TrustedManagerTitleWrap';
-
-		const icon = document.createElement('img');
-		icon.className = 'TrustedManagerIcon';
-		icon.src = getIcon('icons/handshake.svg');
-		icon.alt = '';
-
-		const title = document.createElement('h3');
-		title.textContent = 'Доверенные ученики';
-
-		const countBadge = document.createElement('span');
-		countBadge.className = 'TrustedManagerCount';
-		countBadge.textContent = '0';
-
-		titleWrap.append(icon, title, countBadge);
-
-		const closeBtn = document.createElement('button');
-		closeBtn.type = 'button';
-		closeBtn.className = 'TrustedManagerClose';
-		closeBtn.title = 'Закрыть';
-		const closeImg = document.createElement('img');
-		closeImg.src = getIcon('icons/close.svg');
-		closeImg.alt = 'Закрыть';
-		closeBtn.appendChild(closeImg);
-
-		header.append(titleWrap, closeBtn);
-
-		const addSection = document.createElement('div');
-		addSection.className = 'TrustedManagerAddSection';
-		
-		
-		const faqDiv = document.createElement('div');
-		faqDiv.className='faqDiv';
-		faqDiv.innerHTML = `
-			<span> Система доверенного студента позволяет ставить указанным ученикам конкретные отметки в домашних работах автоматически. Для этого - добавьте студента который всегда делает домашку хорошо, зайдите в управление домашними работами и запустите RapidFuzz (это вот этот значок: <img src="${RapidFuzzIcon}">) </span>
-		`
-		
-
-		const body = document.createElement('div');
-		body.className = 'TrustedManagerBody';
-
-		modal.append(header, faqDiv, addSection, body);
-		overlay.appendChild(modal);
+		overlay.innerHTML = `
+			<div class="TrustedManagerModal" role="dialog" aria-modal="true">
+				<div class="TrustedManagerHeader">
+					<div class="TrustedManagerTitleWrap">
+						<img class="TrustedManagerIcon" src="${escapeHtml(getIcon('icons/handshake.svg'))}" alt="">
+						<h3>Доверенные ученики</h3>
+						<span class="TrustedManagerCount">0</span>
+					</div>
+					<button type="button" class="TrustedManagerClose" title="Закрыть">
+						<img src="${escapeHtml(getIcon('icons/close.svg'))}" alt="Закрыть">
+					</button>
+				</div>
+				<div class="faqDiv">
+					<span> Система доверенного студента позволяет ставить указанным ученикам конкретные отметки в домашних работах автоматически. Для этого - добавьте студента который всегда делает домашку хорошо, зайдите в управление домашними работами и запустите RapidFuzz (это вот этот значок: <img src="${escapeHtml(RapidFuzzIcon)}">) </span>
+				</div>
+				<div class="TrustedManagerAddSection"></div>
+				<div class="TrustedManagerBody"></div>
+			</div>
+		`;
 		document.body.appendChild(overlay);
+
+		const modal = overlay.find('div.TrustedManagerModal');
+		const countBadge = modal.find('span.TrustedManagerCount');
+		const closeBtn = modal.find('button.TrustedManagerClose');
+		const addSection = modal.find('div.TrustedManagerAddSection');
+		const body = modal.find('div.TrustedManagerBody');
 
 		const modalState = {
 			overlay,
@@ -247,20 +219,15 @@
 		function renderAddLoading() {
 			destroyLoader();
 			destroyDropdown();
-			addSection.innerHTML = '';
+			addSection.innerHTML = `
+				<div class="TrustedManagerLoadingBar">
+					<m3loader></m3loader>
+					<span>Загружаем список учеников...</span>
+				</div>
+			`;
 
-			const loadingBar = document.createElement('div');
-			loadingBar.className = 'TrustedManagerLoadingBar';
-
-			const m3El = document.createElement('m3loader');
-
-			const label = document.createElement('span');
-			label.textContent = 'Загружаем список учеников...';
-
-			loadingBar.append(m3El, label);
-			addSection.appendChild(loadingBar);
-
-			if (typeof MaterialLoader === 'function') {
+			const m3El = addSection.find('m3loader');
+			if (m3El && typeof MaterialLoader === 'function') {
 				modalState.loader = new MaterialLoader(m3El, { size: 28, fill: '#22aa90' });
 			}
 		}
@@ -268,45 +235,29 @@
 		function renderAddError() {
 			destroyLoader();
 			destroyDropdown();
-			addSection.innerHTML = '';
+			addSection.innerHTML = `
+				<div class="TrustedManagerLoadingBar">
+					<span>Не удалось загрузить список учеников</span>
+					<button type="button" class="TrustedManagerRetryBtn">Повторить</button>
+				</div>
+			`;
 
-			const errorRow = document.createElement('div');
-			errorRow.className = 'TrustedManagerLoadingBar';
-
-			const text = document.createElement('span');
-			text.textContent = 'Не удалось загрузить список учеников';
-
-			const retryBtn = document.createElement('button');
-			retryBtn.type = 'button';
-			retryBtn.className = 'TrustedManagerRetryBtn';
-			retryBtn.textContent = 'Повторить';
+			const retryBtn = addSection.find('button.TrustedManagerRetryBtn');
 			retryBtn.addEventListener('click', () => {
 				loadStudentsIntoModal();
 			});
-
-			errorRow.append(text, retryBtn);
-			addSection.appendChild(errorRow);
 		}
 
 		function mountAddInput() {
 			destroyLoader();
 			destroyDropdown();
-			addSection.innerHTML = '';
+			addSection.innerHTML = `
+				<div class="TrustedManagerAddWrap">
+					<input type="text" class="TrustedManagerAddInput" placeholder="Найти и добавить ученика..." autocomplete="off">
+				</div>
+			`;
 
-			
-			
-			
-			const wrap = document.createElement('div');
-			wrap.className = 'TrustedManagerAddWrap';
-
-			const addInput = document.createElement('input');
-			addInput.type = 'text';
-			addInput.className = 'TrustedManagerAddInput';
-			addInput.placeholder = 'Найти и добавить ученика...';
-			addInput.autocomplete = 'off';
-
-			wrap.appendChild(addInput);
-			addSection.appendChild(wrap);
+			const addInput = addSection.find('input.TrustedManagerAddInput');
 
 			const dropdown = AnchorDropdownController.register(addInput, {
 				CleanDOM: true,
@@ -345,73 +296,60 @@
 			destroyLoader();
 			destroyDropdown();
 			addSection.innerHTML = '';
-			body.innerHTML = '';
 			countBadge.textContent = '0';
 
-			const wrap = document.createElement('div');
-			wrap.className = 'TrustedManagerEmpty';
+			body.innerHTML = `
+				<div class="TrustedManagerEmpty">
+					<div>Данные аккаунта ещё загружаются. Попробуйте через пару секунд.</div>
+					<button type="button" class="TrustedManagerRetryBtn" style="margin-top: 12px">Повторить</button>
+				</div>
+			`;
 
-			const msg = document.createElement('div');
-			msg.textContent = 'Данные аккаунта ещё загружаются. Попробуйте через пару секунд.';
-
-			const retryBtn = document.createElement('button');
-			retryBtn.type = 'button';
-			retryBtn.className = 'TrustedManagerRetryBtn';
-			retryBtn.textContent = 'Повторить';
-			retryBtn.style.marginTop = '12px';
+			const retryBtn = body.find('button.TrustedManagerRetryBtn');
 			retryBtn.addEventListener('click', () => {
 				bootstrapModal();
 			});
-
-			wrap.append(msg, retryBtn);
-			body.appendChild(wrap);
 		}
 
 		function renderTrustedList() {
 			if (!isAccountReady) return;
 			countBadge.textContent = String(trustedIds.size);
-			body.innerHTML = '';
 
 			if (trustedIds.size === 0) {
-				const empty = document.createElement('div');
-				empty.className = 'TrustedManagerEmpty';
-				empty.textContent = 'Список доверенных учеников пока пуст';
-				body.appendChild(empty);
+				body.innerHTML = `
+					<div class="TrustedManagerEmpty">Список доверенных учеников пока пуст</div>
+				`;
 				return;
 			}
-
-			const listEl = document.createElement('div');
-			listEl.className = 'TrustedManagerList';
 
 			const sortedIds = Array.from(trustedIds).sort((a, b) =>
 				getDisplayName(a).localeCompare(getDisplayName(b), 'ru', { sensitivity: 'base' })
 			);
 
-			for (const studId of sortedIds) {
+			const itemsHtml = sortedIds.map((studId) => {
 				const student = studentById.get(studId);
-				const item = document.createElement('div');
-				item.className = 'TrustedManagerItem';
+				const name = student?.fio_stud || formatFallbackName(studId);
+				const group = student?.group || '';
+				return `
+					<div class="TrustedManagerItem">
+						<div class="TrustedManagerItemInfo">
+							<div class="TrustedManagerItemName">${escapeHtml(name)}</div>
+							${group ? `<div class="TrustedManagerItemSub">${escapeHtml(group)}</div>` : ''}
+						</div>
+						<button type="button" class="TrustedManagerRemoveBtn" title="Убрать из доверенных">Убрать</button>
+					</div>
+				`;
+			}).join('');
 
-				const info = document.createElement('div');
-				info.className = 'TrustedManagerItemInfo';
+			body.innerHTML = `
+				<div class="TrustedManagerList">
+					${itemsHtml}
+				</div>
+			`;
 
-				const nameEl = document.createElement('div');
-				nameEl.className = 'TrustedManagerItemName';
-				nameEl.textContent = student?.fio_stud || formatFallbackName(studId);
-				info.appendChild(nameEl);
-
-				if (student?.group) {
-					const subEl = document.createElement('div');
-					subEl.className = 'TrustedManagerItemSub';
-					subEl.textContent = student.group;
-					info.appendChild(subEl);
-				}
-
-				const removeBtn = document.createElement('button');
-				removeBtn.type = 'button';
-				removeBtn.className = 'TrustedManagerRemoveBtn';
-				removeBtn.title = 'Убрать из доверенных';
-				removeBtn.textContent = 'Убрать';
+			body.findAll('div.TrustedManagerItem').forEach((item, idx) => {
+				const studId = sortedIds[idx];
+				const removeBtn = item.find('button.TrustedManagerRemoveBtn');
 				removeBtn.addEventListener('click', async () => {
 					removeBtn.disabled = true;
 					try {
@@ -428,12 +366,7 @@
 						warn('Failed to remove trusted student:', err);
 					}
 				});
-
-				item.append(info, removeBtn);
-				listEl.appendChild(item);
-			}
-
-			body.appendChild(listEl);
+			});
 		}
 
 		async function loadStudentsIntoModal() {

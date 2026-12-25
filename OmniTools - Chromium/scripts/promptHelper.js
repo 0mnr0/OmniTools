@@ -144,16 +144,15 @@
 		const placement = find('section.review-card-panel section.review-editor');
 		if (!placement || placement.find('.OT_promptEditorButton')) return;
 
-		const editorButton = document.createElement('img');
-		editorButton.src = getIcon('icons/stylus.svg');
-		editorButton.className = 'OT_promptEditorButton';
-		editorButton.title = 'Редактировать промпт';
+		placement.insertAdjacentHTML(
+			'beforeend',
+			`<img class="OT_promptEditorButton" src="${escapeHtml(getIcon('icons/stylus.svg'))}" title="Редактировать промпт">`
+		);
+		const editorButton = placement.find('.OT_promptEditorButton');
 		editorButton.onclick = () => {
 			const info = activeReviewInfo || { review, studId: studId || computeStudId(review) };
 			OpenPromptEditor(info.review, info.studId);
 		};
-
-		placement.appendChild(editorButton);
 	}
 
 	function serializeNodes(nodeList) {
@@ -229,57 +228,48 @@
 		return serializeNodes(editorEl.childNodes);
 	}
 
-	function createTokenChipElement(key, ctx, onRemove, onDragStart, onDragEnd) {
-		const def = PromptTokens.BY_KEY[key];
-		if (!def) return null;
-
-		const chip = document.createElement('span');
-		chip.className = `PromptToken is-${def.group}`;
-		chip.setAttribute('contenteditable', 'false');
-		chip.setAttribute('draggable', 'true');
-		chip.dataset.token = def.key;
-
+	function buildTokenChipHtml(def, ctx) {
 		const currentVal = String(def.resolve(ctx) ?? '').trim();
-		chip.title = currentVal
+		const titleText = currentVal
 			? `${def.hint} (сейчас: ${currentVal})`
 			: `${def.hint} (сейчас: —)`;
+		return `<span class="PromptToken is-${escapeHtml(def.group)}" contenteditable="false" draggable="true" data-token="${escapeHtml(def.key)}" title="${escapeHtml(titleText)}"><span class="PromptTokenText">${escapeHtml(def.label)}</span><button type="button" class="PromptTokenRemove" tabindex="-1" title="Удалить параметр">×</button></span>`;
+	}
 
-		const textSpan = document.createElement('span');
-		textSpan.className = 'PromptTokenText';
-		textSpan.textContent = def.label;
-
-		const removeBtn = document.createElement('button');
-		removeBtn.type = 'button';
-		removeBtn.className = 'PromptTokenRemove';
-		removeBtn.tabIndex = -1;
-		removeBtn.title = 'Удалить параметр';
-		removeBtn.textContent = '×';
-		removeBtn.addEventListener('mousedown', (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-		});
-		removeBtn.addEventListener('click', (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			if (typeof onRemove === 'function') onRemove(chip);
-		});
+	function bindTokenChipEvents(chip, onRemove, onDragStart, onDragEnd) {
+		const tokenKey = chip.dataset.token;
+		const removeBtn = chip.find('button.PromptTokenRemove');
+		if (removeBtn) {
+			removeBtn.addEventListener('mousedown', (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+			});
+			removeBtn.addEventListener('click', (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				if (typeof onRemove === 'function') onRemove(chip);
+			});
+		}
 
 		chip.addEventListener('dragstart', (e) => {
-			if (typeof onDragStart === 'function') onDragStart(e, chip, def.key);
+			if (typeof onDragStart === 'function') onDragStart(e, chip, tokenKey);
 		});
 		chip.addEventListener('dragend', () => {
 			if (typeof onDragEnd === 'function') onDragEnd(chip);
 		});
-
-		chip.append(textSpan, removeBtn);
-		return chip;
 	}
 
-	function buildElement(tag, className, textContent) {
-		const el = document.createElement(tag);
-		if (className) el.className = className;
-		if (textContent !== undefined) el.textContent = textContent;
-		return el;
+	function createTokenChipElement(key, ctx, onRemove, onDragStart, onDragEnd) {
+		const def = PromptTokens.BY_KEY[key];
+		if (!def) return null;
+
+		const holder = document.createElement('div');
+		holder.innerHTML = buildTokenChipHtml(def, ctx);
+		const chip = holder.firstElementChild;
+		if (!chip) return null;
+
+		bindTokenChipEvents(chip, onRemove, onDragStart, onDragEnd);
+		return chip;
 	}
 
 	function notify(text, ms = 2500) {
@@ -322,163 +312,130 @@
 		let hasStudentCustom = false;
 		let studentPromptCount = 0;
 
-		const Win = buildElement('div', 'PromptEditor VariationChoose');
-		const content = buildElement('div', 'Content');
+		const paletteChipsHtml = PromptTokens.DEFINITIONS.map(
+			(def) => `
+				<button type="button" class="PromptPaletteChip is-${escapeHtml(def.group)}" draggable="true" data-token="${escapeHtml(def.key)}">${escapeHtml(def.label)}</button>
+			`
+		).join('');
 
-		// Header
-		const titleBar = buildElement('div', 'Title');
-		const goBackBtn = document.createElement('img');
-		goBackBtn.id = 'GoBack';
-		goBackBtn.src = getIcon('icons/arrow_left.svg');
-		goBackBtn.alt = 'Назад';
-		goBackBtn.title = 'Назад';
+		const Win = document.createElement('div');
+		Win.className = 'PromptEditor VariationChoose';
+		const code = `
+			<div class="Content">
+				<div class="Title">
+					<img id="GoBack" src="${escapeHtml(getIcon('icons/arrow_left.svg'))}" alt="Назад" title="Назад">
+					<h3 id="EDTR">Редактор промптов</h3>
+					<div class="PromptTitleActions">
+						<img id="ToggleFullscreen" src="${escapeHtml(getIcon('icons/fullscreen.svg'))}" alt="На весь экран" title="Переключить полный экран">
+						<img id="CloseThis" src="${escapeHtml(getIcon('icons/close.svg'))}" alt="Закрыть" title="Закрыть">
+					</div>
+				</div>
 
-		const heading = buildElement('h3', '', 'Редактор промптов');
-		heading.id = 'EDTR';
+				<div class="PromptUidError">
+					<h4 class="PromptUidErrorTitle">Не получен UID преподавателя</h4>
+					<p class="PromptUidErrorText">Не удалось получить TeacherUID — без него невозможно открыть управление промптами и загрузить сохранённые шаблоны. Дождитесь загрузки профиля или обновите страницу.</p>
+					<button type="button" class="PromptSaveBtn PromptUidRetryBtn">Повторить</button>
+				</div>
 
-		const titleActions = buildElement('div', 'PromptTitleActions');
+				<div class="RunVariants">
+					<button type="button" class="Variant Global">
+						<div class="PromptVariantMain">
+							<span class="PromptVariantTitle">Редактировать общий промпт</span>
+							<span class="PromptVariantDesc">Используется всеми учениками, у которых нет индивидуального промпта.</span>
+						</div>
+						<span class="PromptVariantBadge is-default">Стандартный</span>
+					</button>
 
-		const fullscreenBtn = document.createElement('img');
-		fullscreenBtn.id = 'ToggleFullscreen';
-		fullscreenBtn.src = getIcon('icons/fullscreen.svg');
-		fullscreenBtn.alt = 'На весь экран';
-		fullscreenBtn.title = 'Переключить полный экран';
+					<button type="button" class="Variant Single">
+						<div class="PromptVariantMain">
+							<span class="PromptVariantTitle">Редактировать промпт для этого ученика</span>
+							<span class="PromptVariantDesc">${escapeHtml(studentName)}</span>
+						</div>
+						<span class="PromptVariantBadge is-default">Использует общий</span>
+					</button>
 
-		const closeBtn = document.createElement('img');
-		closeBtn.id = 'CloseThis';
-		closeBtn.src = getIcon('icons/close.svg');
-		closeBtn.alt = 'Закрыть';
-		closeBtn.title = 'Закрыть';
+					<button type="button" class="Variant Manage">
+						<div class="PromptVariantMain">
+							<span class="PromptVariantTitle">Управление индивидуальными промптами</span>
+							<span class="PromptVariantDesc">Просмотр, редактирование и удаление всех индивидуальных промптов</span>
+						</div>
+						<span class="PromptVariantBadge is-default">0 шт.</span>
+					</button>
+				</div>
 
-		titleActions.append(fullscreenBtn, closeBtn);
-		titleBar.append(goBackBtn, heading, titleActions);
+				<div class="PromptManagerView">
+					<div class="PromptManageToolbar">
+						<input type="search" class="PromptManageSearch" placeholder="Поиск по ученику, группе или тексту...">
+						<span class="PromptManageCount">Всего: 0</span>
+					</div>
+					<div class="PromptManageList"></div>
+				</div>
 
-		// View 0: Missing TeacherUID screen
-		const uidErrorView = buildElement('div', 'PromptUidError');
-		const uidErrorTitle = buildElement('h4', 'PromptUidErrorTitle', 'Не получен UID преподавателя');
-		const uidErrorText = buildElement(
-			'p',
-			'PromptUidErrorText',
-			'Не удалось получить TeacherUID — без него невозможно открыть управление промптами и загрузить сохранённые шаблоны. Дождитесь загрузки профиля или обновите страницу.'
-		);
-		const uidRetryBtn = buildElement('button', 'PromptSaveBtn PromptUidRetryBtn', 'Повторить');
-		uidRetryBtn.type = 'button';
-		uidErrorView.append(uidErrorTitle, uidErrorText, uidRetryBtn);
+				<div class="Editor">
+					<span class="PromptEditorSubtitle"></span>
 
-		// View 1: Mode Selection
-		const variantsWrap = buildElement('div', 'RunVariants');
+					<div class="PromptTokenPalette">
+						<div class="PromptPaletteLabel">Перетащите параметр в текст или кликните для вставки:</div>
+						<div class="PromptPaletteItems">
+							${paletteChipsHtml}
+							<span class="PromptPaletteEmpty" style="display: none">Все параметры уже добавлены в промпт</span>
+						</div>
+					</div>
 
-		const globalVariantBtn = buildElement('button', 'Variant Global');
-		globalVariantBtn.type = 'button';
-		const globalVariantMain = buildElement('div', 'PromptVariantMain');
-		globalVariantMain.append(
-			buildElement('span', 'PromptVariantTitle', 'Редактировать общий промпт'),
-			buildElement(
-				'span',
-				'PromptVariantDesc',
-				'Используется всеми учениками, у которых нет индивидуального промпта.'
-			)
-		);
-		const globalBadge = buildElement('span', 'PromptVariantBadge is-default', 'Стандартный');
-		globalVariantBtn.append(globalVariantMain, globalBadge);
+					<div class="PromptEditorWorkspace">
+						<div class="PromptRichEditorWrap">
+							<div class="PromptRichEditor" contenteditable="true" spellcheck="true" data-placeholder="Введите текст промпта и перетащите параметры сверху..."></div>
+							<div class="PromptDropCaret"></div>
+						</div>
 
-		const singleVariantBtn = buildElement('button', 'Variant Single');
-		singleVariantBtn.type = 'button';
-		const singleVariantMain = buildElement('div', 'PromptVariantMain');
-		singleVariantMain.append(
-			buildElement('span', 'PromptVariantTitle', 'Редактировать промпт для этого ученика'),
-			buildElement('span', 'PromptVariantDesc', studentName)
-		);
-		const singleBadge = buildElement('span', 'PromptVariantBadge is-default', 'Использует общий');
-		singleVariantBtn.append(singleVariantMain, singleBadge);
+						<div class="PromptPreviewBox">
+							<div class="PromptPreviewHeader">Предпросмотр для: ${escapeHtml(studentName)}</div>
+							<div class="PromptPreviewBody"></div>
+						</div>
+					</div>
 
-		const manageVariantBtn = buildElement('button', 'Variant Manage');
-		manageVariantBtn.type = 'button';
-		const manageVariantMain = buildElement('div', 'PromptVariantMain');
-		manageVariantMain.append(
-			buildElement('span', 'PromptVariantTitle', 'Управление индивидуальными промптами'),
-			buildElement(
-				'span',
-				'PromptVariantDesc',
-				'Просмотр, редактирование и удаление всех индивидуальных промптов'
-			)
-		);
-		const manageBadge = buildElement('span', 'PromptVariantBadge is-default', '0 шт.');
-		manageVariantBtn.append(manageVariantMain, manageBadge);
+					<div class="PromptEditorFooter">
+						<div class="PromptFooterLeft">
+							<button type="button" class="PromptResetBtn">Сбросить</button>
+						</div>
+						<div class="PromptFooterRight">
+							<button type="button" class="PromptSecondaryBtn">Назад</button>
+							<button type="button" class="PromptSaveBtn">Сохранить</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		`;
 
-		variantsWrap.append(globalVariantBtn, singleVariantBtn, manageVariantBtn);
-
-		// View 1.5: Individual Prompts Manager
-		const managerView = buildElement('div', 'PromptManagerView');
-		const managerToolbar = buildElement('div', 'PromptManageToolbar');
-		const managerSearch = buildElement('input', 'PromptManageSearch');
-		managerSearch.type = 'search';
-		managerSearch.placeholder = 'Поиск по ученику, группе или тексту...';
-		const managerCount = buildElement('span', 'PromptManageCount', 'Всего: 0');
-		managerToolbar.append(managerSearch, managerCount);
-		const managerList = buildElement('div', 'PromptManageList');
-		managerView.append(managerToolbar, managerList);
-
-		// View 2: Reusable Editor
-		const editorView = buildElement('div', 'Editor');
-		const modeSubtitle = buildElement('span', 'PromptEditorSubtitle', '');
-
-		// Top Draggable Arguments Palette
-		const paletteBox = buildElement('div', 'PromptTokenPalette');
-		const paletteLabel = buildElement(
-			'div',
-			'PromptPaletteLabel',
-			'Перетащите параметр в текст или кликните для вставки:'
-		);
-		const paletteItems = buildElement('div', 'PromptPaletteItems');
-		const paletteEmptyEl = buildElement('span', 'PromptPaletteEmpty', 'Все параметры уже добавлены в промпт');
-		paletteEmptyEl.style.display = 'none';
-		const paletteButtons = [];
-
-		// Rich contenteditable Editor
-		const editorWrap = buildElement('div', 'PromptRichEditorWrap');
-		const editorEl = buildElement('div', 'PromptRichEditor');
-		editorEl.setAttribute('contenteditable', 'true');
-		editorEl.setAttribute('spellcheck', 'true');
-		editorEl.setAttribute('data-placeholder', 'Введите текст промпта и перетащите параметры сверху...');
-		const dropCaret = buildElement('div', 'PromptDropCaret');
-		editorWrap.append(editorEl, dropCaret);
-
-		// Live Preview
-		const previewBox = buildElement('div', 'PromptPreviewBox');
-		const previewHeader = buildElement(
-			'div',
-			'PromptPreviewHeader',
-			`Предпросмотр для: ${studentName}`
-		);
-		const previewBody = buildElement('div', 'PromptPreviewBody');
-		previewBox.append(previewHeader, previewBody);
-
-		// Footer Actions
-		const footer = buildElement('div', 'PromptEditorFooter');
-		const footerLeft = buildElement('div', 'PromptFooterLeft');
-		const footerRight = buildElement('div', 'PromptFooterRight');
-
-		const resetBtn = buildElement('button', 'PromptResetBtn', 'Сбросить');
-		resetBtn.type = 'button';
-
-		const cancelBtn = buildElement('button', 'PromptSecondaryBtn', 'Назад');
-		cancelBtn.type = 'button';
-
-		const saveBtn = buildElement('button', 'PromptSaveBtn', 'Сохранить');
-		saveBtn.type = 'button';
-
-		footerLeft.appendChild(resetBtn);
-		footerRight.append(cancelBtn, saveBtn);
-		footer.append(footerLeft, footerRight);
-
-		const editorWorkspace = buildElement('div', 'PromptEditorWorkspace');
-		editorWorkspace.append(editorWrap, previewBox);
-
-		editorView.append(modeSubtitle, paletteBox, editorWorkspace, footer);
-		content.append(titleBar, uidErrorView, variantsWrap, managerView, editorView);
-		Win.appendChild(content);
+		Win.innerHTML = code;
 		document.body.appendChild(Win);
+
+		const goBackBtn = Win.find('img#GoBack');
+		const heading = Win.find('h3#EDTR');
+		const fullscreenBtn = Win.find('img#ToggleFullscreen');
+		const closeBtn = Win.find('img#CloseThis');
+		const uidRetryBtn = Win.find('button.PromptUidRetryBtn');
+		const globalVariantBtn = Win.find('button.Variant.Global');
+		const globalBadge = globalVariantBtn.find('span.PromptVariantBadge');
+		const singleVariantBtn = Win.find('button.Variant.Single');
+		const singleBadge = singleVariantBtn.find('span.PromptVariantBadge');
+		const manageVariantBtn = Win.find('button.Variant.Manage');
+		const manageBadge = manageVariantBtn.find('span.PromptVariantBadge');
+		const managerSearch = Win.find('input.PromptManageSearch');
+		const managerCount = Win.find('span.PromptManageCount');
+		const managerList = Win.find('div.PromptManageList');
+		const editorView = Win.find('div.Editor');
+		const modeSubtitle = Win.find('span.PromptEditorSubtitle');
+		const paletteEmptyEl = Win.find('span.PromptPaletteEmpty');
+		const paletteButtons = [];
+		const editorWrap = Win.find('div.PromptRichEditorWrap');
+		const editorEl = Win.find('div.PromptRichEditor');
+		const dropCaret = Win.find('div.PromptDropCaret');
+		const previewHeader = Win.find('div.PromptPreviewHeader');
+		const previewBody = Win.find('div.PromptPreviewBody');
+		const resetBtn = Win.find('div.PromptEditorFooter button.PromptResetBtn');
+		const cancelBtn = Win.find('div.PromptEditorFooter button.PromptSecondaryBtn');
+		const saveBtn = Win.find('div.PromptEditorFooter button.PromptSaveBtn');
 
 		function updateFullscreenButton() {
 			const isFs = Win.classList.contains('is-fullscreen');
@@ -616,40 +573,50 @@
 			savedRange = range.cloneRange();
 		}
 
+		function handleChipRemove(chip) {
+			const after = document.createRange();
+			after.setStartAfter(chip);
+			after.collapse(true);
+			chip.remove();
+			editorEl.focus();
+			const sel = window.getSelection();
+			if (sel) {
+				sel.removeAllRanges();
+				sel.addRange(after);
+			}
+			savedRange = after.cloneRange();
+			updatePreview();
+		}
+
+		function handleChipDragStart(e, chip, tokenKey) {
+			activeDrag = { source: 'editor', key: tokenKey, sourceEl: chip };
+			e.dataTransfer.effectAllowed = 'move';
+			e.dataTransfer.setData('application/x-omnitools-token', tokenKey);
+			e.dataTransfer.setData('text/plain', `{{${tokenKey}}}`);
+			requestAnimationFrame(() => {
+				if (activeDrag && activeDrag.sourceEl === chip) {
+					chip.classList.add('is-dragging');
+				}
+			});
+		}
+
+		function handleChipDragEnd(chip) {
+			chip.classList.remove('is-dragging');
+			hideDropCaret();
+			activeDrag = null;
+		}
+
+		function bindChipEvents(chip) {
+			bindTokenChipEvents(chip, handleChipRemove, handleChipDragStart, handleChipDragEnd);
+		}
+
 		function makeChip(key) {
 			return createTokenChipElement(
 				key,
 				activeCtx,
-				(chip) => {
-					const after = document.createRange();
-					after.setStartAfter(chip);
-					after.collapse(true);
-					chip.remove();
-					editorEl.focus();
-					const sel = window.getSelection();
-					if (sel) {
-						sel.removeAllRanges();
-						sel.addRange(after);
-					}
-					savedRange = after.cloneRange();
-					updatePreview();
-				},
-				(e, chip, tokenKey) => {
-					activeDrag = { source: 'editor', key: tokenKey, sourceEl: chip };
-					e.dataTransfer.effectAllowed = 'move';
-					e.dataTransfer.setData('application/x-omnitools-token', tokenKey);
-					e.dataTransfer.setData('text/plain', `{{${tokenKey}}}`);
-					requestAnimationFrame(() => {
-						if (activeDrag && activeDrag.sourceEl === chip) {
-							chip.classList.add('is-dragging');
-						}
-					});
-				},
-				(chip) => {
-					chip.classList.remove('is-dragging');
-					hideDropCaret();
-					activeDrag = null;
-				}
+				handleChipRemove,
+				handleChipDragStart,
+				handleChipDragEnd
 			);
 		}
 
@@ -738,18 +705,17 @@
 		}
 
 		function renderTemplateToEditor(template) {
-			editorEl.innerHTML = '';
 			const segments = PromptTokens.parse(template);
-			const frag = document.createDocumentFragment();
-			for (const seg of segments) {
-				if (seg.type === 'token') {
-					const chip = makeChip(seg.key);
-					if (chip) frag.appendChild(chip);
-				} else if (seg.value) {
-					frag.appendChild(document.createTextNode(seg.value));
-				}
-			}
-			editorEl.appendChild(frag);
+			editorEl.innerHTML = segments
+				.map((seg) => {
+					if (seg.type === 'token') {
+						const def = PromptTokens.BY_KEY[seg.key];
+						return def ? buildTokenChipHtml(def, activeCtx) : '';
+					}
+					return seg.value ? escapeHtml(seg.value) : '';
+				})
+				.join('');
+			editorEl.findAll('.PromptToken').forEach(bindChipEvents);
 			savedRange = null;
 			updatePreview();
 		}
@@ -758,29 +724,20 @@
 			syncPaletteAvailability();
 			const template = serializeEditor(editorEl);
 			const compiled = PromptTokens.compileSegments(template, activeCtx);
-			previewBody.innerHTML = '';
 
 			if (!template.trim()) {
-				const emptySpan = buildElement('span', 'PromptPreviewEmpty', 'Промпт пуст');
-				previewBody.appendChild(emptySpan);
+				previewBody.innerHTML = '<span class="PromptPreviewEmpty">Промпт пуст</span>';
 				return;
 			}
 
-			const frag = document.createDocumentFragment();
-			for (const seg of compiled) {
-				if (seg.type === 'resolved') {
-					const badge = buildElement(
-						'span',
-						`PromptPreviewValue is-${seg.group}${seg.empty ? ' is-empty' : ''}`,
-						seg.empty ? '(пусто)' : seg.value
-					);
-					badge.title = seg.label;
-					frag.appendChild(badge);
-				} else {
-					frag.appendChild(document.createTextNode(seg.value));
-				}
-			}
-			previewBody.appendChild(frag);
+			previewBody.innerHTML = compiled
+				.map((seg) => {
+					if (seg.type === 'resolved') {
+						return `<span class="PromptPreviewValue is-${escapeHtml(seg.group)}${seg.empty ? ' is-empty' : ''}" title="${escapeHtml(seg.label)}">${seg.empty ? '(пусто)' : escapeHtml(seg.value)}</span>`;
+					}
+					return escapeHtml(seg.value ?? '');
+				})
+				.join('');
 		}
 
 		function updateVariantBadges() {
@@ -860,39 +817,43 @@
 				? `Найдено: ${filtered.length} из ${total}`
 				: `Всего: ${total}`;
 
-			managerList.innerHTML = '';
-
 			if (filtered.length === 0) {
 				const emptyText = total === 0
 					? 'Индивидуальных промптов пока нет'
 					: 'Ничего не найдено';
-				managerList.appendChild(buildElement('div', 'PromptManageEmpty', emptyText));
+				managerList.innerHTML = `<div class="PromptManageEmpty">${escapeHtml(emptyText)}</div>`;
 				return;
 			}
 
-			const frag = document.createDocumentFragment();
-			for (const entry of filtered) {
-				const item = buildElement('div', 'PromptManageItem');
-				const info = buildElement('div', 'PromptManageItemInfo');
+			managerList.innerHTML = filtered
+				.map((entry) => {
+					const isCurrent = Boolean(resolvedStudId && entry.studId === resolvedStudId);
+					const metaText = [entry.groupName, entry.subjectName].filter(Boolean).join(' · ');
+					const snippet = PromptTokens.formatTemplateSnippet(entry.template, 140);
+					return `
+						<div class="PromptManageItem">
+							<div class="PromptManageItemInfo">
+								<div class="PromptManageItemNameRow">
+									<span class="PromptManageItemName">${escapeHtml(entry.studentName ?? '')}</span>
+									${isCurrent ? '<span class="PromptManageCurrentTag">текущий</span>' : ''}
+								</div>
+								${metaText ? `<span class="PromptManageItemMeta">${escapeHtml(metaText)}</span>` : ''}
+								<div class="PromptManageItemSnippet">${escapeHtml(snippet)}</div>
+							</div>
+							<div class="PromptManageItemActions">
+								<button type="button" class="PromptManageEditBtn">Редактировать</button>
+								<button type="button" class="PromptManageDeleteBtn">Удалить</button>
+							</div>
+						</div>
+					`;
+				})
+				.join('');
 
-				const nameRow = buildElement('div', 'PromptManageItemNameRow');
-				nameRow.appendChild(buildElement('span', 'PromptManageItemName', entry.studentName));
-				if (resolvedStudId && entry.studId === resolvedStudId) {
-					nameRow.appendChild(buildElement('span', 'PromptManageCurrentTag', 'текущий'));
-				}
-				info.appendChild(nameRow);
+			managerList.findAll('div.PromptManageItem').forEach((item, idx) => {
+				const entry = filtered[idx];
+				const editBtn = item.find('button.PromptManageEditBtn');
+				const deleteBtn = item.find('button.PromptManageDeleteBtn');
 
-				const metaText = [entry.groupName, entry.subjectName].filter(Boolean).join(' · ');
-				if (metaText) {
-					info.appendChild(buildElement('span', 'PromptManageItemMeta', metaText));
-				}
-
-				const snippet = PromptTokens.formatTemplateSnippet(entry.template, 140);
-				info.appendChild(buildElement('div', 'PromptManageItemSnippet', snippet));
-
-				const actions = buildElement('div', 'PromptManageItemActions');
-				const editBtn = buildElement('button', 'PromptManageEditBtn', 'Редактировать');
-				editBtn.type = 'button';
 				editBtn.onclick = () => {
 					const isCurrentCard = Boolean(resolvedStudId && entry.studId === resolvedStudId);
 					openMode('single', {
@@ -905,8 +866,6 @@
 					});
 				};
 
-				const deleteBtn = buildElement('button', 'PromptManageDeleteBtn', 'Удалить');
-				deleteBtn.type = 'button';
 				deleteBtn.onclick = async () => {
 					deleteBtn.disabled = true;
 					try {
@@ -923,13 +882,7 @@
 						deleteBtn.disabled = false;
 					}
 				};
-
-				actions.append(editBtn, deleteBtn);
-				item.append(info, actions);
-				frag.appendChild(item);
-			}
-
-			managerList.appendChild(frag);
+			});
 		}
 
 		async function refreshManagerEntries() {
@@ -958,12 +911,10 @@
 			}
 		}
 
-		// Build palette chips
-		for (const def of PromptTokens.DEFINITIONS) {
-			const chipBtn = buildElement('button', `PromptPaletteChip is-${def.group}`, def.label);
-			chipBtn.type = 'button';
-			chipBtn.draggable = true;
-			chipBtn.dataset.token = def.key;
+		// Bind palette chip events
+		for (const chipBtn of Win.findAll('div.PromptPaletteItems button.PromptPaletteChip')) {
+			const def = PromptTokens.BY_KEY[chipBtn.dataset.token];
+			if (!def) continue;
 
 			chipBtn.addEventListener('mousedown', (e) => {
 				e.preventDefault();
@@ -992,11 +943,8 @@
 			});
 
 			paletteButtons.push({ btn: chipBtn, def });
-			paletteItems.appendChild(chipBtn);
 		}
-		paletteItems.appendChild(paletteEmptyEl);
 		updatePaletteTooltips();
-		paletteBox.append(paletteLabel, paletteItems);
 
 		// Manager search
 		managerSearch.addEventListener('input', renderManagerList);

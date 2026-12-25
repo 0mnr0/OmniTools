@@ -907,17 +907,6 @@ async function GenerateBadgeList(hw, StudentID, isDev=false) {
 	return {code: `<div class='BadgeList'>`+badges+"</div>", count: badges.length};
 }
 
-function escapeHtml(str) {
-  const map = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;'
-  };
-  return String(str).replace(/[&<>"']/g, (m) => map[m]);
-}
-
 async function CreateHomeworkCard(hw, overwriteCard=null) {
 		let ApplyOrDeny = (ActiveReview.type === "requests") && hw.bad_dz === "0";
 		
