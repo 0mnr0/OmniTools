@@ -55,13 +55,6 @@ const findInput = (settingName) => {
 						${GetSwitch('LoyalAI')} 
 						<p data-i18n="LoyalAI.Desc"></p>
 					</div>
-					
-					<div class="SettingLine">
-						<h2 data-i18n="AiLearning">
-						<p data-i18n="AiLearning.Desc"></p>
-					</div>
-				
-				
 				</div>
 			</div>
 			
