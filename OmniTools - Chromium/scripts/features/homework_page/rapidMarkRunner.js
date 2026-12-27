@@ -802,8 +802,9 @@
 		markPill.className = "RapidWorkMarkPill";
 		markPill.title = "Нажмите, чтобы изменить оценку";
 		const markValueEl = createEl("span", "RapidWorkMarkValue", String(step.mark));
-		const markCaretEl = createEl("span", "RapidWorkMarkCaret", "▾");
+		const markCaretEl = createEl("span", "RapidWorkMarkCaret");
 		markCaretEl.setAttribute("aria-hidden", "true");
+		markCaretEl.style.setProperty("--rapid-icon-url", `url("${getIconSrc("/icons/caret.svg")}")`);
 		markPill.append(markValueEl, markCaretEl);
 
 		callout.append(left, markPill);

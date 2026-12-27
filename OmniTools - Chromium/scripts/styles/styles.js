@@ -2205,6 +2205,21 @@ div.CustomHWDiv div.RapidWindow button.RapidNegateToggle.is-negated:hover {
     border-color: #d94848;
 }
 
+div.CustomHWDiv div.RapidWindow span.RapidIconMask {
+    display: inline-block;
+    flex-shrink: 0;
+    pointer-events: none;
+    background-color: currentColor;
+    -webkit-mask-image: var(--rapid-icon-url);
+    mask-image: var(--rapid-icon-url);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
 div.CustomHWDiv div.RapidWindow button.RapidRemoveRuleBtn {
     width: 24px;
     height: 24px;
@@ -2215,14 +2230,17 @@ div.CustomHWDiv div.RapidWindow button.RapidRemoveRuleBtn {
     border-radius: 6px;
     background: transparent;
     color: #777;
-    font-size: 17px;
-    line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     transition: background .15s, color .15s;
+}
+
+div.CustomHWDiv div.RapidWindow button.RapidRemoveRuleBtn span.RapidRemoveRuleIcon {
+    width: 18px;
+    height: 18px;
 }
 
 div.CustomHWDiv div.RapidWindow button.RapidRemoveRuleBtn:hover {
@@ -2244,7 +2262,17 @@ div.CustomHWDiv div.RapidWindow button.RapidAddRuleBtn {
     font-weight: 600;
     font-size: 90%;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     transition: background .15s, border-color .15s, opacity .15s;
+}
+
+div.CustomHWDiv div.RapidWindow button.RapidAddRuleBtn span.RapidAddRuleIcon {
+    width: 18px;
+    height: 18px;
+    margin-left: -2px;
 }
 
 div.CustomHWDiv div.RapidWindow button.RapidAddRuleBtn:hover:not(:disabled) {
@@ -2920,9 +2948,22 @@ div.CustomHWDiv div.RapidProgressModal button.RapidWorkMarkPill:disabled {
 }
 
 div.CustomHWDiv div.RapidProgressModal button.RapidWorkMarkPill span.RapidWorkMarkCaret {
-    font-size: 11px;
-    line-height: 1;
-    opacity: 0.85;
+    width: 18px;
+    height: 18px;
+    margin: 0 -4px;
+    display: inline-block;
+    flex-shrink: 0;
+    pointer-events: none;
+    background-color: currentColor;
+    -webkit-mask-image: var(--rapid-icon-url);
+    mask-image: var(--rapid-icon-url);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    opacity: 0.9;
     transition: transform .15s ease;
 }
 

@@ -12,6 +12,21 @@
 		MARKS: "правило оценки"
 	};
 
+	function getIconSrc(path) {
+		if (typeof getIcon === "function") {
+			return getIcon(path);
+		}
+		return path;
+	}
+
+	function createMaskIcon(path, extraClass = "") {
+		const icon = document.createElement("span");
+		icon.className = extraClass ? `RapidIconMask ${extraClass}` : "RapidIconMask";
+		icon.setAttribute("aria-hidden", "true");
+		icon.style.setProperty("--rapid-icon-url", `url("${getIconSrc(path)}")`);
+		return icon;
+	}
+
 	function getAvailableMarks() {
 		if (typeof Marks !== "undefined" && Array.isArray(Marks) && Marks.length > 0) {
 			return Array.from({ length: Marks.length }, (_, i) => i + 1);
@@ -496,7 +511,8 @@
 		removeBtn.type = "button";
 		removeBtn.className = "RapidRemoveRuleBtn";
 		removeBtn.title = "Удалить правило";
-		removeBtn.textContent = "×";
+		removeBtn.setAttribute("aria-label", "Удалить правило");
+		removeBtn.appendChild(createMaskIcon("/icons/close.svg", "RapidRemoveRuleIcon"));
 		removeBtn.addEventListener("click", () => {
 			RapidRules.removeRule(rule.id);
 		});
@@ -540,9 +556,16 @@
 		if (addBtn && meta) {
 			const isReplace = !isMultiple && catRules.length > 0;
 			addBtn.classList.toggle("is-replace", isReplace);
-			addBtn.textContent = isReplace
+			addBtn.replaceChildren();
+			if (!isReplace) {
+				addBtn.appendChild(createMaskIcon("/icons/add.svg", "RapidAddRuleIcon"));
+			}
+			const labelSpan = document.createElement("span");
+			labelSpan.className = "RapidAddRuleLabel";
+			labelSpan.textContent = isReplace
 				? (meta.replaceLabel || "Заменить правило")
-				: `+ ${meta.addLabel || "Добавить"}`;
+				: (meta.addLabel || "Добавить");
+			addBtn.appendChild(labelSpan);
 
 			const availableDefs = RapidRules.getAvailableForCategory(category);
 			const anyAvailable = availableDefs.some(def =>
