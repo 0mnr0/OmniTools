@@ -96,7 +96,7 @@ const DICT = {
 		
 		'WhatIsThisBehaivor': 'What is "Watching This Behavior"?',
 		'WhatIsThisBehaivor.Awnser': `Some genius figured out that they could use the API for personal purposes rather than to generate reviews.
-		As a result, daily token usage exceeded 200 million. I set up a safeguard that checked “certain” parameters but forgot to add a single character. As a result, everyone using HTTPS received that text, while HTTP requests were allowed through. I admit it—I’m an idiot.`,
+		As a result, token usage exceeded 200 million in a single day. In a rush, I set up a safeguard that checked “certain” parameters and forgot to add a single character. As a result, everyone using HTTPS received that text, while HTTP requests were allowed through. I apologize, i’m an idiot.`,
 		
 		'WhatIsThatSyncIcon': "What is that sync icon?",
 		'WhatIsThatSyncIcon.Awnser': 'It allows you to transfer saved “Trusted Students” and data on general and individual prompts. When you click the icon, you send these settings to the server, overwriting them.'
@@ -203,14 +203,14 @@ const DICT = {
 		'IFrameHTML.Awnser': 'Все preview (кроме локальных изображений) грузяться в формате html. Но не волнуйтесь, я использую IFrame с изолированным контекстом так что никакой скрипт не сможет выбраться за пределы песочницы.',
 		
 		'LocalServerREQ': 'Что нужно для запуска локального сервера?',
-		'LocalServerREQ.Awnser': 'Для запуска локального сервера потребуется минимум: 2гб ОЗУ и 2 ядра. Для быстрой работы сервера рекомндую 3гб и 4 ядра. А так-же ~3гб свобоного места, MongoDB и Docker Compose',
+		'LocalServerREQ.Awnser': 'Для запуска локального сервера потребуется минимум: 1.5гб ОЗУ и 2 ядра. Для быстрой работы сервера рекомендую от 3гб и 4 ядер. А так-же ~3гб свобоного места, MongoDB и Docker Compose',
 		
 		'WhyDoesReviewAILagging': 'Почему генерация отзывов может не отвечать?',
-		'WhyDoesReviewAILagging.Awnser': 'Потому что нек-ая контора блокирует сервера за рубежом через которые я прокидывал прокси для OpenAI. Недавно я перешёл на прокидывание трафика через личный DNS и пока это работает лучше чем я ожидал',
+		'WhyDoesReviewAILagging.Awnser': 'Потому что некоторая контора блокирует арендованные мною сервера за рубежом через которые я прокидывал прокси для OpenAI. Недавно я перешёл на прокидывание трафика через личный DNS и пока это работает лучше чем я ожидал',
 		
 		'WhatIsThisBehaivor': 'Что за "Watching This Behavior"?',
-		'WhatIsThisBehaivor.Awnser': `Какой-то гений понял что может исполизовать API для личных целей а не для генерации отзывов.
-		В итоге расход токенов за день перевалил за 200млн. Я поставил защиту которая проверяла "нек-ые" параметры и забыл дописать один символ. В итоге все, кто сидел на https получали тот текст, а HTTP пропускало. Признаю, я идиот`,
+		'WhatIsThisBehaivor.Awnser': `Какой-то гений понял что может использовать API для личных целей а не для генерации отзывов.
+		В итоге расход токенов за один день перевалил за 200млн. В спешке, я поставил защиту которая проверяла "нек-ые" параметры и забыл дописать один символ. В итоге все, кто сидел на https получали тот текст, а HTTP пропускало. Приношу свои извинения, я идиот`,
 		
 		'WhatIsThatSyncIcon': "Что за иконка синхронизации?",
 		'WhatIsThatSyncIcon.Awnser': 'Она позволяет переность сохранённых "Доверенных учеников", данные об общем и индивидуальных промптах. При нажатии на иконку вы отправляете эти настройки на сервер, перезаписывая их'
