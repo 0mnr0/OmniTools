@@ -57,10 +57,19 @@ const ServerURLReady = new Promise(resolve => {
 
 function applySelectedServer(selectedServer) {
 	if (typeof ServerURL === "undefined") return;
+	const prevServerURL = ServerURL;
 	const normalized = typeof normalizeServerURL === "function"
 		? normalizeServerURL(selectedServer)
 		: (typeof selectedServer === "string" ? selectedServer.trim().replace(/\/+$/, "") : "");
 	ServerURL = normalized || (typeof DEFAULT_SERVER_URL !== "undefined" ? DEFAULT_SERVER_URL : "https://journalui.ru");
+	if (
+		prevServerURL !== ServerURL &&
+		typeof TeacherUID === "string" &&
+		TeacherUID.length > 3 &&
+		typeof RefreshTeacherToken === "function"
+	) {
+		RefreshTeacherToken({ resetToken: true });
+	}
 }
 
 let darkThemeStyle = null;

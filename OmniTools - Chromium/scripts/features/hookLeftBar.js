@@ -1,14 +1,24 @@
 
 let inMenuButton = null;
 function InjectSettingsButton() {
+	searchForNavBar();
 	if (inMenuButton) {return}
 	createInMenuButton();
 }
 
+let navBar = undefined;
+function searchForNavBar() {
+	let bar = find('body.main main.content md-sidenav')
+	if (!bar) return null;
+	navBar = bar;
+	return bar;
+}
+
 
 function createInMenuButton() {
-	let placement = find('body.main main.content md-sidenav')
+	let placement = searchForNavBar();
 	if (placement === null) {return}
+	navBar = placement;
 	
 	inMenuButton = document.createElement('div');
 	inMenuButton.classList = "inMenuButton Injected";

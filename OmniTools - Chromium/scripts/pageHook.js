@@ -2,7 +2,8 @@ const Listeners = {
 	Enter: {
 		Homework: Homework_DOMChange,
 		TrustSystem: RunTrustedStudPageLoader,
-		TrustManager: LoadTrustedWindowManager
+		TrustManager: LoadTrustedWindowManager,
+		SyncIcon: ForSyncIconEvent
 		// Dossier: Dossier_DOMChange
 	},
 	Leave: {
@@ -23,7 +24,9 @@ function onDomChange() {
 	
 	window.LoadPromptsData();
 	Listeners.Leave.TrustSystem();
+	
 	Listeners.Enter.TrustSystem();
+	Listeners.Enter.SyncIcon();
 		
 	
 	if (loc.endsWith("/homeWork")) {

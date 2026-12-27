@@ -47,6 +47,7 @@
 			"scripts/features/homework_page/rapidMark.js",
 			"scripts/features/homework_page/HomeworkPreview.js",
 			"scripts/features/homework_page/homeworkPage.js",
+			"scripts/features/review_ai/promptHelperDB.js",
 			"scripts/features/review_ai/promptHelper.js",
 			"scripts/features/review_ai/reviewAi.js",
 			"scripts/features/trusted_student/trustedStudentImplementation.js",
@@ -54,6 +55,8 @@
 			"scripts/features/trusted_student/trustedManager.js",
 			"scripts/features/server_avatars/customAvatars.js",
 			"scripts/features/attendance_page/iamlate.js",
+			"scripts/features/sync/mainSync.js",
+			"scripts/features/sync/syncIcon.js",
 			
 			"scripts/features/hookLeftBar.js",
 			"scripts/features/silent_session_update.js",

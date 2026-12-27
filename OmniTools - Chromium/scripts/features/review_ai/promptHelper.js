@@ -294,6 +294,11 @@
 			return;
 		}
 
+		if (typeof PromptHelperManager === 'undefined') {
+			notify('Модуль PromptHelperManager не загружен', 3000);
+			return;
+		}
+
 		closeActiveModal();
 
 		const resolvedStudId = studId || computeStudId(review);
@@ -771,20 +776,18 @@
 		}
 
 		async function refreshStorageStatus() {
-			if (!PromptTokens.storage.hasTeacherUID()) {
+			if (!PromptHelperManager.hasTeacherUID()) {
 				showUidMissingView();
 				return false;
 			}
 			try {
-				const [g, s, all] = await Promise.all([
-					PromptTokens.storage.getGlobalPrompt(),
-					resolvedStudId ? PromptTokens.storage.getStudentPrompt(resolvedStudId) : Promise.resolve(null),
-					PromptTokens.storage.getAllStudentPrompts()
-				]);
+				const { global: g, students: all } = await PromptHelperManager.getAll();
 				hasGlobalCustom = Boolean(g);
-				hasStudentCustom = Boolean(s);
 				allManagedEntries = Array.isArray(all) ? all : [];
 				studentPromptCount = allManagedEntries.length;
+				hasStudentCustom = Boolean(
+					resolvedStudId && allManagedEntries.some((entry) => entry.studId === resolvedStudId)
+				);
 			} catch (err) {
 				if (isMissingUidError(err)) {
 					showUidMissingView();
@@ -869,7 +872,7 @@
 				deleteBtn.onclick = async () => {
 					deleteBtn.disabled = true;
 					try {
-						await PromptTokens.storage.clearStudentPrompt(entry.studId);
+						await PromptHelperManager.clearStudentPrompt(entry.studId);
 						notify('Индивидуальный промпт удалён');
 						await refreshManagerEntries();
 					} catch (err) {
@@ -886,12 +889,12 @@
 		}
 
 		async function refreshManagerEntries() {
-			if (!PromptTokens.storage.hasTeacherUID()) {
+			if (!PromptHelperManager.hasTeacherUID()) {
 				showUidMissingView();
 				return false;
 			}
 			try {
-				const entries = await PromptTokens.storage.getAllStudentPrompts();
+				const entries = await PromptHelperManager.getAllStudentPrompts();
 				allManagedEntries = Array.isArray(entries) ? entries : [];
 				studentPromptCount = allManagedEntries.length;
 				if (resolvedStudId) {
@@ -1098,7 +1101,7 @@
 
 		// Navigation
 		function showChooseView() {
-			if (!PromptTokens.storage.hasTeacherUID()) {
+			if (!PromptHelperManager.hasTeacherUID()) {
 				showUidMissingView();
 				return;
 			}
@@ -1115,7 +1118,7 @@
 		}
 
 		async function openManageView() {
-			if (!PromptTokens.storage.hasTeacherUID()) {
+			if (!PromptHelperManager.hasTeacherUID()) {
 				showUidMissingView();
 				return;
 			}
@@ -1139,7 +1142,7 @@
 		}
 
 		async function openMode(mode, targetOptions = null) {
-			if (!PromptTokens.storage.hasTeacherUID()) {
+			if (!PromptHelperManager.hasTeacherUID()) {
 				showUidMissingView();
 				return;
 			}
@@ -1208,18 +1211,18 @@
 			let templateToLoad = PromptTokens.DEFAULT_TEMPLATE;
 			try {
 				if (mode === 'global') {
-					const g = await PromptTokens.storage.getGlobalPrompt();
+					const g = await PromptHelperManager.getGlobalPrompt();
 					hasGlobalCustom = Boolean(g);
 					templateToLoad = g || PromptTokens.DEFAULT_TEMPLATE;
 				} else {
-					const s = await PromptTokens.storage.getStudentPrompt(editTarget.studId);
+					const s = await PromptHelperManager.getStudentPrompt(editTarget.studId);
 					if (editTarget.isCurrentCard) {
 						hasStudentCustom = Boolean(s);
 					}
 					if (s) {
 						templateToLoad = s;
 					} else {
-						const g = await PromptTokens.storage.getGlobalPrompt();
+						const g = await PromptHelperManager.getGlobalPrompt();
 						hasGlobalCustom = Boolean(g);
 						templateToLoad = g || PromptTokens.DEFAULT_TEMPLATE;
 					}
@@ -1239,7 +1242,7 @@
 		}
 
 		uidRetryBtn.onclick = async () => {
-			if (!PromptTokens.storage.hasTeacherUID()) {
+			if (!PromptHelperManager.hasTeacherUID()) {
 				notify('TeacherUID ещё не получен', 2500);
 				return;
 			}
@@ -1258,12 +1261,12 @@
 		resetBtn.onclick = async () => {
 			try {
 				if (currentMode === 'global') {
-					await PromptTokens.storage.clearGlobalPrompt();
+					await PromptHelperManager.clearGlobalPrompt();
 					hasGlobalCustom = false;
 					renderTemplateToEditor(PromptTokens.DEFAULT_TEMPLATE);
 					notify('Общий промпт сброшен к стандартному');
 				} else if (currentMode === 'single' && activeEditTarget?.studId) {
-					await PromptTokens.storage.clearStudentPrompt(activeEditTarget.studId);
+					await PromptHelperManager.clearStudentPrompt(activeEditTarget.studId);
 					if (activeEditTarget.isCurrentCard) {
 						hasStudentCustom = false;
 					}
@@ -1272,7 +1275,7 @@
 						await openManageView();
 						return;
 					}
-					const g = await PromptTokens.storage.getGlobalPrompt();
+					const g = await PromptHelperManager.getGlobalPrompt();
 					hasGlobalCustom = Boolean(g);
 					await refreshStorageStatus();
 					renderTemplateToEditor(g || PromptTokens.DEFAULT_TEMPLATE);
@@ -1300,10 +1303,10 @@
 			try {
 				if (currentMode === 'global') {
 					if (serialized === PromptTokens.DEFAULT_TEMPLATE) {
-						await PromptTokens.storage.clearGlobalPrompt();
+						await PromptHelperManager.clearGlobalPrompt();
 						hasGlobalCustom = false;
 					} else {
-						await PromptTokens.storage.setGlobalPrompt(serialized);
+						await PromptHelperManager.setGlobalPrompt(serialized);
 						hasGlobalCustom = true;
 					}
 					notify('Общий промпт сохранён');
@@ -1312,7 +1315,7 @@
 						notify('Не удалось определить ID ученика', 3000);
 						return;
 					}
-					await PromptTokens.storage.setStudentPrompt(activeEditTarget.studId, serialized, {
+					await PromptHelperManager.setStudentPrompt(activeEditTarget.studId, serialized, {
 						studentName: activeEditTarget.studentName,
 						groupName: activeEditTarget.groupName,
 						subjectName: activeEditTarget.subjectName
@@ -1323,7 +1326,12 @@
 					await refreshStorageStatus();
 					notify('Индивидуальный промпт сохранён');
 				}
+				closeBtn.click();
 				updateVariantBadges();
+				
+				let sync = await AccountSync.send(true);
+				if (sync.ok) { syncIcon.setDone(); } else {syncIcon.setFail(); }
+				
 			} catch (err) {
 				if (isMissingUidError(err)) {
 					showUidMissingView();
@@ -1360,7 +1368,7 @@
 			Win.remove();
 		};
 
-		if (!PromptTokens.storage.hasTeacherUID()) {
+		if (!PromptHelperManager.hasTeacherUID()) {
 			showUidMissingView();
 		} else {
 			refreshStorageStatus();

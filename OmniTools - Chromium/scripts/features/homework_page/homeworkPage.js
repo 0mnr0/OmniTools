@@ -1070,6 +1070,9 @@ async function CreateHomeworkCard(hw, overwriteCard=null) {
 				case "switchReliabilityFlag":
 					await TrustedStudentManager.setTrusted(StudentID, choice.checked)
 					ProcessTrustedBadges(StudentID, choice.checked);
+					
+					let sync = await AccountSync.send(true);
+					if (sync.ok) { syncIcon.setDone(); } else {syncIcon.setFail(); }
 					break;
 				case "hideWork":
 					await RemoveCard(Homework);

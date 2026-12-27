@@ -282,6 +282,9 @@
 					if (typeof ProcessTrustedBadges === 'function') {
 						ProcessTrustedBadges(studId, true);
 					}
+					
+					let sync = await AccountSync.send(true);
+					if (sync.ok) { syncIcon.setDone(); } else {syncIcon.setFail(); }
 				} catch (err) {
 					warn('Failed to add trusted student:', err);
 				}
@@ -361,6 +364,9 @@
 						if (typeof ProcessTrustedBadges === 'function') {
 							ProcessTrustedBadges(studId, false);
 						}
+						
+						let sync = await AccountSync.send(true);
+						if (sync.ok) { syncIcon.setDone(); } else {syncIcon.setFail(); }
 					} catch (err) {
 						removeBtn.disabled = false;
 						warn('Failed to remove trusted student:', err);

@@ -122,6 +122,25 @@ SetupDefault();
 
 
 
+let pendingPopupHighlight = null;
+const POPUP_HIGHLIGHT_TTL_MS = 10_000;
+
+function setPendingPopupHighlight(what) {
+	if (!what || typeof what !== 'object') {
+		pendingPopupHighlight = null;
+		return;
+	}
+	pendingPopupHighlight = { what, ts: Date.now() };
+}
+
+function consumePendingPopupHighlight() {
+	const item = pendingPopupHighlight;
+	pendingPopupHighlight = null;
+	if (!item) return null;
+	if (Date.now() - item.ts > POPUP_HIGHLIGHT_TTL_MS) return null;
+	return item.what;
+}
+
 BrowserContext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 	if (msg.type === "OmniTools.events.SettingsChange") {
 		console.log("Settings changed!");
@@ -145,6 +164,11 @@ BrowserContext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 	}
 	
     if (msg.type === 'OPEN_POPUP') {
+		if (msg.highlight) {
+			setPendingPopupHighlight(msg.highlight);
+		} else {
+			pendingPopupHighlight = null;
+		}
 		const actionApi = BrowserContext.action ?? BrowserContext.browserAction;
 		if (actionApi?.openPopup && !msg.asNewTab) {
 			actionApi.openPopup().catch(() => {
@@ -157,6 +181,22 @@ BrowserContext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 				url: BrowserContext.runtime.getURL('popup/settings.html')
 			});
 		}
+		return false;
+	}
+
+	if (msg.type === 'POPUP_HIGHLIGHT') {
+		setPendingPopupHighlight(msg.what);
+		return false;
+	}
+
+	if (msg.type === 'POPUP_CONSUME_HIGHLIGHT') {
+		sendResponse({ ok: true, what: consumePendingPopupHighlight() });
+		return false;
+	}
+
+	if (msg.type === 'POPUP_CLEAR_HIGHLIGHT') {
+		pendingPopupHighlight = null;
+		sendResponse({ ok: true });
 		return false;
 	}
 

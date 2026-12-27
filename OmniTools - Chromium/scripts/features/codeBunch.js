@@ -4,6 +4,16 @@ const BrowserContext = isFirefox ? browser : chrome;
 let lastCityId = null;
 let CurrentSettings = {};
 let TeacherUID = null;
+let TeacherToken = null;
+
+function GetHeaderTeacherUID() {
+	if (!TeacherUID) return null;
+	return encodeURI(TeacherUID)
+}
+
+function GetServerHeaders() {
+	return {'TeacherUID': GetHeaderTeacherUID(), 'UIAuthToken': TeacherToken}
+}
 
 function downloadFileOld(url, fileName) {
   const a = document.createElement('a');
@@ -862,19 +872,150 @@ const CustomHwWindowHelper = `
 `
 
 
+const TEACHER_TOKEN_REFRESH_INTERVAL_MS = 60 * 120 * 1000;
+const TEACHER_TOKEN_RETRY_INTERVAL_MS = 60 * 1000;
+const TEACHER_TOKEN_REQUEST_TIMEOUT_MS = 15 * 1000;
+
+let teacherTokenTimerId = null;
+let teacherTokenRequestSeq = 0;
+let teacherTokenInFlight = false;
+let lastSyncedTeacherUID = null;
+
+function clearTeacherTokenTimer() {
+	if (teacherTokenTimerId !== null) {
+		clearTimeout(teacherTokenTimerId);
+		teacherTokenTimerId = null;
+	}
+}
+
+function scheduleTeacherTokenRefresh(delayMs, expectedSeq) {
+	clearTeacherTokenTimer();
+	teacherTokenTimerId = setTimeout(() => {
+		teacherTokenTimerId = null;
+		if (expectedSeq !== teacherTokenRequestSeq) return;
+		FetchTeacherToken({ expectedSeq });
+	}, delayMs);
+}
+
+async function StartSync() {
+	await AccountSync.onAccountLogin();
+}
+
+function ResetTeacherAuth() {
+	if (
+		TeacherUID === null &&
+		TeacherToken === null &&
+		lastSyncedTeacherUID === null &&
+		teacherTokenTimerId === null &&
+		!teacherTokenInFlight
+	) {
+		return;
+	}
+	teacherTokenRequestSeq++;
+	teacherTokenInFlight = false;
+	clearTeacherTokenTimer();
+	TeacherToken = null;
+	TeacherUID = null;
+	lastSyncedTeacherUID = null;
+	if (typeof AccountSync !== "undefined" && typeof AccountSync.reset === "function") {
+		AccountSync.reset();
+	}
+}
+
+function RefreshTeacherToken({ resetToken = false } = {}) {
+	teacherTokenRequestSeq++;
+	teacherTokenInFlight = false;
+	clearTeacherTokenTimer();
+	if (resetToken) {
+		TeacherToken = null;
+	}
+	return FetchTeacherToken({ expectedSeq: teacherTokenRequestSeq });
+}
+
+async function FetchTeacherToken({ expectedSeq } = {}) {
+	if (expectedSeq === undefined || expectedSeq === null) {
+		return RefreshTeacherToken({ resetToken: false });
+	}
+	if (expectedSeq !== teacherTokenRequestSeq) return false;
+	if (!TeacherUID || TeacherUID.length <= 3 || location.href.includes('/login/')) {
+		clearTeacherTokenTimer();
+		return false;
+	}
+
+	const requestedUID = TeacherUID;
+	teacherTokenInFlight = true;
+	try {
+		const serverURL = await EnsureServerURL();
+		if (expectedSeq !== teacherTokenRequestSeq || requestedUID !== TeacherUID || location.href.includes('/login/')) {
+			return false;
+		}
+
+		let res;
+		try {
+			res = await awaitWithTimeout(
+				TEACHER_TOKEN_REQUEST_TIMEOUT_MS,
+				fetcher(serverURL + '/teacherTools/auth', 'POST', { uid: requestedUID })
+			);
+		} catch (error) {
+			res = { ok: false, status: 0, data: null, error };
+		}
+
+		if (expectedSeq !== teacherTokenRequestSeq || requestedUID !== TeacherUID || location.href.includes('/login/')) {
+			return false;
+		}
+
+		const token = typeof res?.data?.token === 'string' ? res.data.token.trim() : '';
+		if (res?.ok && token.length > 0) {
+			TeacherToken = token;
+			console.debug('TeacherToken обновлен, следующее обновление через 60 мин');
+			scheduleTeacherTokenRefresh(TEACHER_TOKEN_REFRESH_INTERVAL_MS, expectedSeq);
+			if (lastSyncedTeacherUID !== requestedUID) {
+				lastSyncedTeacherUID = requestedUID;
+				await StartSync();
+			}
+			return true;
+		}
+
+		console.warn(
+			'Не удалось получить TeacherToken от сервера, повторная попытка через 1 мин:',
+			res?.error || ('HTTP ' + (res?.status ?? 0)),
+			res?.data
+		);
+		scheduleTeacherTokenRefresh(TEACHER_TOKEN_RETRY_INTERVAL_MS, expectedSeq);
+		return false;
+	} finally {
+		if (expectedSeq === teacherTokenRequestSeq) {
+			teacherTokenInFlight = false;
+		}
+	}
+}
+
 async function UpdateTeacherUID(payload) {
 	if (payload?.branch?.id_city === undefined) {console.error("Couldn't get start part of teacher UID: ", payload); return}
 	
-	fetcher('https://omni.top-academy.ru/profile/get-profile', 'POST', null).then(res => {
+	fetcher('https://omni.top-academy.ru/profile/get-profile', 'POST', null).then((res) => {
 		const ProfileInfo = res.data?.teach_info;
 		if (!res.data || !ProfileInfo) {console.error("Couldn't get full teacher UID!"); return}
 		
 		if (!ProfileInfo.fio_teach || !ProfileInfo.id_teach) {console.error("Couldn't get parts of full teacher UID: ", ProfileInfo); return}
 		
+		
+		let teachIdWasChanged = TeacherUID;
 		TeacherUID = `${payload.branch.id_city}_${ProfileInfo.id_teach}_${ProfileInfo.fio_teach.replaceAll(" ",'')}`
+		teachIdWasChanged = teachIdWasChanged !== TeacherUID;
+		
 		if (typeof RunTrustedStudPageLoader === "function") {
 			RunTrustedStudPageLoader();
 		}
+		
+		if (TeacherUID && TeacherUID.length > 3) {
+			if (teachIdWasChanged) {
+				RefreshTeacherToken({ resetToken: true });
+			} else if (!TeacherToken && !teacherTokenInFlight && teacherTokenTimerId === null) {
+				RefreshTeacherToken({ resetToken: false });
+			}
+		}
+		
 	})
 }
 
@@ -1078,3 +1219,13 @@ function escapeHtml(str) {
 
 const TrustedStudentBadgeHint = "Ставьте статус надежности тем ученикам которые действительно всё знают и не подводят. Напротив таких ребят будет соответствующий бейджик. Rapid Mark может автоматически ставить таким чувачкам наивысшую оценку в из работах";
 const RapidFuzzIcon = getIcon('icons/function.svg');
+
+
+
+Array.prototype.remove = function(value) {
+  const index = this.indexOf(value);
+  if (index !== -1) {
+    this.splice(index, 1);
+  }
+  return this;
+};

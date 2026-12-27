@@ -3712,7 +3712,7 @@ img.OT_promptEditorButton {
     z-index: 10;
     width: 22px;
     height: 22px;
-    background: #444;
+    background: #156f5d;
     padding: 1px;
     object-fit: contain;
     cursor: pointer;
@@ -4107,17 +4107,15 @@ div.PromptEditor div.RunVariants button.Variant {
 	text-align: left;
 	padding: 14px 16px;
 	border-radius: 12px;
-	border: 1px solid rgba(0, 0, 0, 0.12);
-	background: #f6f8fa;
+	background: rgba(0, 0, 0, 0.12);
+	border: none;
 	color: #1f2328;
 	cursor: pointer;
 	transition: background .15s, border-color .15s, transform .12s;
 }
 
 div.PromptEditor div.RunVariants button.Variant:hover:not(:disabled) {
-	background: rgba(34, 170, 144, 0.08);
-	border-color: rgba(34, 170, 144, 0.45);
-	transform: translateY(-1px);
+	background: #7575755c;
 }
 
 div.PromptEditor div.RunVariants button.Variant:disabled {
@@ -4183,8 +4181,8 @@ div.PromptEditor div.PromptTokenPalette {
 	gap: 8px;
 	padding: 10px 12px;
 	border-radius: 10px;
-	background: #f6f8fa;
-	border: 1px solid rgba(0, 0, 0, 0.08);
+	background: rgb(0 0 0 / 12%);
+	border: none;
 }
 
 div.PromptEditor div.PromptPaletteLabel {
@@ -4360,7 +4358,7 @@ div.PromptEditor div.PromptPreviewBox {
 	padding: 10px 12px;
 	border-radius: 10px;
 	background: rgba(0, 0, 0, 0.03);
-	border: 1px dashed rgba(0, 0, 0, 0.16);
+	border: none;
 }
 
 div.PromptEditor div.PromptPreviewHeader {
@@ -4456,6 +4454,136 @@ div.PromptEditor button.PromptSaveBtn {
 
 div.PromptEditor button.PromptSaveBtn:hover:not(:disabled) {
 	background: #1c927b;
+}
+
+
+main.content md-sidenav div.SyncDiv {
+    position: fixed;
+    height: 45px;
+    aspect-ratio: 1/1;
+    left: 0px;
+    top: 7px;
+    z-index: 1000;
+    padding: 7px;
+    cursor: pointer;
+	display: flex;
+}
+
+main.content md-sidenav div.SyncDiv img.WhatIsThis {
+	height: 60%;
+	top: -6px;
+	position: relative;
+	left: -4px;
+	opacity: 0;
+	z-index: -1;
+	pointer-events: none;
+	transition: all .2s;
+}
+
+main.content md-sidenav.sidenav-active div.SyncDiv {
+	img.WhatIsThis {
+		opacity: 0.75;
+		pointer-events: all;
+	}
+}
+
+main.content md-sidenav div.SyncDiv img.SyncIcon {
+    height: 100%;
+	z-index: 3;
+	width: auto;
+}
+
+img.SyncIcon.spinning {
+	animation: JustASpin 1.75s infinite linear;
+}
+
+@keyframes JustASpin {
+	0% {rotate: 0deg}
+	100% {rotate: -360deg}
+}
+
+div.dropdown-list.SyncDropdownList {
+	z-index: 1200;
+	min-width: 215px;
+	margin-top: 6px;
+	padding: 5px;
+	gap: 4px;
+	background: rgba(255, 255, 255, 0.97);
+	border: 1px solid rgba(0, 0, 0, 0.14);
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+	border-radius: 12px;
+	box-sizing: border-box;
+}
+
+div.dropdown-list.SyncDropdownList > div {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 8px 11px;
+	border-radius: 8px;
+	background: transparent;
+	color: #1f2328;
+	font-size: 13.5px;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background .12s, color .12s;
+}
+
+div.dropdown-list.SyncDropdownList > div:hover {
+	background: rgba(34, 170, 144, 0.14);
+	color: #147a66;
+}
+
+div.dropdown-list.SyncDropdownList > div img.dropdown-option-icon {
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+	filter: brightness(0.28);
+	transition: filter .12s;
+}
+
+div.dropdown-list.SyncDropdownList > div:hover img.dropdown-option-icon {
+	filter: brightness(0.2);
+}
+
+div.dropdown-list.SyncDropdownList > div[data-type="info"] {
+	font-size: 12px;
+	font-weight: 600;
+	color: #57606a;
+	padding: 6px 11px 8px;
+	margin-bottom: 2px;
+	border-radius: 0;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+	cursor: default;
+}
+
+div.dropdown-list.SyncDropdownList > div[data-type="info"]:hover {
+	background: transparent;
+	color: #57606a;
+}
+
+div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="ok"],
+div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="ok"]:hover {
+	color: #147a66;
+}
+
+div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="error"],
+div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="error"]:hover {
+	color: #cf222e;
+}
+
+div.dropdown-list.SyncDropdownList > div.is-disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+div.dropdown-list.SyncDropdownList > div.is-disabled:hover {
+	background: transparent;
+	color: #1f2328;
+}
+
+div.dropdown-list.SyncDropdownList > div.is-disabled:hover img.dropdown-option-icon {
+	filter: brightness(0.28);
 }
  
 `; document.body.after(styles);

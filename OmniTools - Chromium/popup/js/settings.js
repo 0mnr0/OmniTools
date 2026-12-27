@@ -258,6 +258,7 @@ const findInput = (settingName) => {
 					${GenFaqQustion('LocalServerREQ')}
 					${GenFaqQustion('WhyDoesReviewAILagging')}
 					${GenFaqQustion('WhatIsThisBehaivor')}
+					${GenFaqQustion('WhatIsThatSyncIcon', 'WhatIsSync')}
 					
 				</div>
 				
@@ -355,9 +356,9 @@ const onSettingsChanged = async () => {
 onSettingsChanged();
 
 
-function GenFaqQustion(trasnlationKey){
+function GenFaqQustion(trasnlationKey, classNames=''){
 	return `
-		<div class="Question">
+		<div class="Question ${classNames}">
 			<div class="Title">
 				<span class="Title" data-i18n="${trasnlationKey}"></span>
 				<img src="icons/arrow_down.svg" class="arrowDown">

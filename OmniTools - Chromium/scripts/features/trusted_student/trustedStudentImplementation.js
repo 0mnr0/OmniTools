@@ -308,6 +308,9 @@
 				if (choice.callbackName === "setTrustedStatus") {
 					await TrustedStudentManager.setTrusted(studId, choice.checked);
 					SetPresentBadge(studentOnScreen, choice.checked);
+					
+					let sync = await AccountSync.send(true);
+					if (sync.ok) { syncIcon.setDone(); } else {syncIcon.setFail(); }
 				}
 			});
 		} catch (err) {

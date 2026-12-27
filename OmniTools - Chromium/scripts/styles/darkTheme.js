@@ -950,6 +950,68 @@ const darkThemeCssContent = `
 		color: #6ee7ce;
 	}
 
+	body > div.dropdown-list.SyncDropdownList,
+	div.dropdown-list.SyncDropdownList {
+		background: rgba(32, 32, 32, 0.97);
+		border-color: rgba(255, 255, 255, 0.14);
+		box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+	}
+
+	body > div.dropdown-list.SyncDropdownList > div,
+	div.dropdown-list.SyncDropdownList > div {
+		color: var(--accent-text);
+	}
+
+	body > div.dropdown-list.SyncDropdownList > div:hover,
+	div.dropdown-list.SyncDropdownList > div:hover {
+		background: rgba(34, 170, 144, 0.22);
+		color: #6ee7ce;
+	}
+
+	body > div.dropdown-list.SyncDropdownList > div img.dropdown-option-icon,
+	div.dropdown-list.SyncDropdownList > div img.dropdown-option-icon {
+		filter: none;
+	}
+
+	body > div.dropdown-list.SyncDropdownList > div:hover img.dropdown-option-icon,
+	div.dropdown-list.SyncDropdownList > div:hover img.dropdown-option-icon {
+		filter: brightness(1.15);
+	}
+
+	body > div.dropdown-list.SyncDropdownList > div[data-type="info"],
+	div.dropdown-list.SyncDropdownList > div[data-type="info"],
+	body > div.dropdown-list.SyncDropdownList > div[data-type="info"]:hover,
+	div.dropdown-list.SyncDropdownList > div[data-type="info"]:hover {
+		color: rgba(255, 245, 236, 0.72);
+		border-bottom-color: rgba(255, 255, 255, 0.1);
+		background: transparent;
+	}
+
+	body > div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="ok"],
+	div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="ok"],
+	body > div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="ok"]:hover,
+	div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="ok"]:hover {
+		color: #6ee7ce;
+	}
+
+	body > div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="error"],
+	div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="error"],
+	body > div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="error"]:hover,
+	div.dropdown-list.SyncDropdownList > div[data-type="info"][data-status="error"]:hover {
+		color: var(--accent-red);
+	}
+
+	body > div.dropdown-list.SyncDropdownList > div.is-disabled:hover,
+	div.dropdown-list.SyncDropdownList > div.is-disabled:hover {
+		background: transparent;
+		color: var(--accent-text);
+	}
+
+	body > div.dropdown-list.SyncDropdownList > div.is-disabled:hover img.dropdown-option-icon,
+	div.dropdown-list.SyncDropdownList > div.is-disabled:hover img.dropdown-option-icon {
+		filter: none;
+	}
+
 	body div.PromptEditor div.Content {
 		background: var(--accent-2);
 		color: var(--accent-text);

@@ -84,7 +84,10 @@ async function GenerateAiCallback(fromButton, AIGenText) {
 	const ctx = PromptTokens.extractContext(activeInfo?.review);
 	let template = PromptTokens.DEFAULT_TEMPLATE;
 	try {
-		const resolved = await PromptTokens.storage.resolveEffectiveTemplate(activeInfo?.studId);
+		const resolved =
+			typeof PromptHelperManager !== "undefined"
+				? await PromptHelperManager.resolveEffectiveTemplate(activeInfo?.studId)
+				: null;
 		if (resolved?.template) {
 			template = resolved.template;
 		}
@@ -114,7 +117,7 @@ async function GenerateAiCallback(fromButton, AIGenText) {
 	}
 	
 	const serverUrl = await EnsureServerURL();
-	fetcher(serverUrl + "/teacherTools/ai.generateText", "POST", { prompt: Prompt }).then((res) => {
+	fetcher(serverUrl + "/teacherTools/v2/ai.generateText", "POST", { prompt: Prompt }, false, GetServerHeaders()).then((res) => {
 		if (res.ok) {
 			placementArea.value = res.data.text;
 			placementArea.dispatchEvent(new Event('input', { bubbles: true }));
@@ -132,6 +135,13 @@ async function GenerateAiCallback(fromButton, AIGenText) {
 				}, 1000);
 			}, 2000)
 		} else {
+			if (res.data?.reason === "INCORRECT_UID") {
+				Toast.create("Не удалось определить UID для работы генератора, попробуйте перезагрузить страницу!", 5000, {});
+			}
+			if (res.data?.reason === "AI_BANNED") {
+				Toast.create("Ваш аккаунт получил блокировку генерации отзывов!", 5000, {});
+			}
+			log(res);
 			parseFail();
 		}
 		

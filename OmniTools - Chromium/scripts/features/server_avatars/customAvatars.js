@@ -7,6 +7,9 @@ function onAccountReset() {
 	avatarsLoadToken++;
 	AvatarsData = {};
 	lastCityId = null;
+	if (typeof ResetTeacherAuth === "function") {
+		ResetTeacherAuth();
+	}
 }
 
 function findUserWithData(fio) {

@@ -3,6 +3,119 @@ const BrowserContext = isFirefox ? browser : (typeof chrome !== "undefined" ? ch
 const SettingsPane = find('.settingsPane');
 let UserSettings = {};
 
+let isPopupReady = false;
+let skipSaveLastSection = false;
+let pendingPopupHighlight = null;
+const highlightTimers = new WeakMap();
+const HIGHLIGHT_DURATION_MS = 3000;
+
+function escapeCssIdent(value) {
+	if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+		return CSS.escape(value);
+	}
+	return String(value).replace(/([^\w-])/g, '\\$1');
+}
+
+function clearHighlightState(el) {
+	const existing = highlightTimers.get(el);
+	if (!existing) return;
+	if (existing.rafId !== null) {
+		cancelAnimationFrame(existing.rafId);
+	}
+	if (existing.timeoutId !== null) {
+		clearTimeout(existing.timeoutId);
+	}
+	highlightTimers.delete(el);
+}
+
+function queryInContext(section, selector) {
+	if (typeof selector !== 'string' || !selector.trim()) return null;
+	try {
+		return section?.querySelector(selector) || find(selector);
+	} catch (e) {
+		warn('Invalid POPUP_HIGHLIGHT selector:', selector, e);
+		return null;
+	}
+}
+
+function handlePopupHighlight(what) {
+	if (!what || typeof what !== 'object') {
+		return { ok: false, reason: 'INVALID_PAYLOAD' };
+	}
+
+	let section = null;
+	if (typeof what.tab === 'string' && what.tab.trim()) {
+		const escapedTab = escapeCssIdent(what.tab.trim());
+		const tabBtn = find(`div.leftPane div[SettingLinkedTo="${escapedTab}"]`);
+		if (tabBtn) {
+			skipSaveLastSection = true;
+			try {
+				tabBtn.click();
+			} finally {
+				skipSaveLastSection = false;
+			}
+		} else {
+			warn('POPUP_HIGHLIGHT tab not found:', what.tab);
+		}
+		section = find(`div.SettingSection.${escapedTab}`);
+	}
+
+	const clickSelectors = Array.isArray(what.click)
+		? what.click
+		: (what.click ? [what.click] : []);
+
+	for (const selector of clickSelectors) {
+		const clickTarget = queryInContext(section, selector);
+		if (clickTarget) {
+			clickTarget.click();
+		} else {
+			warn('POPUP_HIGHLIGHT click target not found:', selector);
+		}
+	}
+
+	if (typeof what.highlight === 'string' && what.highlight.trim()) {
+		const target = queryInContext(section, what.highlight);
+		if (!target) {
+			warn('POPUP_HIGHLIGHT target not found:', what.highlight);
+			return { ok: false, reason: 'HIGHLIGHT_TARGET_NOT_FOUND' };
+		}
+
+		clearHighlightState(target);
+		target.classList.remove('HighLightAction');
+
+		const rafId = requestAnimationFrame(() => {
+			target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			void target.offsetWidth;
+			target.classList.add('HighLightAction');
+
+			const timeoutId = setTimeout(() => {
+				target.classList.remove('HighLightAction');
+				highlightTimers.delete(target);
+			}, HIGHLIGHT_DURATION_MS);
+
+			highlightTimers.set(target, { rafId: null, timeoutId });
+		});
+
+		highlightTimers.set(target, { rafId, timeoutId: null });
+	}
+
+	return { ok: true };
+}
+
+BrowserContext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+	if (msg?.type !== 'POPUP_HIGHLIGHT') return false;
+	BrowserContext.runtime.sendMessage({ type: 'POPUP_CLEAR_HIGHLIGHT' }, () => {
+		void BrowserContext.runtime.lastError;
+	});
+	if (!isPopupReady) {
+		pendingPopupHighlight = msg.what;
+		sendResponse({ ok: true, queued: true });
+		return false;
+	}
+	sendResponse(handlePopupHighlight(msg.what));
+	return false;
+});
+
 if (isFirefox) {
 	document.body.classList.add('FF')
 }
@@ -28,6 +141,10 @@ async function UpdateSize() {
 	
 	
 	document.runSettingBing = async () => {
+		const pendingHighlightPromise = BrowserContext.runtime
+			.sendMessage({ type: 'POPUP_CONSUME_HIGHLIGHT' })
+			.then((res) => res?.what || null)
+			.catch(() => null);
 		SettingsPane.innerHTML = await GenerateSettingsCode();
 		TranslateAssistant.translate.all();
 		
@@ -97,7 +214,9 @@ async function UpdateSize() {
 						SettingDisplayingType.classList.remove('Chosen');
 						SettingDisplayingType.classList.add('Hidden');
 					});
-					LocalStorage.save('LastSection', newDivide);
+					if (!skipSaveLastSection) {
+						LocalStorage.save('LastSection', newDivide);
+					}
 					let CurrentSetting = find(`div.SettingSection.${newDivide}`);
 					if (!CurrentSetting) {warn('Setting Div is not found :('); return}
 					CurrentSetting.classList.remove('Hidden');
@@ -111,8 +230,6 @@ async function UpdateSize() {
 				}
 			});
 			ServerChooseController.init();
-			const LastSectionOpened = LocalStorage.get('LastSection');
-			if (LastSectionOpened) {find(`div[settinglinkedto="${LastSectionOpened}"]`)?.click()}
 		
 		
 		
@@ -136,6 +253,21 @@ async function UpdateSize() {
 			CreateStyle('EnableTransitions', '* { transition: all .32s, scrollbar-color 0s, scrollbar-width 0s; }');
 		}, 100);
 		setInterval(UpdateSize, 2000);
+		const consumedHighlight = await pendingHighlightPromise;
+		const initialHighlight = pendingPopupHighlight ?? consumedHighlight;
+		pendingPopupHighlight = null;
+
+		if (!initialHighlight?.tab) {
+			const LastSectionOpened = LocalStorage.get('LastSection');
+			if (LastSectionOpened) {
+				find(`div[settinglinkedto="${LastSectionOpened}"]`)?.click();
+			}
+		}
+
+		isPopupReady = true;
+		if (initialHighlight) {
+			handlePopupHighlight(initialHighlight);
+		}
 	}
 })();
 

@@ -103,15 +103,24 @@ class AnchorDropdownController {
       const item = this._itemFromEvent(e);
       if (!item) return;
 
+      const opt = this._optionData.get(item);
+      if (
+        item.dataset.type === "info" ||
+        item.dataset.disabled === "true" ||
+        opt?.disabled
+      ) {
+        return;
+      }
+
       if (item.dataset.type === "checkbox") {
         const checkbox = item.querySelector('input[type="checkbox"]');
         if (!checkbox) return;
         if (e.target !== checkbox) checkbox.checked = !checkbox.checked;
-        this._toggleCheckbox(item.textContent, checkbox.checked, item);
+        this._toggleCheckbox(opt?.text ?? item.textContent, checkbox.checked, item);
         return;
       }
 
-      this._select(item.textContent, item);
+      this._select(opt?.text ?? item.textContent, item);
     });
 
     if (this.isInput) {
@@ -204,6 +213,7 @@ class AnchorDropdownController {
       if ("hint" in result) stored.hint = result.hint;
       if ("callbackName" in result) stored.callbackName = result.callbackName;
       if ("visible" in result) stored.visible = Boolean(result.visible);
+      if ("disabled" in result) stored.disabled = Boolean(result.disabled);
     }
 
     const {
@@ -214,10 +224,12 @@ class AnchorDropdownController {
       prevHint,
       prevCallbackName,
       prevVisible,
+      prevDisabled,
       prevDomChecked,
       prevDomText,
       prevDomHint,
       prevDomDisplay,
+      prevDomDisabled,
     } = snapshot;
 
     if (stored.type === "checkbox") {
@@ -232,13 +244,13 @@ class AnchorDropdownController {
     if (stored.text !== prevText) {
       const nextText = stored.text ?? "";
       stored.text = nextText;
-      if (stored.type === "checkbox") {
-        if (label) label.textContent = nextText;
+      if (label) {
+        label.textContent = nextText;
       } else {
         div.textContent = nextText;
       }
     } else {
-      const domText = stored.type === "checkbox" ? (label ? label.textContent : "") : div.textContent;
+      const domText = label ? label.textContent : div.textContent;
       if (domText !== prevDomText) stored.text = domText;
     }
 
@@ -262,6 +274,12 @@ class AnchorDropdownController {
     } else if (div.style.display !== prevDomDisplay) {
       stored.visible = div.style.display !== "none";
     }
+
+    if (stored.disabled !== prevDisabled) {
+      stored.setDisabled(stored.disabled);
+    } else if (div.classList.contains("is-disabled") !== prevDomDisabled) {
+      stored.setDisabled(div.classList.contains("is-disabled"));
+    }
   }
 
   _runCallBefore() {
@@ -273,7 +291,7 @@ class AnchorDropdownController {
 
       const isCheckbox = stored.type === "checkbox";
       const checkbox = isCheckbox ? div.querySelector('input[type="checkbox"]') : null;
-      const label = isCheckbox ? div.querySelector("span") : null;
+      const label = div.querySelector("span.dropdown-option-label") || (isCheckbox ? div.querySelector("span") : null);
 
       const snapshot = {
         checkbox,
@@ -283,10 +301,12 @@ class AnchorDropdownController {
         prevHint: stored.hint,
         prevCallbackName: stored.callbackName,
         prevVisible: stored.visible,
+        prevDisabled: stored.disabled,
         prevDomChecked: checkbox ? checkbox.checked : undefined,
-        prevDomText: isCheckbox ? (label ? label.textContent : "") : div.textContent,
+        prevDomText: label ? label.textContent : div.textContent,
         prevDomHint: div.title,
         prevDomDisplay: div.style.display,
+        prevDomDisabled: div.classList.contains("is-disabled"),
       };
 
       const ctx = {
@@ -295,6 +315,7 @@ class AnchorDropdownController {
         checkbox,
         controller: this,
         setVisible: stored.setVisible,
+        setDisabled: stored.setDisabled,
       };
 
       const res = stored.callBefore(ctx);
@@ -377,6 +398,18 @@ class AnchorDropdownController {
 
   get isOpen() {
     return this._open;
+  }
+
+  refresh() {
+    if (!this._open || this._destroyed) return Promise.resolve();
+    const pending = this._runCallBefore();
+    if (pending && typeof pending.then === "function") {
+      return pending.then(() => {
+        if (this._open && !this._destroyed) this._position();
+      });
+    }
+    this._position();
+    return Promise.resolve();
   }
 
   _position() {
@@ -484,7 +517,7 @@ class AnchorDropdownController {
   // ---------- public API ----------
 
   /**
-   * @param {Array<{text: string, type?: "option"|"checkbox", checked?: boolean, callbackName?: string, hint?: string, visible?: boolean, callBefore?: (ctx: {option: object, item: HTMLDivElement, checkbox: HTMLInputElement|null, controller: AnchorDropdownController, setVisible: (visible: any) => object}) => any}>} options
+   * @param {Array<{text: string, type?: "option"|"checkbox"|"info", icon?: string, disabled?: boolean, checked?: boolean, callbackName?: string, hint?: string, visible?: boolean, callBefore?: (ctx: {option: object, item: HTMLDivElement, checkbox: HTMLInputElement|null, controller: AnchorDropdownController, setVisible: (visible: any) => object, setDisabled: (disabled: any) => object}) => any}>} options
    */
   setOptions(options) {
     const newOptions = [...options];
@@ -520,6 +553,7 @@ class AnchorDropdownController {
         text,
         type,
         visible: opt.visible === undefined ? true : Boolean(opt.visible),
+        disabled: Boolean(opt.disabled),
       };
       stored.setVisible = (visible) => {
         const next = Boolean(visible);
@@ -527,7 +561,16 @@ class AnchorDropdownController {
         div.style.display = next ? "" : "none";
         return stored;
       };
+      stored.setDisabled = (disabled) => {
+        const next = Boolean(disabled);
+        stored.disabled = next;
+        div.classList.toggle("is-disabled", next);
+        if (next) div.dataset.disabled = "true";
+        else delete div.dataset.disabled;
+        return stored;
+      };
       if (!stored.visible) div.style.display = "none";
+      if (stored.disabled) stored.setDisabled(true);
       if (type === "checkbox") {
         const checked = Boolean(opt.checked);
         stored.checked = checked;
@@ -540,6 +583,17 @@ class AnchorDropdownController {
         label.textContent = text;
 
         div.append(checkbox, label);
+      } else if (typeof opt.icon === "string" && opt.icon.length > 0) {
+        const img = document.createElement("img");
+        img.className = "dropdown-option-icon";
+        img.src = opt.icon;
+        img.alt = "";
+
+        const label = document.createElement("span");
+        label.className = "dropdown-option-label";
+        label.textContent = text;
+
+        div.append(img, label);
       } else {
         div.textContent = text;
       }
