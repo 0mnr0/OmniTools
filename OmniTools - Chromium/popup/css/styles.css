@@ -71,7 +71,7 @@ div.pane.topPane {
 div.topPane span { font-size: xx-large; font-weight: 800 }
 div.topPane span.Extension.version {
     color: gray;
-    font-weight: 400;
+    font-weight: 500;
     font-size: smaller;
     white-space: nowrap;
     position: absolute;
