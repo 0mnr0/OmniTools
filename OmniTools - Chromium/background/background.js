@@ -10,6 +10,16 @@ const log = console.log;
 IDBSettings.registerBridge();
 GlobalDatabase.registerBridge();
 
+if (BrowserContext.runtime?.onInstalled) {
+	BrowserContext.runtime.onInstalled.addListener((details) => {
+		if (details?.reason === "update") {
+			IDBSettings.init().catch((err) => {
+				console.warn("[cache] failed to run migration on update:", err);
+			});
+		}
+	});
+}
+
 const handlers = {
 	async getMedia({ url, opts }) {
 		return toTransferable(await getMedia(url, opts));

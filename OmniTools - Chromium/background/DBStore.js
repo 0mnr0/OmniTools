@@ -4,7 +4,7 @@ const BrowserContext = typeof chrome !== "undefined" ? chrome : browser;
 
 const IDBSettings = {
 	DB_NAME: "HWCacheDB",
-	DB_VERSION: 3,
+	DB_VERSION: 4,
 	STORE_NAME: "kv2",
 	META_STORE_NAME: "meta",
 	OLD_STORE_NAME: "kv",
@@ -100,6 +100,14 @@ const IDBSettings = {
 		);
 	},
 
+	_shouldPurgeUncompressedRecord(value) {
+		if (!this._canCompress()) return false;
+		if (!value || typeof value !== "object") return false;
+		if (this._isCompressedRecord(value)) return false;
+		if (typeof value.content !== "string" || value.content.length < 512) return false;
+		return this._getEncoder().encode(value.content).byteLength >= this.COMPRESS_MIN_BYTES;
+	},
+
 	async _packHWValue(value) {
 		if (!value || typeof value.content !== "string") {
 			return value;
@@ -163,6 +171,11 @@ const IDBSettings = {
 		return this._storedSizeOf(key, value);
 	},
 
+	async init() {
+		await this._openDB();
+		return true;
+	},
+
 	_openDB() {
 		if (this._dbPromise) return this._dbPromise;
 
@@ -172,6 +185,9 @@ const IDBSettings = {
 			request.onupgradeneeded = (event) => {
 				const db = event.target.result;
 				const tx = event.target.transaction;
+				const oldVersion = event.oldVersion;
+
+				this._resetMetaCache();
 
 				if (!db.objectStoreNames.contains(this.STORE_NAME)) {
 					db.createObjectStore(this.STORE_NAME);
@@ -181,34 +197,37 @@ const IDBSettings = {
 					db.createObjectStore(this.META_STORE_NAME);
 				}
 
-				const newStore = tx.objectStore(this.STORE_NAME);
-				const metaStore = tx.objectStore(this.META_STORE_NAME);
-
 				if (db.objectStoreNames.contains(this.OLD_STORE_NAME)) {
-					const oldStore = tx.objectStore(this.OLD_STORE_NAME);
-					oldStore.openCursor().onsuccess = (e) => {
-						const cursor = e.target.result;
-						if (cursor) {
-							const k = cursor.value.key;
-							const val = cursor.value.value;
-							newStore.put(val, k);
-							metaStore.put(
-								{ size: this._storedSizeOf(k, val), ts: this._extractTs(val) },
-								k
-							);
-							cursor.continue();
-						} else {
-							db.deleteObjectStore(this.OLD_STORE_NAME);
-						}
-					};
-				} else if (event.oldVersion > 0 && event.oldVersion < 3) {
+					db.deleteObjectStore(this.OLD_STORE_NAME);
+				}
+
+				if (oldVersion > 0 && oldVersion < 4) {
+					const newStore = tx.objectStore(this.STORE_NAME);
+					const metaStore = tx.objectStore(this.META_STORE_NAME);
+					metaStore.clear();
+
+					let purgedCount = 0;
+					let keptCount = 0;
 					newStore.openCursor().onsuccess = (e) => {
 						const cursor = e.target.result;
-						if (!cursor) return;
-						metaStore.put(
-							{ size: this._storedSizeOf(cursor.key, cursor.value), ts: this._extractTs(cursor.value) },
-							cursor.key
-						);
+						if (!cursor) {
+							if (purgedCount > 0) {
+								console.log(`[cache] migration v${oldVersion}->v${this.DB_VERSION}: purged ${purgedCount} uncompressed entries (kept ${keptCount})`);
+							}
+							return;
+						}
+						const key = cursor.key;
+						const val = cursor.value;
+						if (this._shouldPurgeUncompressedRecord(val)) {
+							cursor.delete();
+							purgedCount++;
+						} else {
+							metaStore.put(
+								{ size: this._storedSizeOf(key, val), ts: this._extractTs(val) },
+								key
+							);
+							keptCount++;
+						}
 						cursor.continue();
 					};
 				}

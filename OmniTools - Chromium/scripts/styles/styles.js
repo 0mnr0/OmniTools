@@ -1817,7 +1817,7 @@ div.backgroundOverlay {
     left: 0px;
     width: 100%;
     height: 100%;
-    background: #00000078;
+    background: #0000009c;
     z-index: 110;
 }
 
